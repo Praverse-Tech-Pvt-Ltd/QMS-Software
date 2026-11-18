@@ -131,7 +131,9 @@ class BPRStep(models.Model):
                         raised_by=self.completed_by,
                     )
                     self.deviation_linked = dev
-                    BPRStep.objects.filter(pk=self.pk).update(deviation_linked=dev)
+                    # Save through the model, not QuerySet.update(): update() skips signals, so
+                    # simple_history would never record who/when the deviation link was set (rule 2).
+                    super(BPRStep, self).save(update_fields=['deviation_linked'])
         except Exception:
             pass
 
