@@ -112,3 +112,59 @@ class HistoryAttributionTests(TestCase):
         rel = BatchRelease.objects.create(
             bpr=bpr, released_by=self.user, esignature=sig, created_by=self.user, site=self.site)
         self.assertEqual(rel.history.count(), 1)
+
+
+class StatusOnlyViaTransitionTests(TestCase):
+    """Golden rule 3: the browser can never write status; transition() is the only route."""
+
+    def setUp(self):
+        self.site = Site.objects.create(name='Mumbai Plant', code='MUM')
+        self.user = User.objects.create_user(username='qa', password='Secret123!', role='QA', site=self.site)
+        self.client = jwt_client(self.user)
+        self.mbr = MasterBatchRecord.objects.create(
+            product='P', version='1', site=self.site, created_by=self.user, modified_by=self.user)
+        self.bpr = BatchProductionRecord.objects.create(
+            mbr=self.mbr, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.user)
+
+    def test_mbr_create_cannot_set_status(self):
+        r = self.client.post('/api/v1/batch-records/mbr/',
+                             {'product': 'Q', 'version': '1', 'status': 'approved'}, format='json')
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(MasterBatchRecord.objects.get(pk=r.data['id']).status, 'draft')
+
+    def test_mbr_patch_and_put_cannot_change_status(self):
+        url = f'/api/v1/batch-records/mbr/{self.mbr.pk}/'
+        self.assertEqual(self.client.patch(url, {'status': 'approved'}, format='json').status_code, 200)
+        self.assertEqual(self.client.put(url, {'product': 'P', 'version': '1', 'status': 'obsolete'}, format='json').status_code, 200)
+        self.mbr.refresh_from_db()
+        self.assertEqual(self.mbr.status, 'draft')
+
+    def test_bpr_patch_cannot_change_status(self):
+        url = f'/api/v1/batch-records/bpr/{self.bpr.pk}/'
+        r = self.client.patch(url, {'status': 'released'}, format='json')
+        self.assertEqual(r.status_code, 200, r.content)
+        self.bpr.refresh_from_db()
+        self.assertEqual(self.bpr.status, 'issued')
+
+    def test_bpr_create_cannot_set_status(self):
+        r = self.client.post('/api/v1/batch-records/bpr/', {
+            'mbr': str(self.mbr.pk), 'batch_number': 'B2', 'manufacture_date': '2026-01-02', 'status': 'released'}, format='json')
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(BatchProductionRecord.objects.get(batch_number='B2').status, 'issued')
+
+    def test_transition_endpoint_still_works_and_needs_real_password(self):
+        url = f'/api/v1/batch-records/mbr/{self.mbr.pk}/transition/'
+        self.assertEqual(self.client.post(url, {'action': 'approved'}, format='json').status_code, 400)
+        self.assertEqual(self.client.post(url, {'action': 'approved', 'esig_password': 'wrong'}, format='json').status_code, 400)
+        self.mbr.refresh_from_db()
+        self.assertEqual(self.mbr.status, 'draft')
+        r = self.client.post(url, {'action': 'approved', 'esig_password': 'Secret123!'}, format='json')
+        self.assertEqual(r.status_code, 200, r.content)
+        self.mbr.refresh_from_db()
+        self.assertEqual(self.mbr.status, 'approved')
+        self.assertEqual(r.data['status'], 'approved')
+
+    def test_invalid_transition_rejected(self):
+        url = f'/api/v1/batch-records/mbr/{self.mbr.pk}/transition/'
+        r = self.client.post(url, {'action': 'obsolete', 'esig_password': 'Secret123!'}, format='json')
+        self.assertEqual(r.status_code, 400)

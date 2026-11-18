@@ -19,7 +19,8 @@ class MasterBatchRecordSerializer(serializers.ModelSerializer):
             'theoretical_yield', 'yield_formula', 'description',
             'created_at', 'updated_at', 'steps',
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        # Golden rule 3: status changes only through the /transition endpoint (which checks the move and the e-signature).
+        read_only_fields = ['id', 'status', 'created_at', 'updated_at']
 
 
 class BPRStepSerializer(serializers.ModelSerializer):
@@ -39,4 +40,5 @@ class BatchProductionRecordSerializer(serializers.ModelSerializer):
             'status', 'status_display', 'actual_yield',
             'created_at', 'updated_at', 'steps',
         ]
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        # Golden rule 3: status changes only through the /transition endpoint (which checks the move and the e-signature).
+        read_only_fields = ['id', 'status', 'created_at', 'updated_at']
