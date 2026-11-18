@@ -175,13 +175,21 @@ class ReviewFixTests(TestCase):
         self.assertIn(r.data['id'], ids(own))
         self.assertNotIn(r.data['id'], ids(theirs))
 
-    def test_duplicate_check_is_per_site_and_never_500(self):
+    def test_duplicate_is_per_site(self):
         self.assertEqual(self.post().status_code, 201)
         self.assertEqual(self.post().status_code, 409)
         other = APIClient(raise_request_exception=False)
         other.force_authenticate(self.user_b)
-        # same product+version at another site: (product, version) is globally unique today -> clean 409, not 500
+        # same product+version at another site is allowed; each plant numbers its own MBRs
+        self.assertEqual(self.post(client=other).status_code, 201)
         self.assertEqual(self.post(client=other).status_code, 409)
+
+    def test_duplicate_without_site_is_still_409(self):
+        nosite = User.objects.create_user(username='n', password='Secret123!', role='QA')
+        c = APIClient(raise_request_exception=False)
+        c.force_authenticate(nosite)
+        self.assertEqual(self.post(client=c).status_code, 201)
+        self.assertEqual(self.post(client=c).status_code, 409)
 
     # validation
     def test_bad_yield_values_are_rejected_not_500(self):

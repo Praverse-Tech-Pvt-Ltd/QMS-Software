@@ -1,5 +1,7 @@
+from django.db import IntegrityError, transaction
 from rest_framework import viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -18,7 +20,18 @@ class MasterBatchRecordViewSet(SiteScopedQuerysetMixin, viewsets.ModelViewSet):
         return self.scope_by_site(qs)
 
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user, modified_by=self.request.user)
+        # Golden rules 5 and 6: the server decides who and which site; the browser never does.
+        user = self.request.user
+        site = getattr(user, 'site', None)
+        data = serializer.validated_data
+        msg = {'version': ['An MBR with this product and version already exists.']}
+        if MasterBatchRecord.objects.filter(site=site, product=data['product'], version=data['version']).exists():
+            raise ValidationError(msg)
+        try:
+            with transaction.atomic():
+                serializer.save(created_by=user, modified_by=user, site=site)
+        except IntegrityError:
+            raise ValidationError(msg)  # lost a race with a concurrent create
 
     @action(detail=True, methods=['post'], url_path='transition')
     def do_transition(self, request, pk=None):

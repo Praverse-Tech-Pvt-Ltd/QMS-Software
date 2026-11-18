@@ -30,7 +30,14 @@ class MasterBatchRecord(BaseModel):
         return f"MBR: {self.product} v{self.version}"
 
     class Meta:
-        unique_together = ('product', 'version')
+        constraints = [
+            # Unique per site (golden rule 6: one plant's MBR numbering must not collide with another's).
+            models.UniqueConstraint(fields=['product', 'version', 'site'], name='uniq_mbr_product_version_site'),
+            # PostgreSQL treats NULLs as distinct, so site-less MBRs need their own global uniqueness rule.
+            models.UniqueConstraint(
+                fields=['product', 'version'], condition=models.Q(site__isnull=True),
+                name='uniq_mbr_product_version_no_site'),
+        ]
 
 
 class MBRStep(models.Model):
@@ -40,6 +47,8 @@ class MBRStep(models.Model):
     is_critical = models.BooleanField(default=False)
     esig_required = models.BooleanField(default=False)
     expected_range = models.CharField(max_length=200, blank=True, help_text='e.g. 98.0–102.0%')
+
+    history = HistoricalRecords()
 
     class Meta:
         ordering = ['step_number']
@@ -95,6 +104,8 @@ class BPRStep(models.Model):
         blank=True,
         related_name='bpr_steps',
     )
+
+    history = HistoricalRecords()
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -165,3 +176,5 @@ class BatchRelease(BaseModel):
     esignature = models.ForeignKey(ESignature, on_delete=models.PROTECT)
     release_date = models.DateTimeField(auto_now_add=True)
     notes = models.TextField(blank=True)
+
+    history = HistoricalRecords()

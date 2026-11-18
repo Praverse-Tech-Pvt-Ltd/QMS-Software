@@ -87,7 +87,7 @@ def mbr_create(request):
         mbr = mbr_generator.persist_mbr(
             sk, version, request.user, d.get('theoretical_yield'), _formula(d), site=site)
     except IntegrityError:
-        # Lost a race, or (product, version) is already used elsewhere - identical answer either way.
+        # Lost a race with a concurrent create of the same product+version at this site.
         return Response(exists_msg, status=409)
     return Response({'id': str(mbr.pk), 'status': mbr.status, 'steps': mbr.steps.count(),
                      'validation': check}, status=201)
