@@ -168,3 +168,97 @@ class StatusOnlyViaTransitionTests(TestCase):
         url = f'/api/v1/batch-records/mbr/{self.mbr.pk}/transition/'
         r = self.client.post(url, {'action': 'obsolete', 'esig_password': 'Secret123!'}, format='json')
         self.assertEqual(r.status_code, 400)
+
+
+class BPRSiteTests(TestCase):
+    """Golden rule 6 for batch production records."""
+
+    def setUp(self):
+        self.site_a = Site.objects.create(name='Mumbai Plant', code='MUM')
+        self.site_b = Site.objects.create(name='Pune Plant', code='PUN')
+        self.user_a = User.objects.create_user(username='a', password='Secret123!', role='QA', site=self.site_a)
+        self.user_b = User.objects.create_user(username='b', password='Secret123!', role='QA', site=self.site_b)
+        self.mbr_a = MasterBatchRecord.objects.create(product='P', version='1', site=self.site_a, created_by=self.user_a)
+        self.mbr_b = MasterBatchRecord.objects.create(product='P', version='1', site=self.site_b, created_by=self.user_b)
+
+    def body(self, mbr, **extra):
+        return dict({'mbr': str(mbr.pk), 'batch_number': 'B1', 'manufacture_date': '2026-01-01'}, **extra)
+
+    def test_create_sets_site_and_user_and_is_visible_to_creator(self):
+        c = jwt_client(self.user_a)
+        r = c.post('/api/v1/batch-records/bpr/', self.body(self.mbr_a, site=self.site_b.pk), format='json')
+        self.assertEqual(r.status_code, 201, r.content)
+        bpr = BatchProductionRecord.objects.get(pk=r.data['id'])
+        self.assertEqual(bpr.site, self.site_a)
+        self.assertEqual(bpr.created_by, self.user_a)
+        self.assertEqual(c.get(f'/api/v1/batch-records/bpr/{bpr.pk}/').status_code, 200)
+        self.assertEqual(jwt_client(self.user_b).get(f'/api/v1/batch-records/bpr/{bpr.pk}/').status_code, 404)
+
+    def test_cannot_link_to_another_sites_mbr(self):
+        r = jwt_client(self.user_a).post('/api/v1/batch-records/bpr/', self.body(self.mbr_b), format='json')
+        self.assertEqual(r.status_code, 400, r.content)
+        self.assertFalse(BatchProductionRecord.objects.exists())
+
+    def test_unknown_mbr_gives_same_answer_as_other_sites_mbr(self):
+        import uuid
+        c = jwt_client(self.user_a)
+        other = c.post('/api/v1/batch-records/bpr/', self.body(self.mbr_b), format='json')
+        missing = c.post('/api/v1/batch-records/bpr/', dict(self.body(self.mbr_a), mbr=str(uuid.uuid4())), format='json')
+        self.assertEqual(other.status_code, 400)
+        self.assertEqual(missing.status_code, 400)
+
+
+class SoftDeleteTests(TestCase):
+    """Golden rule 1: DELETE never hard-deletes (and never returns 500)."""
+
+    def setUp(self):
+        self.site = Site.objects.create(name='Mumbai Plant', code='MUM')
+        self.user = User.objects.create_user(username='qa', password='Secret123!', role='QA', site=self.site)
+        self.client = jwt_client(self.user)
+        self.mbr = MasterBatchRecord.objects.create(product='P', version='1', site=self.site, created_by=self.user)
+
+    def url(self):
+        return f'/api/v1/batch-records/mbr/{self.mbr.pk}/'
+
+    def test_delete_draft_mbr_soft_deletes_with_history_user(self):
+        self.assertEqual(self.client.delete(self.url()).status_code, 204)
+        self.mbr.refresh_from_db()  # the row still exists
+        self.assertFalse(self.mbr.is_active)
+        self.assertEqual(self.mbr.modified_by, self.user)
+        self.assertEqual(self.mbr.history.first().history_user, self.user)
+        self.assertEqual(self.client.get(self.url()).status_code, 404)  # hidden from the API
+
+    def test_delete_non_draft_mbr_refused(self):
+        MasterBatchRecord.objects.filter(pk=self.mbr.pk).update(status='approved')
+        self.assertEqual(self.client.delete(self.url()).status_code, 409)
+        self.mbr.refresh_from_db()
+        self.assertTrue(self.mbr.is_active)
+
+    def test_delete_mbr_with_batch_records_refused(self):
+        BatchProductionRecord.objects.create(
+            mbr=self.mbr, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.user)
+        self.assertEqual(self.client.delete(self.url()).status_code, 409)
+        self.mbr.refresh_from_db()
+        self.assertTrue(self.mbr.is_active)
+
+    def test_delete_other_sites_mbr_is_404(self):
+        other_site = Site.objects.create(name='Pune Plant', code='PUN')
+        other = User.objects.create_user(username='o', password='Secret123!', role='QA', site=other_site)
+        self.assertEqual(jwt_client(other).delete(self.url()).status_code, 404)
+        self.mbr.refresh_from_db()
+        self.assertTrue(self.mbr.is_active)
+
+    def test_bpr_delete_only_when_issued(self):
+        bpr = BatchProductionRecord.objects.create(
+            mbr=self.mbr, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.user)
+        url = f'/api/v1/batch-records/bpr/{bpr.pk}/'
+        BatchProductionRecord.objects.filter(pk=bpr.pk).update(status='in_progress')
+        self.assertEqual(self.client.delete(url).status_code, 409)
+        BatchProductionRecord.objects.filter(pk=bpr.pk).update(status='issued')
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        bpr.refresh_from_db()
+        self.assertFalse(bpr.is_active)
+
+    def test_model_level_hard_delete_still_blocked(self):
+        with self.assertRaises(NotImplementedError):
+            self.mbr.delete()
