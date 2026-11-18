@@ -168,6 +168,7 @@ class ReviewFixTests(TestCase):
         other = APIClient()
         other.force_authenticate(self.user_b)
         theirs = other.get('/api/v1/batch-records/mbr/')
+
         def ids(resp):
             rows = resp.data['results'] if isinstance(resp.data, dict) else resp.data
             return [str(x['id']) for x in rows]
