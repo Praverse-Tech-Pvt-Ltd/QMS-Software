@@ -4,11 +4,72 @@ MBR skeleton generator and draft validator.
 Layered and deterministic: template (stage_library) + product data (user-supplied).
 AI wording is applied later and optionally; this module never fabricates limits.
 """
+from decimal import Decimal, InvalidOperation
+
 from .stage_library import LIBRARY, LIBRARY_STATUS
+
+# MasterBatchRecord.theoretical_yield is DecimalField(max_digits=12, decimal_places=3)
+MAX_YIELD = Decimal('1000000000')
+YIELD_PLACES = Decimal('0.001')
 
 
 class UnknownDosageForm(ValueError):
     pass
+
+
+class InvalidInput(ValueError):
+    """Request data has the wrong shape or type (maps to HTTP 400)."""
+
+
+def parse_yield(value):
+    """Return (Decimal, None) for a valid positive yield, else (None, reason). None/'' are 'not defined'."""
+    if value in (None, ''):
+        return None, 'not defined'
+    if isinstance(value, bool):
+        return None, 'must be a number'
+    try:
+        d = Decimal(str(value).strip())
+    except (InvalidOperation, ValueError):
+        return None, 'must be a number'
+    if not d.is_finite():
+        return None, 'must be a finite number'
+    if d <= 0:
+        return None, 'must be greater than zero'
+    if d >= MAX_YIELD:
+        return None, 'is too large'
+    if d != d.quantize(YIELD_PLACES):
+        return None, 'allows at most 3 decimal places'
+    return d, None
+
+
+def _check_inputs(product, dosage_form, batch_size, parameters, excluded_stage_keys):
+    """Validate types of user-supplied data; return normalised (batch_size, parameters, excluded list)."""
+    if not isinstance(product, str) or not product.strip():
+        raise InvalidInput('product must be a non-empty string.')
+    if len(product) > 200:
+        raise InvalidInput('product must be at most 200 characters.')
+    if not isinstance(dosage_form, str):
+        raise InvalidInput('dosage_form must be a string.')
+    if batch_size is None:
+        batch_size = ''
+    if isinstance(batch_size, bool) or not isinstance(batch_size, (str, int, float)):
+        raise InvalidInput('batch_size must be a string or number.')
+    batch_size = str(batch_size)
+    if parameters is None:
+        parameters = {}
+    if not isinstance(parameters, dict):
+        raise InvalidInput('parameters must be an object keyed by stage key.')
+    for key, val in parameters.items():
+        if not isinstance(val, dict):
+            raise InvalidInput(f'parameters["{key}"] must be an object.')
+        for field in ('expected_range', 'notes'):
+            if field in val and not isinstance(val[field], str):
+                raise InvalidInput(f'parameters["{key}"].{field} must be a string.')
+    if excluded_stage_keys is None:
+        excluded_stage_keys = []
+    if not isinstance(excluded_stage_keys, list) or not all(isinstance(k, str) for k in excluded_stage_keys):
+        raise InvalidInput('excluded_stage_keys must be a list of stage keys.')
+    return batch_size, parameters, excluded_stage_keys
 
 
 def build_skeleton(product, dosage_form, batch_size='', parameters=None, excluded_stage_keys=None):
@@ -18,11 +79,17 @@ def build_skeleton(product, dosage_form, batch_size='', parameters=None, exclude
     parameters: optional {stage_key: {'expected_range': '98.0-102.0', 'notes': '...'}} supplied by the user.
     Stages in excluded_stage_keys are omitted (e.g. coating) with a warning recording the exclusion.
     """
+    batch_size, parameters, excluded_stage_keys = _check_inputs(
+        product, dosage_form, batch_size, parameters, excluded_stage_keys)
     if dosage_form not in LIBRARY:
         raise UnknownDosageForm(f'Unknown dosage form "{dosage_form}". Available: {", ".join(LIBRARY)}')
-    parameters = parameters or {}
-    excluded = set(excluded_stage_keys or [])
     template = LIBRARY[dosage_form]
+    known_keys = {st['key'] for st in template['stages']}
+    # A typo here would silently drop a user-supplied limit or exclusion, so reject it.
+    unknown = sorted((set(parameters) | set(excluded_stage_keys)) - known_keys)
+    if unknown:
+        raise InvalidInput(f'Unknown stage key(s) for {dosage_form}: {", ".join(unknown)}.')
+    excluded = set(excluded_stage_keys)
     steps, warnings = [], []
     n = 0
     for stage in template['stages']:
@@ -69,8 +136,11 @@ def validate_skeleton(skeleton, theoretical_yield=None, yield_formula=''):
         blocking.append('Product name is missing.')
     if not skeleton.get('batch_size'):
         blocking.append('Batch size is missing.')
-    if theoretical_yield in (None, ''):
+    _, yield_problem = parse_yield(theoretical_yield)
+    if yield_problem == 'not defined':
         blocking.append('Theoretical yield is not defined.')
+    elif yield_problem:
+        blocking.append(f'Theoretical yield {yield_problem}.')
     if not (yield_formula or '').strip():
         blocking.append('Yield calculation formula is not defined.')
 
@@ -95,8 +165,8 @@ def validate_skeleton(skeleton, theoretical_yield=None, yield_formula=''):
     return {'blocking': blocking, 'advisory': advisory}
 
 
-def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula=''):
-    """Create a draft MasterBatchRecord + MBRSteps."""
+def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='', site=None):
+    """Create a draft MasterBatchRecord + MBRSteps. created_by/site come from the server, never the client."""
     from django.db import transaction
     from batch_records.models import MasterBatchRecord, MBRStep
 
@@ -105,7 +175,7 @@ def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='
             product=skeleton['product'],
             version=version,
             status='draft',
-            theoretical_yield=theoretical_yield,
+            theoretical_yield=parse_yield(theoretical_yield)[0],
             yield_formula=yield_formula,
             description=(
                 f'Generated by Document Studio from template "{skeleton["dosage_form"]}" '
@@ -113,6 +183,7 @@ def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='
                 f'Batch size: {skeleton.get("batch_size", "")}.'),
             created_by=user,
             modified_by=user,
+            site=site,
         )
         for s in skeleton['steps']:
             text = f'{s["title"]}: {s["instruction"]} Record: {"; ".join(s["records"])}.'

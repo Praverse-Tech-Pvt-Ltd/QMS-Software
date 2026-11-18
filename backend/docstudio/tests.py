@@ -132,3 +132,97 @@ class DocStudioAPITests(TestCase):
         r = self.client.post('/api/v1/docstudio/regulatory-triggers/', {'site_change': True}, format='json')
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.data['triggers'][0]['id'], 'RT-001')
+
+
+class ReviewFixTests(TestCase):
+    """WP1 review fixes: golden rules 5/6, input validation (400 not 500), 'not held is not zero'."""
+
+    def setUp(self):
+        from accounts.models import Site
+        self.site_a = Site.objects.create(name='Mumbai Plant', code='MUM')
+        self.site_b = Site.objects.create(name='Pune Plant', code='PUN')
+        self.user_a = User.objects.create_user(username='a', password='Secret123!', role='QA', site=self.site_a)
+        self.user_b = User.objects.create_user(username='b', password='Secret123!', role='QA', site=self.site_b)
+        self.client = APIClient(raise_request_exception=False)
+        self.client.force_authenticate(self.user_a)
+        self.payload = {'product': 'Metformin 500 mg', 'dosage_form': 'oral_solid_tablet', 'version': '1.0',
+                        'batch_size': '200 kg', 'theoretical_yield': 200, 'yield_formula': 'actual/theoretical*100'}
+
+    def post(self, extra=None, url='/api/v1/docstudio/mbr/create/', client=None):
+        return (client or self.client).post(url, dict(self.payload, **(extra or {})), format='json')
+
+    # rules 5 and 6
+    def test_create_sets_site_and_users_from_server(self):
+        from batch_records.models import MasterBatchRecord
+        r = self.post({'site': self.site_b.pk, 'created_by': self.user_b.pk})
+        self.assertEqual(r.status_code, 201, r.data)
+        mbr = MasterBatchRecord.objects.get(pk=r.data['id'])
+        self.assertEqual(mbr.site, self.site_a)
+        self.assertEqual(mbr.created_by, self.user_a)
+        self.assertEqual(mbr.modified_by, self.user_a)
+
+    def test_created_mbr_visible_to_own_site_only(self):
+        r = self.post()
+        self.assertEqual(r.status_code, 201, r.data)
+        own = self.client.get('/api/v1/batch-records/mbr/')
+        other = APIClient()
+        other.force_authenticate(self.user_b)
+        theirs = other.get('/api/v1/batch-records/mbr/')
+        def ids(resp):
+            rows = resp.data['results'] if isinstance(resp.data, dict) else resp.data
+            return [str(x['id']) for x in rows]
+        self.assertIn(r.data['id'], ids(own))
+        self.assertNotIn(r.data['id'], ids(theirs))
+
+    def test_duplicate_check_is_per_site_and_never_500(self):
+        self.assertEqual(self.post().status_code, 201)
+        self.assertEqual(self.post().status_code, 409)
+        other = APIClient(raise_request_exception=False)
+        other.force_authenticate(self.user_b)
+        # same product+version at another site: (product, version) is globally unique today -> clean 409, not 500
+        self.assertEqual(self.post(client=other).status_code, 409)
+
+    # validation
+    def test_bad_yield_values_are_rejected_not_500(self):
+        for bad in ('abc', 0, -5, True, 'NaN', 1e12, 1.2345, [1]):
+            r = self.post({'theoretical_yield': bad})
+            self.assertEqual(r.status_code, 422, (bad, r.status_code))
+
+    def test_good_yield_accepted(self):
+        self.assertEqual(self.post({'theoretical_yield': '199.5'}).status_code, 201)
+
+    def test_bad_shapes_return_400(self):
+        for extra in ({'parameters': 'x'}, {'parameters': {'compression': 'x'}}, {'parameters': {'compression': {'notes': 5}}},
+                      {'excluded_stage_keys': 'coating'}, {'excluded_stage_keys': [1]}, {'dosage_form': ['x']},
+                      {'product': 5}, {'version': 'v' * 21}, {'version': 1}, {'batch_size': [1]}, {'yield_formula': 5}):
+            r = self.post(extra)
+            self.assertIn(r.status_code, (400, 422), (extra, r.status_code))
+            self.assertNotEqual(r.status_code, 500, extra)
+
+    def test_unknown_stage_keys_rejected(self):
+        self.assertEqual(self.post({'parameters': {'compresion': {'expected_range': '1-2'}}}).status_code, 400)
+        self.assertEqual(self.post({'excluded_stage_keys': ['coatng']}).status_code, 400)
+
+    def test_non_object_bodies_return_400(self):
+        for url in ('/api/v1/docstudio/mbr/create/', '/api/v1/docstudio/mbr/skeleton/', '/api/v1/docstudio/regulatory-triggers/'):
+            self.assertEqual(self.client.post(url, [1], format='json').status_code, 400, url)
+
+    # not held is not zero
+    def test_triggers_report_basis_and_never_imply_all_clear(self):
+        res = self.client.post('/api/v1/docstudio/regulatory-triggers/', {}, format='json').data
+        self.assertEqual(res['triggers'], [])
+        self.assertIn('site_change', res['basis']['facts_not_supplied'])
+        self.assertEqual(res['basis']['facts_supplied'], [])
+        self.assertIn('not confirmation', res['basis']['note'])
+
+    def test_triggers_basis_lists_supplied_and_ignored(self):
+        res = self.client.post('/api/v1/docstudio/regulatory-triggers/',
+                               {'site_change': True, 'bogus': 1}, format='json').data
+        self.assertEqual(res['triggers'][0]['id'], 'RT-001')
+        self.assertEqual(res['basis']['facts_supplied'], ['site_change'])
+        self.assertEqual(res['basis']['facts_ignored'], ['bogus'])
+        self.assertNotIn('site_change', res['basis']['facts_not_supplied'])
+
+    def test_string_boolean_fact_rejected(self):
+        r = self.client.post('/api/v1/docstudio/regulatory-triggers/', {'site_change': 'true'}, format='json')
+        self.assertEqual(r.status_code, 400)
