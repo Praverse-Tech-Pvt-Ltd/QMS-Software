@@ -42,3 +42,9 @@ class BatchProductionRecordSerializer(serializers.ModelSerializer):
         ]
         # Golden rule 3: status changes only through the /transition endpoint (which checks the move and the e-signature).
         read_only_fields = ['id', 'status', 'created_at', 'updated_at']
+
+    def validate(self, attrs):
+        # Approvals #6: the exact MBR version a batch was started from is an immutable reference.
+        if self.instance is not None and 'mbr' in attrs and attrs['mbr'] != self.instance.mbr:
+            raise serializers.ValidationError({'mbr': 'The source MBR of a batch record cannot be changed.'})
+        return attrs

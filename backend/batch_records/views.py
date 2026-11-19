@@ -93,6 +93,9 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         visible = self.scope_by_site(MasterBatchRecord.objects.filter(is_active=True, pk=mbr.pk))
         if not visible.exists():
             raise ValidationError({'mbr': ['Invalid MBR.']})  # same answer whether it exists at another site or not
+        # Approvals #6: a new batch may only be started from an approved MBR (draft and obsolete are blocked).
+        if mbr.status != 'approved':
+            raise ValidationError({'mbr': [f'Batch records can only be created from an approved MBR; this one is "{mbr.status}".']})
         serializer.save(created_by=user, modified_by=user, site=getattr(user, 'site', None))
 
     @action(detail=True, methods=['post'], url_path='transition')

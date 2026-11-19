@@ -147,6 +147,7 @@ class StatusOnlyViaTransitionTests(TestCase):
         self.assertEqual(self.bpr.status, 'issued')
 
     def test_bpr_create_cannot_set_status(self):
+        MasterBatchRecord.objects.filter(pk=self.mbr.pk).update(status='approved')
         r = self.client.post('/api/v1/batch-records/bpr/', {
             'mbr': str(self.mbr.pk), 'batch_number': 'B2', 'manufacture_date': '2026-01-02', 'status': 'released'}, format='json')
         self.assertEqual(r.status_code, 201, r.content)
@@ -178,8 +179,10 @@ class BPRSiteTests(TestCase):
         self.site_b = Site.objects.create(name='Pune Plant', code='PUN')
         self.user_a = User.objects.create_user(username='a', password='Secret123!', role='QA', site=self.site_a)
         self.user_b = User.objects.create_user(username='b', password='Secret123!', role='QA', site=self.site_b)
-        self.mbr_a = MasterBatchRecord.objects.create(product='P', version='1', site=self.site_a, created_by=self.user_a)
-        self.mbr_b = MasterBatchRecord.objects.create(product='P', version='1', site=self.site_b, created_by=self.user_b)
+        self.mbr_a = MasterBatchRecord.objects.create(
+            product='P', version='1', site=self.site_a, created_by=self.user_a, status='approved')
+        self.mbr_b = MasterBatchRecord.objects.create(
+            product='P', version='1', site=self.site_b, created_by=self.user_b, status='approved')
 
     def body(self, mbr, **extra):
         return dict({'mbr': str(mbr.pk), 'batch_number': 'B1', 'manufacture_date': '2026-01-01'}, **extra)
@@ -299,3 +302,39 @@ class BPRStepDeviationHistoryTests(TestCase):
         step = BPRStep.objects.create(bpr=self.bpr, mbr_step=self.mbr_step, completed_by=self.user, actual_value='100')
         self.assertIsNone(step.deviation_linked)
         self.assertEqual(step.history.count(), 1)
+
+
+class BPRSourceMBRTests(TestCase):
+    """Approvals #6: a BPR can only start from an approved MBR, and keeps that exact MBR version."""
+
+    def setUp(self):
+        self.site = Site.objects.create(name='Mumbai Plant', code='MUM')
+        self.user = User.objects.create_user(username='op', password='Secret123!', role='Production', site=self.site)
+        self.client = jwt_client(self.user)
+
+    def mbr(self, version, status):
+        return MasterBatchRecord.objects.create(product='P', version=version, site=self.site, created_by=self.user, status=status)
+
+    def create(self, mbr, number='B1'):
+        return self.client.post('/api/v1/batch-records/bpr/', {
+            'mbr': str(mbr.pk), 'batch_number': number, 'manufacture_date': '2026-01-01'}, format='json')
+
+    def test_approved_mbr_allowed(self):
+        self.assertEqual(self.create(self.mbr('1', 'approved')).status_code, 201)
+
+    def test_draft_and_obsolete_mbr_blocked(self):
+        for i, status in enumerate(('draft', 'obsolete')):
+            r = self.create(self.mbr(str(i + 2), status), number=f'X{i}')
+            self.assertEqual(r.status_code, 400, (status, r.content))
+            self.assertIn('approved', str(r.data['mbr']))
+        self.assertFalse(BatchProductionRecord.objects.exists())
+
+    def test_source_mbr_cannot_be_changed_later(self):
+        first, second = self.mbr('1', 'approved'), self.mbr('2', 'approved')
+        bpr_id = self.create(first).data['id']
+        url = f'/api/v1/batch-records/bpr/{bpr_id}/'
+        r = self.client.patch(url, {'mbr': str(second.pk)}, format='json')
+        self.assertEqual(r.status_code, 400, r.content)
+        self.assertEqual(str(BatchProductionRecord.objects.get(pk=bpr_id).mbr_id), str(first.pk))
+        # sending the same MBR is harmless
+        self.assertEqual(self.client.patch(url, {'mbr': str(first.pk), 'actual_yield': '5'}, format='json').status_code, 200)
