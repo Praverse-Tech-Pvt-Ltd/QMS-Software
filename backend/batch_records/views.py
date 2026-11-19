@@ -1,7 +1,7 @@
 from django.db import IntegrityError, transaction
 from rest_framework import viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -10,6 +10,12 @@ from .serializers import MasterBatchRecordSerializer, BatchProductionRecordSeria
 from accounts.permissions import MBRAuthorOrReadOnly, can_approve
 from shared.workflow import transition
 from shared.site_scoping import SiteScopedQuerysetMixin
+
+
+class Locked(APIException):
+    status_code = 409
+    default_detail = 'This record is locked.'
+    default_code = 'locked'
 
 
 def template_review_blocker(mbr):
@@ -72,6 +78,13 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
                 serializer.save(created_by=user, modified_by=user, site=site)
         except IntegrityError:
             raise ValidationError(msg)  # lost a race with a concurrent create
+
+    def perform_update(self, serializer):
+        # Approvals #5: approved / obsolete MBRs are locked; Golden rule 5: server sets modified_by.
+        status = serializer.instance.status
+        if status != 'draft':
+            raise Locked(f'This MBR is {status} and locked. Create a controlled revision to change it.')
+        serializer.save(modified_by=self.request.user)
 
     @staticmethod
     def _is_author(mbr, user):

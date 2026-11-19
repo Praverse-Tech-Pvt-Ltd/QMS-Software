@@ -1,8 +1,20 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.conf import settings
 from simple_history.models import HistoricalRecords
 from shared.models import BaseModel, ESignature
 from core.utils import generate_qms_id
+
+
+def _norm(value):
+    """Compare stored and in-memory values without Decimal/str/float representation noise."""
+    if value is None or value == '':
+        return None
+    try:
+        from decimal import Decimal
+        return Decimal(str(value))
+    except Exception:
+        return value
 
 
 class MasterBatchRecord(BaseModel):
@@ -30,6 +42,28 @@ class MasterBatchRecord(BaseModel):
 
     history = HistoricalRecords()
 
+    # Approvals #5: once an MBR leaves draft (approved / obsolete) its content is locked. A change
+    # needs a controlled revision (new version), never an edit of the approved record.
+    LOCKED_FIELDS = ('product', 'version', 'site_id', 'theoretical_yield', 'yield_formula', 'description',
+                     'source_template', 'source_template_version')
+
+    def locked_changes(self):
+        """Names of locked fields whose value differs from the stored row, if the stored MBR is not a draft."""
+        if self._state.adding:
+            return []
+        old = MasterBatchRecord.objects.filter(pk=self.pk).values('status', *self.LOCKED_FIELDS).first()
+        if not old or old['status'] == 'draft':
+            return []
+        return [f for f in self.LOCKED_FIELDS if _norm(old[f]) != _norm(getattr(self, f))]
+
+    def save(self, *args, **kwargs):
+        changed = self.locked_changes()
+        if changed:
+            raise ValidationError(
+                f'MBR {self.product} v{self.version} is {self.status} and locked; cannot change '
+                f'{", ".join(changed)}. Create a controlled revision instead.')
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"MBR: {self.product} v{self.version}"
 
@@ -53,6 +87,19 @@ class MBRStep(models.Model):
     expected_range = models.CharField(max_length=200, blank=True, help_text='e.g. 98.0–102.0%')
 
     history = HistoricalRecords()
+
+    def _check_unlocked(self):
+        if self.mbr.status != 'draft':
+            raise ValidationError(
+                f'The steps of {self.mbr} are locked because it is {self.mbr.status}. Create a controlled revision instead.')
+
+    def save(self, *args, **kwargs):
+        self._check_unlocked()
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        self._check_unlocked()
+        return super().delete(*args, **kwargs)
 
     class Meta:
         ordering = ['step_number']
