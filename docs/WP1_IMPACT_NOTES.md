@@ -27,6 +27,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 | 18 | Controlled revisions: `POST /mbr/{id}/revise/` (new draft version linked to the old one, with reason, documented impact assessment, change control); revision needs a change control in Implementation/Closed and QA e-signature to approve; approval obsoletes the replaced version in the same transaction; `GET /mbr/{id}/revisions/` lists every version with its batch records | #5 | `batch_records/*`, migration 0005 |
 | 19 | Step editing for draft MBRs and revisions: `GET/POST /mbr/{id}/steps/`, `GET/PUT/PATCH/DELETE /mbr/{id}/steps/{step_id}/`. Draft only (409 once approved/obsolete), Production/QA only, site-scoped, validated (unique step number, non-empty description, critical step requires e-signature); every change is in step history and stamps the MBR (modified_by + history) | #5 | `batch_records/views.py`, `serializers.py` |
 | 20 | **Excursions, stage 1 of 3 (#2).** Step-recording API `PATCH /bpr/{id}/steps/{mbr_step_id}/` (in-progress batches only; who/when stamped by the server; a recorded value is never overwritten); numeric `lower_limit`/`upper_limit` on MBR steps (docstudio takes them only from user parameters); automatic `Excursion` record (original value + limits snapshotted and immutable); an open excursion on a **critical** step holds the batch (no further steps, no complete/release); QA (not the recorder) assesses with rationale + e-signature, which clears the hold. The old auto-deviation (never worked, default Major) is removed. | #2 | `batch_records/*`, migration 0006, `docstudio/mbr_generator.py` |
+| 21 | **Excursions, stage 2 of 3 (#2).** QA assessment now records QA's own decision: `deviation_required` (true/false, no default) and, when true, a severity Minor/Major/Critical chosen by QA (no default); answers to configurable risk criteria (yes/no/cannot_determine, wording snapshotted per assessment); a DRAFT `quality.Deviation` is raised and linked when required (fixes the old missing `occurrence_date`). Criteria: per-site, maintained by QA Head only (history + soft delete), none ship with the system, flagged `expert_reviewed=False`; if none are configured the assessment is stored as `none_configured`. An assessed excursion cannot be rewritten. | #2 | `batch_records/*`, `accounts/permissions.py`, migration 0007 |
 
 ## Deployment notes / risks
 - Migration `batch_records/0003` is schema-only. Existing data already satisfies the new constraints (the old one was stricter). Tested forward, rollback, row counts (`test_migration_0003.py`).
@@ -36,7 +37,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - All docstudio templates and trigger rules remain `expert_reviewed=False` (draft, pending NexGen expert review).
 
 ## Test evidence
-- Full backend suite: 338 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
+- Full backend suite: 354 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
 
@@ -52,9 +53,14 @@ The approval says "Production and authorized QA create/edit; QA alone approves".
 
 ## Notes for item 20 (excursions, stage 1)
 - Steps without numeric limits are recorded as `not_checked` and reported with `in_range: null`, never as in range. Legacy BPR step rows keep `limit_check = ''` (unknown); no excursions are back-filled.
-- Not yet built: Stage 2 (QA decides whether a formal deviation is needed and its severity from configurable risk criteria; link to a Deviation) and Stage 3 (corrections with reason, before/after values, QA approval for critical/consequential ones). Until Stage 3 a recorded value cannot be changed at all.
+- Not yet built: Stage 3 (corrections with reason, before/after values, QA approval for critical/consequential ones). Until Stage 3 a recorded value cannot be changed at all.
 - `esig_required` on a step is not yet enforced when recording its value (the step API does not ask for a password). Open question for #1/#2 follow-up.
 - The frontend already calls the step endpoint but expects other field names (e.g. `performed_by`); frontend alignment is out of scope for this backend work.
+
+## Notes for item 21 (excursions, stage 2)
+- Risk criteria are per site (rule 6) so each plant's QA Head maintains its own; there is no organisation-wide set yet. Criteria never compute a severity.
+- The raised Deviation is a draft in the quality module; its further handling (investigation, CAPA) follows that module's workflow. Assessing an excursion clears the batch hold even when a deviation is required (the approvals do not ask for the hold to wait for the deviation).
+- Deviation `department` uses the assessor's department, or "Quality Assurance" if empty.
 
 ## Behaviour changes to note for item 14
 Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.

@@ -176,13 +176,13 @@ class ExcursionStageOneTests(TestCase):
         exc = Excursion.objects.get()
         r = self.c(self.qa).post(f'{EXC}{exc.pk}/assess/', {'rationale': 'self', 'esig_password': 'Secret123!'}, format='json')
         self.assertEqual(r.status_code, 403)
-        self.assertEqual(self.c(self.qa2).post(f'{EXC}{exc.pk}/assess/', {'rationale': 'ok', 'esig_password': 'Secret123!'},
-                                               format='json').status_code, 200)
+        ok = {'rationale': 'ok', 'esig_password': 'Secret123!', 'deviation_required': False}
+        self.assertEqual(self.c(self.qa2).post(f'{EXC}{exc.pk}/assess/', ok, format='json').status_code, 200)
 
     def test_assessment_clears_hold_signs_and_keeps_original_value(self):
         self.record(self.crit, '90')
         exc = Excursion.objects.get()
-        body = {'rationale': 'Reviewed; within validated tolerance.', 'esig_password': 'Secret123!'}
+        body = {'rationale': 'Reviewed; within validated tolerance.', 'esig_password': 'Secret123!', 'deviation_required': False}
         r = self.c(self.qa).post(f'{EXC}{exc.pk}/assess/', body, format='json')
         self.assertEqual(r.status_code, 200, r.content)
         exc.refresh_from_db()
@@ -193,7 +193,7 @@ class ExcursionStageOneTests(TestCase):
         self.assertFalse(exc.on_hold)
         self.assertEqual(self.record(self.minor, '10').status_code, 201)           # processing resumes
         self.assertEqual(self.transition('completed', self.op).status_code, 200)
-        again = self.c(self.qa2).post(f'{EXC}{exc.pk}/assess/', {'rationale': 'again', 'esig_password': 'Secret123!'}, format='json')
+        again = self.c(self.qa2).post(f'{EXC}{exc.pk}/assess/', dict(body, rationale='again'), format='json')
         self.assertEqual(again.status_code, 409)
 
     def test_excursions_are_listed_site_scoped_and_filterable(self):

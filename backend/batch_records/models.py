@@ -224,6 +224,29 @@ class BatchRelease(BaseModel):
     history = HistoricalRecords()
 
 
+class ExcursionRiskCriterion(BaseModel):
+    """
+    One configurable yes/no question QA answers when assessing an excursion (approved decisions #2).
+
+    Criteria are expert content: none ship with the system and each is flagged expert_reviewed=False until
+    the NexGen expert has reviewed it. They never compute a severity - QA decides - and each assessment
+    stores the exact wording it was answered against, so later edits do not rewrite past assessments.
+    Per site (BaseModel.site); maintained by the QA Head. Removing one is a soft delete (is_active=False).
+    """
+    question = models.TextField()
+    guidance = models.TextField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+    expert_reviewed = models.BooleanField(default=False)
+
+    history = HistoricalRecords()
+
+    class Meta:
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return self.question[:60]
+
+
 class Excursion(BaseModel):
     """
     A recorded value outside the step's limits (approved decisions #2).
@@ -237,6 +260,9 @@ class Excursion(BaseModel):
     ESIG_REQUIRED_ACTIONS = ['assessed']
     IMMUTABLE_FIELDS = ('bpr_id', 'bpr_step_id', 'entered_value', 'numeric_value', 'lower_limit', 'upper_limit',
                         'direction', 'is_critical', 'recorded_by_id', 'detected_at')
+    # Once QA has assessed, the assessment itself is also fixed.
+    ASSESSMENT_FIELDS = ('assessment_rationale', 'assessed_by_id', 'assessed_at', 'deviation_required', 'severity',
+                         'criteria_status', 'criteria_snapshot', 'deviation_id')
 
     bpr = models.ForeignKey(BatchProductionRecord, on_delete=models.PROTECT, related_name='excursions')
     bpr_step = models.ForeignKey(BPRStep, on_delete=models.PROTECT, related_name='excursions')
@@ -252,6 +278,14 @@ class Excursion(BaseModel):
     assessment_rationale = models.TextField(blank=True)
     assessed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name='+')
     assessed_at = models.DateTimeField(null=True, blank=True)
+    # QA's decision (Stage 2). severity is only ever set by QA: there is no default.
+    deviation_required = models.BooleanField(null=True, blank=True)
+    severity = models.CharField(max_length=10, blank=True, choices=[('MINOR', 'Minor'), ('MAJOR', 'Major'), ('CRITICAL', 'Critical')])
+    CRITERIA_STATUS = [('', 'Not assessed'), ('configured', 'Assessed against configured criteria'),
+                       ('none_configured', 'Assessed with NO risk criteria configured')]
+    criteria_status = models.CharField(max_length=16, blank=True, choices=CRITERIA_STATUS)
+    criteria_snapshot = models.JSONField(default=list, blank=True)   # [{criterion, question, answer, note}]
+    deviation = models.ForeignKey('quality.Deviation', on_delete=models.PROTECT, null=True, blank=True, related_name='bpr_excursions')
 
     history = HistoricalRecords()
 
@@ -261,10 +295,14 @@ class Excursion(BaseModel):
 
     def save(self, *args, **kwargs):
         if not self._state.adding:
-            old = Excursion.objects.filter(pk=self.pk).values(*self.IMMUTABLE_FIELDS).first()
+            old = Excursion.objects.filter(pk=self.pk).values('status', *self.IMMUTABLE_FIELDS, *self.ASSESSMENT_FIELDS).first()
             changed = [f for f in self.IMMUTABLE_FIELDS if old and _norm(old[f]) != _norm(getattr(self, f))]
             if changed:
                 raise ValidationError(f'An excursion record keeps the original value and limits; cannot change {", ".join(changed)}.')
+            if old and old['status'] == 'assessed':
+                changed = [f for f in self.ASSESSMENT_FIELDS if _norm(old[f]) != _norm(getattr(self, f))]
+                if changed:
+                    raise ValidationError(f'This excursion has been assessed; cannot change {", ".join(changed)}.')
         super().save(*args, **kwargs)
 
     def __str__(self):

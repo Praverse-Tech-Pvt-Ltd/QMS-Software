@@ -8,13 +8,13 @@ from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, batch_hold
+from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, ExcursionRiskCriterion, batch_hold
 from shared.models import ESignature
 from .serializers import (
     MasterBatchRecordSerializer, MBRStepSerializer, BatchProductionRecordSerializer, BPRStepSerializer,
-    ExcursionSerializer,
+    ExcursionSerializer, RiskCriterionSerializer,
 )
-from accounts.permissions import MBRAuthorOrReadOnly, can_approve
+from accounts.permissions import MBRAuthorOrReadOnly, RiskCriteriaManagerOrReadOnly, can_approve
 from shared.workflow import transition
 from shared.site_scoping import SiteScopedQuerysetMixin
 
@@ -437,23 +437,111 @@ class ExcursionViewSet(SiteScopedQuerysetMixin, viewsets.ReadOnlyModelViewSet):
 
     @action(detail=True, methods=['post'], url_path='assess')
     def assess(self, request, pk=None):
-        """QA assessment with e-signature (approved decisions #2). Clears the hold; never done by the person who recorded the value."""
+        """
+        QA assessment of an excursion, e-signed (approved decisions #2). Body:
+          rationale, esig_password,
+          deviation_required (true/false - QA decides, there is no default),
+          severity (MINOR/MAJOR/CRITICAL, required when deviation_required, QA's own choice),
+          criteria_answers: [{criterion, answer: yes|no|cannot_determine, note?}] - one per active risk criterion.
+        Clears the hold. If a deviation is required a DRAFT Deviation is raised and linked.
+        """
         exc = self.get_object()
         if not can_approve(request.user):
             return Response({'error': 'Only QA users can assess an excursion.'}, status=403)
         if exc.recorded_by_id == request.user.pk:
             return Response({'error': 'You recorded this value, so you cannot assess its excursion. Another QA user must.'}, status=403)
-        d = request.data if isinstance(request.data, dict) else {}
-        rationale = d.get('rationale')
-        if not isinstance(rationale, str) or not rationale.strip():
-            return Response({'rationale': ['Required: the documented assessment of this excursion.']}, status=400)
         if exc.status != 'open':
             return Response({'error': f'This excursion is already "{exc.status}".'}, status=409)
+        d = request.data if isinstance(request.data, dict) else {}
+        errors = {}
+        rationale = d.get('rationale')
+        if not isinstance(rationale, str) or not rationale.strip():
+            errors['rationale'] = 'Required: the documented assessment of this excursion.'
+        required = d.get('deviation_required')
+        severity = d.get('severity', '')
+        if not isinstance(required, bool):
+            errors['deviation_required'] = 'Required: true or false. QA decides whether a formal deviation is needed.'
+        elif required and severity not in ('MINOR', 'MAJOR', 'CRITICAL'):
+            errors['severity'] = 'Required when a deviation is needed: MINOR, MAJOR or CRITICAL (chosen by QA, no default).'
+        elif not required and severity not in ('', None):
+            errors['severity'] = 'Severity applies only when a deviation is required.'
+        snapshot, criteria_status, answer_errors = self._criteria_snapshot(exc, d.get('criteria_answers'))
+        if answer_errors:
+            errors['criteria_answers'] = answer_errors
+        if errors:
+            return Response(errors, status=400)
+
         exc.assessment_rationale = rationale.strip()
         exc.assessed_by = request.user
         exc.assessed_at = timezone.now()
+        exc.deviation_required = required
+        exc.severity = severity if required else ''
+        exc.criteria_status = criteria_status
+        exc.criteria_snapshot = snapshot
         try:
-            transition(exc, 'assessed', request.user, exc.assessment_rationale, d.get('esig_password'))
+            with transaction.atomic():
+                if required:
+                    dev = self._raise_deviation(exc, request.user)
+                    exc.deviation = dev
+                    step = exc.bpr_step
+                    step.deviation_linked = dev
+                    step.save(update_fields=['deviation_linked'])      # through save(): recorded in history
+                transition(exc, 'assessed', request.user, exc.assessment_rationale, d.get('esig_password'))
         except Exception as e:
             return Response({'error': str(e)}, status=400)
         return Response(ExcursionSerializer(exc).data)
+
+    @staticmethod
+    def _criteria_snapshot(exc, answers):
+        """Check QA answered every active criterion; return (snapshot, criteria_status, errors)."""
+        active = list(ExcursionRiskCriterion.objects.filter(site=exc.site, is_active=True).order_by('order', 'created_at'))
+        if not active:
+            return [], 'none_configured', None
+        if not isinstance(answers, list):
+            return [], '', 'Required: an answer for each active risk criterion (list of {criterion, answer, note}).'
+        by_id = {}
+        for a in answers:
+            if not isinstance(a, dict) or a.get('answer') not in ('yes', 'no', 'cannot_determine'):
+                return [], '', 'Each answer must be yes, no or cannot_determine.'
+            by_id[str(a.get('criterion'))] = a
+        missing = [c.question[:40] for c in active if str(c.pk) not in by_id]
+        unknown = set(by_id) - {str(c.pk) for c in active}
+        if missing or unknown:
+            return [], '', (f'Answer exactly the active criteria. Missing: {missing or "none"}; not active here: {sorted(unknown) or "none"}.')
+        snap = [{'criterion': str(c.pk), 'question': c.question, 'answer': by_id[str(c.pk)]['answer'],
+                 'note': str(by_id[str(c.pk)].get('note', ''))} for c in active]
+        return snap, 'configured', None
+
+    @staticmethod
+    def _raise_deviation(exc, user):
+        """A DRAFT deviation with QA's chosen severity (never a default). Needs the occurrence date the old code omitted."""
+        from quality.models import Deviation
+        step = exc.bpr_step.mbr_step
+        return Deviation.objects.create(
+            title=f'Excursion: batch {exc.bpr.batch_number}, step {step.step_number} - {step.description[:100]}',
+            description=(f'Value "{exc.entered_value}" recorded on batch {exc.bpr.batch_number} step {step.step_number} '
+                         f'({step.description}) is {exc.direction} the limit '
+                         f'(lower {exc.lower_limit if exc.lower_limit is not None else "none"}, '
+                         f'upper {exc.upper_limit if exc.upper_limit is not None else "none"}). '
+                         f'QA assessment: {exc.assessment_rationale}'),
+            risk_level=exc.severity,
+            raised_by=user,
+            department=user.department or 'Quality Assurance',
+            occurrence_date=exc.detected_at.date(),
+        )
+
+
+class RiskCriterionViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewsets.ModelViewSet):
+    """Excursion risk criteria: readable by anyone signed in, maintained by the QA Head (history keeps every change)."""
+    permission_classes = [IsAuthenticated, RiskCriteriaManagerOrReadOnly]
+    serializer_class = RiskCriterionSerializer
+
+    def get_queryset(self):
+        return self.scope_by_site(ExcursionRiskCriterion.objects.filter(is_active=True))
+
+    def perform_create(self, serializer):
+        user = self.request.user
+        serializer.save(created_by=user, modified_by=user, site=getattr(user, 'site', None))
+
+    def perform_update(self, serializer):
+        serializer.save(modified_by=self.request.user)

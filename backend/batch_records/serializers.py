@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion
+from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, ExcursionRiskCriterion
 
 
 class MBRStepSerializer(serializers.ModelSerializer):
@@ -86,8 +86,23 @@ class ExcursionSerializer(serializers.ModelSerializer):
         model = Excursion
         fields = ['id', 'bpr', 'batch_number', 'bpr_step', 'step_number', 'step_description', 'status', 'on_hold',
                   'is_critical', 'entered_value', 'numeric_value', 'lower_limit', 'upper_limit', 'direction',
-                  'recorded_by', 'detected_at', 'assessment_rationale', 'assessed_by', 'assessed_at']
+                  'recorded_by', 'detected_at', 'assessment_rationale', 'assessed_by', 'assessed_at',
+                  'deviation_required', 'severity', 'criteria_status', 'criteria_snapshot', 'deviation', 'deviation_ref']
         read_only_fields = fields
+
+    deviation_ref = serializers.CharField(source='deviation.deviation_id', read_only=True, default=None)
+
+
+class RiskCriterionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ExcursionRiskCriterion
+        fields = ['id', 'question', 'guidance', 'order', 'is_active', 'expert_reviewed', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'is_active', 'expert_reviewed', 'created_at', 'updated_at']
+
+    def validate_question(self, value):
+        if not value.strip():
+            raise serializers.ValidationError('A criterion needs a question.')
+        return value.strip()
 
 
 class BatchProductionRecordSerializer(serializers.ModelSerializer):

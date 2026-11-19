@@ -124,3 +124,39 @@ class Migration0006Tests(TransactionTestCase):
         self.assertEqual(new.get_model('batch_records', 'Excursion').objects.count(), 0)         # nothing back-filled
         back = self.migrate(self.B5)
         self.assertEqual(back.get_model('batch_records', 'BPRStep').objects.count(), 1)
+
+
+class Migration0007Tests(TransactionTestCase):
+    """Excursion assessment fields: existing open excursions stay open and un-assessed (nothing decided for QA)."""
+
+    B6 = [('batch_records', '0006_excursions_and_step_limits')]
+    B7 = [('batch_records', '0007_excursion_assessment_and_risk_criteria')]
+
+    def migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_existing_excursions_are_not_pre_decided(self):
+        from django.utils import timezone
+        old = self.migrate(self.B6)
+        user = old.get_model('accounts', 'User').objects.create(username='legacy', password='x')
+        mbr = old.get_model('batch_records', 'MasterBatchRecord').objects.create(product='P', version='1', created_by=user)
+        step = old.get_model('batch_records', 'MBRStep').objects.create(mbr=mbr, step_number=1, description='s')
+        bpr = old.get_model('batch_records', 'BatchProductionRecord').objects.create(
+            mbr=mbr, batch_number='B1', manufacture_date='2026-01-01', created_by=user)
+        bstep = old.get_model('batch_records', 'BPRStep').objects.create(bpr=bpr, mbr_step=step, actual_value='9')
+        old.get_model('batch_records', 'Excursion').objects.create(
+            bpr=bpr, bpr_step=bstep, entered_value='9', numeric_value='9', direction='below', is_critical=True,
+            recorded_by=user, detected_at=timezone.now(), created_by=user)
+        new = self.migrate(self.B7)
+        exc = new.get_model('batch_records', 'Excursion').objects.get()
+        self.assertEqual((exc.status, exc.deviation_required, exc.severity, exc.criteria_status, exc.deviation_id),
+                         ('open', None, '', '', None))
+        self.assertEqual(new.get_model('batch_records', 'ExcursionRiskCriterion').objects.count(), 0)   # no criteria shipped
+        back = self.migrate(self.B6)
+        self.assertEqual(back.get_model('batch_records', 'Excursion').objects.count(), 1)

@@ -14,6 +14,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 QA_ROLES = ('QA', 'QA Executive', 'QA Manager', 'QA Head')   # 'QA' is the legacy name for QA Executive
 MBR_AUTHOR_ROLES = ('Production',) + QA_ROLES
 MBR_APPROVER_ROLES = QA_ROLES
+RISK_CRITERIA_ROLES = ('QA Head',)   # who maintains the excursion risk criteria (approved: QA Head only)
 
 
 def user_role(user):
@@ -39,3 +40,15 @@ class MBRAuthorOrReadOnly(IsMBRAuthor):
 
 def can_approve(user):
     return user_role(user) in MBR_APPROVER_ROLES
+
+
+class RiskCriteriaManagerOrReadOnly(BasePermission):
+    """Anyone signed in may read the risk criteria; only QA Head may create, change or deactivate them."""
+    message = 'Only the QA Head can maintain the excursion risk criteria.'
+
+    def has_permission(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            return False
+        if request.method in SAFE_METHODS:
+            return True
+        return user_role(request.user) in RISK_CRITERIA_ROLES
