@@ -4,6 +4,7 @@ import tempfile
 from io import StringIO
 
 from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -12,7 +13,6 @@ from batch_records.models import MasterBatchRecord
 from core.models import AuditLog
 from shared.management.commands.report_unsigned_approvals import build_report
 from shared.models import ESignature
-from shared.workflow import transition
 
 User = get_user_model()
 
@@ -33,8 +33,12 @@ class UnsignedApprovalsReportTests(TestCase):
         return {r['record_id']: r for r in build_report('batch_records', **kw) if r['model'] == 'MasterBatchRecord'}
 
     def test_classification(self):
-        via_transition = self.mbr('1')
-        transition(via_transition, 'approved', self.user, 'ok', 'Secret123!')
+        # legacy shape: approval left an audit entry but no ESignature row (what transition() did before)
+        via_transition = self.mbr('1', status='approved')
+        AuditLog.objects.create(
+            user=self.user, user_email=self.user.email, action='APPROVE',
+            content_type=ContentType.objects.get_for_model(MasterBatchRecord), object_id=str(via_transition.pk),
+            changes={'status': {'old': 'draft', 'new': 'approved'}})
         silent = self.mbr('2', status='approved')           # status set with no trail at all
         signed = self.mbr('3', status='approved')
         ESignature.objects.create(user=self.user, password_hash='x', record_type='MasterBatchRecord',
