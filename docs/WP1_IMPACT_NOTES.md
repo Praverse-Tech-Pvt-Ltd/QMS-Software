@@ -20,6 +20,9 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 | 11 | BPR only from an **approved** MBR; source MBR cannot be changed | #6 | `batch_records/views.py`, `serializers.py` |
 | 12 | Dispensing stage added to API and sterile templates (approved field list) | #3 | `docstudio/stage_library.py` |
 | 13 | Read-only report of approvals with no signature record | #7 | `shared/management/commands/report_unsigned_approvals.py` |
+| 14 | `transition()` now stores a durable `ESignature` record (all modules), in one transaction with the status change | Rule 4, #1 | `shared/workflow.py` |
+| 15 | Role permissions: Production + QA (QA, QA Executive, QA Manager, QA Head) create/edit; QA roles alone approve/obsolete/release; author (creator or editor) cannot approve the same MBR; Viewer/QC/Warehouse/Admin read-only | #1 | `accounts/permissions.py`, `batch_records/views.py`, `docstudio/views.py` |
+| 16 | MBRs made from a docstudio template record the template + version; approval refused until that template version is expert-reviewed | #3 | `batch_records/models.py`, migration 0004, `batch_records/views.py` |
 
 ## Deployment notes / risks
 - Migration `batch_records/0003` is schema-only. Existing data already satisfies the new constraints (the old one was stricter). Tested forward, rollback, row counts (`test_migration_0003.py`).
@@ -32,6 +35,12 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - Full backend suite: 257 tests, all passing (SQLite). Touched suites (batch_records, docstudio, shared report) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
+
+## Interpretation to confirm (item 15)
+The approval says "Production and authorized QA create/edit; QA alone approves". The code treats all four QA roles as "authorized QA" and as approvers, and excludes Admin from authoring and approving. The role lists are constants in `accounts/permissions.py` (one-line change). Also applied: only QA roles may release a batch record.
+
+## Behaviour changes to note for item 14
+Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.
 
 ## Open items needing a decision (not implemented)
 See the questions raised in the session: role matrix and author≠approver (#1), durable ESignature record in `transition()`, expert-review gate on regulated use (#3), "effective" status and revisions/locked content (#5), excursion/hold/correction workflow (#2), regulatory-trigger decision record (#13), PR / push target (#9).

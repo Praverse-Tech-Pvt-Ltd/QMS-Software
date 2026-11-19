@@ -93,7 +93,7 @@ class TriggerTests(SimpleTestCase):
 
 class DocStudioAPITests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='dsuser', password='Secret123!')
+        self.user = User.objects.create_user(username='dsuser', password='Secret123!', role='Production')
         self.client = APIClient()
         self.client.force_authenticate(self.user)
 

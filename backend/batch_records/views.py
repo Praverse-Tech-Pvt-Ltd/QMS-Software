@@ -7,8 +7,21 @@ from rest_framework.response import Response
 
 from .models import MasterBatchRecord, BatchProductionRecord
 from .serializers import MasterBatchRecordSerializer, BatchProductionRecordSerializer
+from accounts.permissions import MBRAuthorOrReadOnly, can_approve
 from shared.workflow import transition
 from shared.site_scoping import SiteScopedQuerysetMixin
+
+
+def template_review_blocker(mbr):
+    """Why an MBR built from a docstudio template may not be approved yet, or None."""
+    if not mbr.source_template:
+        return None  # not generated from a library template
+    from docstudio.stage_library import LIBRARY_STATUS
+    if mbr.source_template_version == LIBRARY_STATUS['version'] and LIBRARY_STATUS['expert_reviewed']:
+        return None
+    return (f'This MBR was generated from the "{mbr.source_template}" template (library version '
+            f'{mbr.source_template_version}), which has not been reviewed and activated by the NexGen '
+            f'pharmaceutical expert. It cannot be approved for regulated use yet.')
 
 
 class SoftDeleteMixin:
@@ -32,7 +45,7 @@ class SoftDeleteMixin:
 
 
 class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewsets.ModelViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, MBRAuthorOrReadOnly]
     serializer_class = MasterBatchRecordSerializer
 
     def delete_blocker(self, obj):
@@ -60,12 +73,32 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
         except IntegrityError:
             raise ValidationError(msg)  # lost a race with a concurrent create
 
+    @staticmethod
+    def _is_author(mbr, user):
+        """The creator, or anyone who changed this MBR (per its history), counts as its author."""
+        return mbr.created_by_id == user.pk or mbr.history.filter(history_user=user).exists()
+
+    @staticmethod
+    def _template_blocker(mbr):
+        return template_review_blocker(mbr)
+
     @action(detail=True, methods=['post'], url_path='transition')
     def do_transition(self, request, pk=None):
         mbr = self.get_object()
         action_name = request.data.get('action')
         reason = request.data.get('reason', '')
         esig_password = request.data.get('esig_password')
+        # Approvals #1: QA alone approves (and obsoletes); an author never approves their own version.
+        if not can_approve(request.user):
+            return Response({'error': 'Only QA users can approve or obsolete an MBR.'}, status=403)
+        if action_name == 'approved' and self._is_author(mbr, request.user):
+            return Response({'error': 'You authored this MBR version, so you cannot approve it. '
+                                      'A different QA user must approve.'}, status=403)
+        # Approvals #3: a template that NexGen has not reviewed cannot be put into regulated use.
+        if action_name == 'approved':
+            blocker = self._template_blocker(mbr)
+            if blocker:
+                return Response({'error': blocker}, status=409)
         try:
             transition(mbr, action_name, request.user, reason, esig_password)
         except Exception as e:
@@ -74,7 +107,7 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
 
 
 class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewsets.ModelViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, MBRAuthorOrReadOnly]
     serializer_class = BatchProductionRecordSerializer
 
     def delete_blocker(self, obj):
@@ -104,6 +137,8 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         action_name = request.data.get('action')
         reason = request.data.get('reason', '')
         esig_password = request.data.get('esig_password')
+        if action_name == 'released' and not can_approve(request.user):
+            return Response({'error': 'Only QA users can release a batch record.'}, status=403)
         try:
             transition(bpr, action_name, request.user, reason, esig_password)
         except Exception as e:

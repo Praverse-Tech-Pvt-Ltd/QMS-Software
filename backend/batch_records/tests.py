@@ -154,20 +154,23 @@ class StatusOnlyViaTransitionTests(TestCase):
         self.assertEqual(BatchProductionRecord.objects.get(batch_number='B2').status, 'issued')
 
     def test_transition_endpoint_still_works_and_needs_real_password(self):
+        approver = User.objects.create_user(username='qa2', password='Secret123!', role='QA Manager', site=self.site)
+        client = jwt_client(approver)  # not the author: author != approver (approvals #1)
         url = f'/api/v1/batch-records/mbr/{self.mbr.pk}/transition/'
-        self.assertEqual(self.client.post(url, {'action': 'approved'}, format='json').status_code, 400)
-        self.assertEqual(self.client.post(url, {'action': 'approved', 'esig_password': 'wrong'}, format='json').status_code, 400)
+        self.assertEqual(client.post(url, {'action': 'approved'}, format='json').status_code, 400)
+        self.assertEqual(client.post(url, {'action': 'approved', 'esig_password': 'wrong'}, format='json').status_code, 400)
         self.mbr.refresh_from_db()
         self.assertEqual(self.mbr.status, 'draft')
-        r = self.client.post(url, {'action': 'approved', 'esig_password': 'Secret123!'}, format='json')
+        r = client.post(url, {'action': 'approved', 'esig_password': 'Secret123!'}, format='json')
         self.assertEqual(r.status_code, 200, r.content)
         self.mbr.refresh_from_db()
         self.assertEqual(self.mbr.status, 'approved')
         self.assertEqual(r.data['status'], 'approved')
 
     def test_invalid_transition_rejected(self):
+        approver = User.objects.create_user(username='qa3', password='Secret123!', role='QA Manager', site=self.site)
         url = f'/api/v1/batch-records/mbr/{self.mbr.pk}/transition/'
-        r = self.client.post(url, {'action': 'obsolete', 'esig_password': 'Secret123!'}, format='json')
+        r = jwt_client(approver).post(url, {'action': 'obsolete', 'esig_password': 'Secret123!'}, format='json')
         self.assertEqual(r.status_code, 400)
 
 
@@ -338,3 +341,92 @@ class BPRSourceMBRTests(TestCase):
         self.assertEqual(str(BatchProductionRecord.objects.get(pk=bpr_id).mbr_id), str(first.pk))
         # sending the same MBR is harmless
         self.assertEqual(self.client.patch(url, {'mbr': str(first.pk), 'actual_yield': '5'}, format='json').status_code, 200)
+
+
+class RolePermissionTests(TestCase):
+    """Approvals #1: Production + QA author; QA alone approves; author cannot approve; Viewer read-only."""
+
+    def setUp(self):
+        self.site = Site.objects.create(name='Mumbai Plant', code='MUM')
+        self.users = {role: User.objects.create_user(username=role.replace(' ', '_'), password='Secret123!', role=role, site=self.site)
+                      for role in ('Production', 'QA', 'QA Executive', 'QA Manager', 'QA Head', 'Viewer', 'QC', 'Warehouse', 'Admin')}
+        self.body = {'product': 'Metformin', 'version': '1.0'}
+
+    def c(self, role):
+        return jwt_client(self.users[role])
+
+    def test_production_and_qa_can_create_drafts(self):
+        for i, role in enumerate(('Production', 'QA', 'QA Executive', 'QA Manager', 'QA Head')):
+            r = self.c(role).post('/api/v1/batch-records/mbr/', dict(self.body, version=str(i)), format='json')
+            self.assertEqual(r.status_code, 201, (role, r.content))
+
+    def test_other_roles_cannot_create_but_can_read(self):
+        for role in ('Viewer', 'QC', 'Warehouse', 'Admin'):
+            self.assertEqual(self.c(role).post('/api/v1/batch-records/mbr/', self.body, format='json').status_code, 403, role)
+            self.assertEqual(self.c(role).get('/api/v1/batch-records/mbr/').status_code, 200, role)
+        self.assertFalse(MasterBatchRecord.objects.exists())
+
+    def test_viewer_cannot_edit_or_delete(self):
+        mbr = MasterBatchRecord.objects.create(product='P', version='1', site=self.site, created_by=self.users['QA'])
+        url = f'/api/v1/batch-records/mbr/{mbr.pk}/'
+        self.assertEqual(self.c('Viewer').patch(url, {'description': 'x'}, format='json').status_code, 403)
+        self.assertEqual(self.c('Viewer').delete(url).status_code, 403)
+        self.assertEqual(self.c('Production').patch(url, {'description': 'x'}, format='json').status_code, 200)
+
+    def approve(self, role, mbr, password='Secret123!'):
+        return self.c(role).post(f'/api/v1/batch-records/mbr/{mbr.pk}/transition/',
+                                 {'action': 'approved', 'esig_password': password}, format='json')
+
+    def test_only_qa_roles_approve(self):
+        for i, role in enumerate(('Production', 'Viewer', 'QC', 'Warehouse', 'Admin')):
+            mbr = MasterBatchRecord.objects.create(product='P', version=f'p{i}', site=self.site, created_by=self.users['Production'])
+            self.assertEqual(self.approve(role, mbr).status_code, 403, role)
+            mbr.refresh_from_db()
+            self.assertEqual(mbr.status, 'draft')
+        for i, role in enumerate(('QA', 'QA Executive', 'QA Manager', 'QA Head')):
+            mbr = MasterBatchRecord.objects.create(product='P', version=f'q{i}', site=self.site, created_by=self.users['Production'])
+            self.assertEqual(self.approve(role, mbr).status_code, 200, role)
+            mbr.refresh_from_db()
+            self.assertEqual(mbr.status, 'approved')
+
+    def test_author_cannot_approve_own_mbr(self):
+        r = self.c('QA').post('/api/v1/batch-records/mbr/', self.body, format='json')
+        mbr = MasterBatchRecord.objects.get(pk=r.data['id'])
+        denied = self.approve('QA', mbr)
+        self.assertEqual(denied.status_code, 403)
+        self.assertIn('cannot approve', denied.data['error'])
+        mbr.refresh_from_db()
+        self.assertEqual(mbr.status, 'draft')
+        self.assertEqual(self.approve('QA Head', mbr).status_code, 200)
+
+    def test_someone_who_edited_the_mbr_cannot_approve_it(self):
+        mbr = MasterBatchRecord.objects.create(product='P', version='1', site=self.site, created_by=self.users['Production'])
+        self.assertEqual(self.c('QA Manager').patch(
+            f'/api/v1/batch-records/mbr/{mbr.pk}/', {'description': 'tweak'}, format='json').status_code, 200)
+        self.assertEqual(self.approve('QA Manager', mbr).status_code, 403)  # editor is an author too
+        self.assertEqual(self.approve('QA Head', mbr).status_code, 200)
+
+    def test_approval_creates_signature_record(self):
+        mbr = MasterBatchRecord.objects.create(product='P', version='1', site=self.site, created_by=self.users['Production'])
+        self.assertEqual(self.approve('QA', mbr, password='wrong').status_code, 400)
+        self.assertEqual(ESignature.objects.count(), 0)
+        self.assertEqual(self.approve('QA', mbr).status_code, 200)
+        self.assertEqual(ESignature.objects.get().user, self.users['QA'])
+
+    def test_other_site_users_cannot_see_or_approve(self):
+        other_site = Site.objects.create(name='Pune Plant', code='PUN')
+        outsider = User.objects.create_user(username='out', password='Secret123!', role='QA Head', site=other_site)
+        mbr = MasterBatchRecord.objects.create(product='P', version='1', site=self.site, created_by=self.users['Production'])
+        r = jwt_client(outsider).post(f'/api/v1/batch-records/mbr/{mbr.pk}/transition/',
+                                      {'action': 'approved', 'esig_password': 'Secret123!'}, format='json')
+        self.assertEqual(r.status_code, 404)
+
+    def test_only_qa_releases_batch_records(self):
+        mbr = MasterBatchRecord.objects.create(product='P', version='1', site=self.site, created_by=self.users['QA'], status='approved')
+        bpr = BatchProductionRecord.objects.create(
+            mbr=mbr, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.users['Production'],
+            status='completed')
+        url = f'/api/v1/batch-records/bpr/{bpr.pk}/transition/'
+        body = {'action': 'released', 'esig_password': 'Secret123!'}
+        self.assertEqual(self.c('Production').post(url, body, format='json').status_code, 403)
+        self.assertEqual(self.c('QA').post(url, body, format='json').status_code, 200)

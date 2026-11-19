@@ -184,6 +184,8 @@ def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='
             created_by=user,
             modified_by=user,
             site=site,
+            source_template=skeleton['dosage_form'],
+            source_template_version=LIBRARY_STATUS['version'],
         )
         for s in skeleton['steps']:
             text = f'{s["title"]}: {s["instruction"]} Record: {"; ".join(s["records"])}.'

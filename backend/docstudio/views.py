@@ -1,6 +1,8 @@
 from django.db import IntegrityError
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
+
+from accounts.permissions import IsMBRAuthor
 from rest_framework.response import Response
 
 from . import mbr_generator, regulatory_triggers
@@ -59,7 +61,7 @@ def mbr_skeleton(request):
 
 
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsMBRAuthor])
 def mbr_create(request):
     """Persist a draft MBR from a skeleton request. Blocks if validation has blocking items."""
     d, err = _body_or_400(request)
