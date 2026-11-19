@@ -40,12 +40,21 @@ class MasterBatchRecord(BaseModel):
     source_template = models.CharField(max_length=50, blank=True)
     source_template_version = models.CharField(max_length=20, blank=True)
 
+    # Controlled revision (approvals #5). A revision is a NEW draft row that points at the approved
+    # version it replaces; the old row and its batch records are never touched.
+    supersedes = models.ForeignKey('self', on_delete=models.PROTECT, null=True, blank=True, related_name='revisions')
+    revision_reason = models.TextField(blank=True)
+    impact_assessment = models.TextField(blank=True)
+    change_control = models.ForeignKey(
+        'quality.ChangeControl', on_delete=models.PROTECT, null=True, blank=True, related_name='mbr_revisions')
+
     history = HistoricalRecords()
 
     # Approvals #5: once an MBR leaves draft (approved / obsolete) its content is locked. A change
     # needs a controlled revision (new version), never an edit of the approved record.
     LOCKED_FIELDS = ('product', 'version', 'site_id', 'theoretical_yield', 'yield_formula', 'description',
-                     'source_template', 'source_template_version')
+                     'source_template', 'source_template_version', 'supersedes_id', 'revision_reason',
+                     'impact_assessment', 'change_control_id')
 
     def locked_changes(self):
         """Names of locked fields whose value differs from the stored row, if the stored MBR is not a draft."""

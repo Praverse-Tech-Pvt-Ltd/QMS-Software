@@ -5,7 +5,8 @@ from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import MasterBatchRecord, BatchProductionRecord
+from .models import MasterBatchRecord, MBRStep, BatchProductionRecord
+from shared.models import ESignature
 from .serializers import MasterBatchRecordSerializer, BatchProductionRecordSerializer
 from accounts.permissions import MBRAuthorOrReadOnly, can_approve
 from shared.workflow import transition
@@ -20,8 +21,8 @@ class Locked(APIException):
 
 def template_review_blocker(mbr):
     """Why an MBR built from a docstudio template may not be approved yet, or None."""
-    if not mbr.source_template:
-        return None  # not generated from a library template
+    if not mbr.source_template or mbr.supersedes_id:
+        return None  # not generated from a library template, or a revision of an already-approved MBR
     from docstudio.stage_library import LIBRARY_STATUS
     if mbr.source_template_version == LIBRARY_STATUS['version'] and LIBRARY_STATUS['expert_reviewed']:
         return None
@@ -87,6 +88,96 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
         serializer.save(modified_by=self.request.user)
 
     @staticmethod
+    def _revision_blocker(mbr):
+        """Why a revision cannot be approved yet (approvals #5: documented assessment + approved change control)."""
+        if not mbr.supersedes_id:
+            return None
+        if not mbr.revision_reason.strip() or not mbr.impact_assessment.strip():
+            return 'A revision needs a reason and a documented impact assessment before approval.'
+        cc = mbr.change_control
+        if cc is None:
+            return 'A revision must reference a change control.'
+        if cc.status not in ('IMPLEMENTATION', 'CLOSED'):
+            return (f'Change control {cc.cc_id} is "{cc.status}". It must be approved (Implementation or Closed) '
+                    'before this revision can be approved.')
+        return None
+
+    @action(detail=True, methods=['post'], url_path='revise')
+    def revise(self, request, pk=None):
+        """Create a controlled revision: a new draft copy of this approved MBR with a new version."""
+        from quality.models import ChangeControl
+        source = self.get_object()
+        d = request.data if isinstance(request.data, dict) else {}
+        if source.status != 'approved':
+            return Response({'error': f'Only an approved MBR can be revised; this one is "{source.status}".'}, status=409)
+        if source.revisions.filter(is_active=True, status='draft').exists():
+            return Response({'error': 'A draft revision of this MBR already exists.'}, status=409)
+        errors = {}
+        new_version = d.get('new_version')
+        if not isinstance(new_version, str) or not new_version.strip() or len(new_version) > 20:
+            errors['new_version'] = 'Required: a version string of at most 20 characters.'
+        elif new_version == source.version:
+            errors['new_version'] = 'Must differ from the current version.'
+        reason, assessment = d.get('revision_reason'), d.get('impact_assessment')
+        if not isinstance(reason, str) or not reason.strip():
+            errors['revision_reason'] = 'Required: why this MBR is being revised.'
+        if not isinstance(assessment, str) or not assessment.strip():
+            errors['impact_assessment'] = 'Required: the documented assessment of the change.'
+        cc = None
+        try:
+            cc = ChangeControl.objects.filter(pk=d.get('change_control')).first()
+        except (TypeError, ValueError):
+            pass
+        if cc is None:
+            errors['change_control'] = 'Required: the id of an existing change control.'
+        if errors:
+            return Response(errors, status=400)
+        if MasterBatchRecord.objects.filter(site=source.site, product=source.product, version=new_version).exists():
+            return Response({'new_version': ['This version already exists for this product at this site.']}, status=400)
+
+        try:
+            with transaction.atomic():
+                new = MasterBatchRecord.objects.create(
+                    product=source.product, version=new_version, status='draft', site=source.site,
+                    theoretical_yield=source.theoretical_yield, yield_formula=source.yield_formula,
+                    description=source.description, source_template=source.source_template,
+                    source_template_version=source.source_template_version, supersedes=source,
+                    revision_reason=reason, impact_assessment=assessment, change_control=cc,
+                    created_by=request.user, modified_by=request.user)
+                for st in source.steps.all():
+                    MBRStep.objects.create(
+                        mbr=new, step_number=st.step_number, description=st.description, is_critical=st.is_critical,
+                        esig_required=st.esig_required, expected_range=st.expected_range)
+        except IntegrityError:
+            return Response({'new_version': ['This version already exists for this product at this site.']}, status=400)
+        return Response(MasterBatchRecordSerializer(new).data, status=201)
+
+    @action(detail=True, methods=['get'], url_path='revisions')
+    def revision_history(self, request, pk=None):
+        """Every version of this MBR (oldest first) with its reason, change control and batch records."""
+        mbr = self.get_object()
+        root = mbr
+        while root.supersedes_id:
+            root = root.supersedes
+        chain, queue = [], [root]
+        while queue:
+            node = queue.pop(0)
+            chain.append(node)
+            queue.extend(node.revisions.order_by('created_at'))
+        out = []
+        for v in chain:
+            out.append({
+                'id': str(v.pk), 'version': v.version, 'status': v.status, 'is_active': v.is_active,
+                'supersedes': str(v.supersedes_id) if v.supersedes_id else None,
+                'revision_reason': v.revision_reason, 'impact_assessment': v.impact_assessment,
+                'change_control': v.change_control.cc_id if v.change_control_id else None,
+                'created_at': v.created_at, 'created_by': v.created_by_id,
+                'batch_records': [{'id': str(b.pk), 'batch_number': b.batch_number, 'status': b.status}
+                                  for b in v.batch_records.filter(is_active=True).order_by('batch_number')],
+            })
+        return Response({'product': root.product, 'current_id': str(mbr.pk), 'versions': out})
+
+    @staticmethod
     def _is_author(mbr, user):
         """The creator, or anyone who changed this MBR (per its history), counts as its author."""
         return mbr.created_by_id == user.pk or mbr.history.filter(history_user=user).exists()
@@ -112,11 +203,28 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
             blocker = self._template_blocker(mbr)
             if blocker:
                 return Response({'error': blocker}, status=409)
+        if action_name == 'approved':
+            blocker = self._revision_blocker(mbr)
+            if blocker:
+                return Response({'error': blocker}, status=409)
         try:
-            transition(mbr, action_name, request.user, reason, esig_password)
+            with transaction.atomic():
+                transition(mbr, action_name, request.user, reason, esig_password)
+                self._obsolete_replaced_version(mbr, request.user, action_name)
         except Exception as e:
             return Response({'error': str(e)}, status=400)
         return Response(MasterBatchRecordSerializer(mbr).data)
+
+    @staticmethod
+    def _obsolete_replaced_version(mbr, user, action_name):
+        """Approving a revision obsoletes the version it replaces, in the same transaction and audited."""
+        prev = mbr.supersedes
+        if action_name != 'approved' or prev is None or prev.status != 'approved':
+            return
+        sig = ESignature.objects.filter(
+            record_type='MasterBatchRecord', record_id=str(mbr.pk), action='approved').order_by('-signed_at').first()
+        transition(prev, 'obsolete', user,
+                   f'Superseded by approved version {mbr.version} (e-signature record {sig.pk if sig else "n/a"}).')
 
 
 class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewsets.ModelViewSet):

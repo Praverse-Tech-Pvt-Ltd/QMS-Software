@@ -23,6 +23,8 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 | 14 | `transition()` now stores a durable `ESignature` record (all modules), in one transaction with the status change | Rule 4, #1 | `shared/workflow.py` |
 | 15 | Role permissions: Production + QA (QA, QA Executive, QA Manager, QA Head) create/edit; QA roles alone approve/obsolete/release; author (creator or editor) cannot approve the same MBR; Viewer/QC/Warehouse/Admin read-only | #1 | `accounts/permissions.py`, `batch_records/views.py`, `docstudio/views.py` |
 | 16 | MBRs made from a docstudio template record the template + version; approval refused until that template version is expert-reviewed | #3 | `batch_records/models.py`, migration 0004, `batch_records/views.py` |
+| 17 | Approved/obsolete MBR content and steps locked (model + API 409) | #5 | `batch_records/models.py`, `views.py` |
+| 18 | Controlled revisions: `POST /mbr/{id}/revise/` (new draft version linked to the old one, with reason, documented impact assessment, change control); revision needs a change control in Implementation/Closed and QA e-signature to approve; approval obsoletes the replaced version in the same transaction; `GET /mbr/{id}/revisions/` lists every version with its batch records | #5 | `batch_records/*`, migration 0005 |
 
 ## Deployment notes / risks
 - Migration `batch_records/0003` is schema-only. Existing data already satisfies the new constraints (the old one was stricter). Tested forward, rollback, row counts (`test_migration_0003.py`).
@@ -32,15 +34,20 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - All docstudio templates and trigger rules remain `expert_reviewed=False` (draft, pending NexGen expert review).
 
 ## Test evidence
-- Full backend suite: 277 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
+- Full backend suite: 301 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
 
 ## Interpretation to confirm (item 15)
 The approval says "Production and authorized QA create/edit; QA alone approves". The code treats all four QA roles as "authorized QA" and as approvers, and excludes Admin from authoring and approving. The role lists are constants in `accounts/permissions.py` (one-line change). Also applied: only QA roles may release a batch record.
 
+## Notes for items 17-18
+- Locks apply at model level (admin, shell, other code) and API level. `QuerySet.update()` / bulk operations bypass model save() and are not blocked.
+- Minor edits: every content change to an approved MBR is a revision (confirmed). `ChangeControl` has no site field, so any site user may reference any change control.
+- A revision inherits the template provenance of the MBR it replaces; the expert-review gate applies to the first (generated) version only.
+
 ## Behaviour changes to note for item 14
 Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.
 
 ## Open items needing a decision (not implemented)
-"Effective" status and withdrawn/superseded vocabulary (#6); locked approved content and controlled revisions (#5); excursion/hold/correction workflow (#2); regulatory-trigger confirm/override decision record (#13); variant identifier in MBR uniqueness (#4); custom product-specific stages; upgrading OSD dispensing to the detailed field list; PR / push target (#9, currently: do not push).
+Step editing: there is still no API to edit the steps of a draft MBR or revision (steps are cloned, but only admin can change them). "Effective" status and withdrawn/superseded vocabulary (#6); excursion/hold/correction workflow (#2); regulatory-trigger confirm/override decision record (#13); variant identifier in MBR uniqueness (#4); custom product-specific stages; upgrading OSD dispensing to the detailed field list; PR / push target (#9, currently: do not push).

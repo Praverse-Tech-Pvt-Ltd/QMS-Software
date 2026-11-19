@@ -11,16 +11,27 @@ class MBRStepSerializer(serializers.ModelSerializer):
 class MasterBatchRecordSerializer(serializers.ModelSerializer):
     steps = MBRStepSerializer(many=True, read_only=True)
     status_display = serializers.CharField(source='get_status_display', read_only=True)
+    change_control_ref = serializers.CharField(source='change_control.cc_id', read_only=True, default=None)
+
+    REVISION_FIELDS = ('change_control', 'impact_assessment', 'revision_reason')
+
+    def validate(self, attrs):
+        # Revision details belong to a draft revision (created through /revise/), not to ordinary MBRs.
+        given = [f for f in self.REVISION_FIELDS if f in attrs]
+        if given and (self.instance is None or not self.instance.supersedes_id):
+            raise serializers.ValidationError({f: 'Only a revision of an approved MBR has this field; use /revise/.' for f in given})
+        return attrs
 
     class Meta:
         model = MasterBatchRecord
         fields = [
             'id', 'product', 'version', 'status', 'status_display',
             'theoretical_yield', 'yield_formula', 'description',
+            'supersedes', 'revision_reason', 'impact_assessment', 'change_control', 'change_control_ref',
             'created_at', 'updated_at', 'steps',
         ]
         # Golden rule 3: status changes only through the /transition endpoint (which checks the move and the e-signature).
-        read_only_fields = ['id', 'status', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'status', 'supersedes', 'created_at', 'updated_at']
 
 
 class BPRStepSerializer(serializers.ModelSerializer):

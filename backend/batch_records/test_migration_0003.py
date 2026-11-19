@@ -61,3 +61,33 @@ class Migration0003Tests(TransactionTestCase):
         first = mbr_model.objects.first()
         with self.assertRaises(IntegrityError), transaction.atomic():
             mbr_model.objects.create(product=first.product, version=first.version, created_by_id=first.created_by_id)
+
+
+class Migration0005Tests(TransactionTestCase):
+    """Controlled-revision fields: existing MBRs become 'original, no revision' with nothing lost; rollback is clean."""
+
+    B4 = [('batch_records', '0004_mbr_source_template')]
+    B5 = [('batch_records', '0005_mbr_controlled_revisions')]
+
+    def migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_forward_and_back_keep_rows(self):
+        old = self.migrate(self.B4)
+        user = old.get_model('accounts', 'User').objects.create(username='legacy', password='x')
+        mbr_model = old.get_model('batch_records', 'MasterBatchRecord')
+        for i in range(3):
+            mbr_model.objects.create(product=f'P{i}', version='1', status='approved', created_by=user)
+        new = self.migrate(self.B5)
+        mbrs = new.get_model('batch_records', 'MasterBatchRecord').objects.all()
+        self.assertEqual(mbrs.count(), 3)
+        self.assertTrue(all(m.supersedes_id is None and m.change_control_id is None and m.revision_reason == '' for m in mbrs))
+        self.assertTrue(all(m.status == 'approved' for m in mbrs))          # statuses untouched
+        back = self.migrate(self.B4)
+        self.assertEqual(back.get_model('batch_records', 'MasterBatchRecord').objects.count(), 3)
