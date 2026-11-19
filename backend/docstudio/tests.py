@@ -235,3 +235,33 @@ class ReviewFixTests(TestCase):
     def test_string_boolean_fact_rejected(self):
         r = self.client.post('/api/v1/docstudio/regulatory-triggers/', {'site_change': 'true'}, format='json')
         self.assertEqual(r.status_code, 400)
+
+
+class DispensingStageTests(SimpleTestCase):
+    """Approvals #3: dispensing exists in API and sterile templates with the approved record fields."""
+
+    REQUIRED_FIELDS = ['Material name / code', 'Material lot / AR number', 'Release / expiry / retest status',
+                       'Target quantity', 'Actual quantity', 'Tolerance', 'Equipment / balance ID and status',
+                       'Line clearance confirmed', 'Dispensed by', 'Independently verified by', 'Reconciliation']
+
+    def test_every_form_has_dispensing_right_after_line_clearance(self):
+        for form in LIBRARY:
+            keys = [s['stage_key'] for s in mbr_generator.build_skeleton('P', form, '1 kg')['steps']]
+            self.assertEqual(keys[:2], ['line_clearance', 'dispensing'], form)
+
+    def test_api_and_sterile_dispensing_capture_approved_fields_and_are_critical(self):
+        for form in ('api_synthesis', 'sterile_injectable_aseptic'):
+            step = next(s for s in mbr_generator.build_skeleton('P', form, '1 kg')['steps'] if s['stage_key'] == 'dispensing')
+            for field in self.REQUIRED_FIELDS:
+                self.assertIn(field, step['records'], (form, field))
+            self.assertTrue(step['is_critical'] and step['esig_required'], form)
+
+    def test_removing_dispensing_now_blocks_api_and_sterile(self):
+        for form in ('api_synthesis', 'sterile_injectable_aseptic'):
+            sk = mbr_generator.build_skeleton('P', form, '1 kg', excluded_stage_keys=['dispensing'])
+            res = mbr_generator.validate_skeleton(sk, 1, 'f')
+            self.assertTrue(any('dispensing' in b for b in res['blocking']), form)
+
+    def test_library_still_flagged_expert_unreviewed(self):
+        from .stage_library import LIBRARY_STATUS
+        self.assertFalse(LIBRARY_STATUS['expert_reviewed'])
