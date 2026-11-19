@@ -1,11 +1,12 @@
 from rest_framework import serializers
-from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep
+from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion
 
 
 class MBRStepSerializer(serializers.ModelSerializer):
     class Meta:
         model = MBRStep
-        fields = ['id', 'step_number', 'description', 'is_critical', 'esig_required', 'expected_range']
+        fields = ['id', 'step_number', 'description', 'is_critical', 'esig_required', 'expected_range',
+                  'lower_limit', 'upper_limit']
 
     def validate_step_number(self, value):
         if value < 1:
@@ -23,6 +24,10 @@ class MBRStepSerializer(serializers.ModelSerializer):
         esig = attrs.get('esig_required', getattr(self.instance, 'esig_required', False))
         if critical and not esig:
             raise serializers.ValidationError({'esig_required': 'A critical step must require an e-signature.'})
+        low = attrs.get('lower_limit', getattr(self.instance, 'lower_limit', None))
+        high = attrs.get('upper_limit', getattr(self.instance, 'upper_limit', None))
+        if low is not None and high is not None and low > high:
+            raise serializers.ValidationError({'lower_limit': 'The lower limit cannot be above the upper limit.'})
         return attrs
 
 
@@ -53,9 +58,36 @@ class MasterBatchRecordSerializer(serializers.ModelSerializer):
 
 
 class BPRStepSerializer(serializers.ModelSerializer):
+    in_range = serializers.SerializerMethodField()
+    excursion = serializers.SerializerMethodField()
+
     class Meta:
         model = BPRStep
-        fields = ['id', 'mbr_step', 'completed_by', 'completed_at', 'actual_value', 'deviation_linked']
+        fields = ['id', 'mbr_step', 'completed_by', 'completed_at', 'actual_value', 'limit_check', 'in_range',
+                  'excursion', 'deviation_linked']
+        read_only_fields = fields
+
+    def get_in_range(self, obj):
+        """True / False, or None when the step had no numeric limit (never reported as 'in range' then)."""
+        return {'in_range': True, 'excursion': False}.get(obj.limit_check)
+
+    def get_excursion(self, obj):
+        exc = obj.excursions.first()
+        return str(exc.pk) if exc else None
+
+
+class ExcursionSerializer(serializers.ModelSerializer):
+    step_number = serializers.IntegerField(source='bpr_step.mbr_step.step_number', read_only=True)
+    step_description = serializers.CharField(source='bpr_step.mbr_step.description', read_only=True)
+    batch_number = serializers.CharField(source='bpr.batch_number', read_only=True)
+    on_hold = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = Excursion
+        fields = ['id', 'bpr', 'batch_number', 'bpr_step', 'step_number', 'step_description', 'status', 'on_hold',
+                  'is_critical', 'entered_value', 'numeric_value', 'lower_limit', 'upper_limit', 'direction',
+                  'recorded_by', 'detected_at', 'assessment_rationale', 'assessed_by', 'assessed_at']
+        read_only_fields = fields
 
 
 class BatchProductionRecordSerializer(serializers.ModelSerializer):

@@ -265,3 +265,47 @@ class DispensingStageTests(SimpleTestCase):
     def test_library_still_flagged_expert_unreviewed(self):
         from .stage_library import LIBRARY_STATUS
         self.assertFalse(LIBRARY_STATUS['expert_reviewed'])
+
+
+class NumericLimitTests(SimpleTestCase):
+    """Excursion detection needs machine-checkable limits; they come only from the user, never from the library."""
+
+    def test_user_supplied_numeric_limits_are_carried_through(self):
+        sk = mbr_generator.build_skeleton(
+            'P', 'oral_solid_tablet', 'x',
+            parameters={'compression': {'expected_range': '95-105', 'lower_limit': '95', 'upper_limit': 105}})
+        comp = next(s for s in sk['steps'] if s['stage_key'] == 'compression')
+        self.assertEqual((comp['lower_limit'], comp['upper_limit']), ('95', '105'))
+
+    def test_no_numeric_limits_are_invented(self):
+        sk = mbr_generator.build_skeleton('P', 'oral_solid_tablet', 'x')
+        self.assertTrue(all(s['lower_limit'] == '' and s['upper_limit'] == '' for s in sk['steps']))
+
+    def test_bad_limits_rejected(self):
+        for bad in ({'lower_limit': 'abc'}, {'lower_limit': True}, {'upper_limit': 'NaN'}, {'lower_limit': '1.00001'},
+                    {'lower_limit': '9', 'upper_limit': '3'}, {'lower_limit': [1]}):
+            with self.assertRaises(mbr_generator.InvalidInput, msg=str(bad)):
+                mbr_generator.build_skeleton('P', 'oral_solid_tablet', 'x', parameters={'compression': bad})
+
+    def test_numeric_limit_satisfies_the_ipqc_advisory(self):
+        sk = mbr_generator.build_skeleton('P', 'oral_solid_tablet', '1', parameters={'compression': {'lower_limit': '1'}})
+        res = mbr_generator.validate_skeleton(sk, 1, 'f')
+        self.assertFalse(any('Compression' in a for a in res['advisory']))
+
+
+class NumericLimitPersistenceTests(TestCase):
+    def test_created_mbr_steps_carry_the_limits(self):
+        from batch_records.models import MasterBatchRecord
+        user = User.objects.create_user(username='p', password='Secret123!', role='Production')
+        client = APIClient(raise_request_exception=False)
+        client.force_authenticate(user)
+        r = client.post('/api/v1/docstudio/mbr/create/', {
+            'product': 'Metformin', 'dosage_form': 'oral_solid_tablet', 'version': '1.0', 'batch_size': '1',
+            'theoretical_yield': 1, 'yield_formula': 'f',
+            'parameters': {'compression': {'lower_limit': '95', 'upper_limit': '105'}}}, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        mbr = MasterBatchRecord.objects.get(pk=r.data['id'])
+        comp = [s for s in mbr.steps.all() if 'Compression' in s.description][0]
+        self.assertEqual((str(comp.lower_limit), str(comp.upper_limit)), ('95.0000', '105.0000'))
+        others = [s for s in mbr.steps.all() if s.pk != comp.pk]
+        self.assertTrue(all(s.lower_limit is None and s.upper_limit is None for s in others))

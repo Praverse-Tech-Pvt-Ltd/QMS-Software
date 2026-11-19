@@ -1,14 +1,19 @@
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
+from decimal import Decimal, InvalidOperation
+from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import MasterBatchRecord, MBRStep, BatchProductionRecord
+from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, batch_hold
 from shared.models import ESignature
-from .serializers import MasterBatchRecordSerializer, MBRStepSerializer, BatchProductionRecordSerializer
+from .serializers import (
+    MasterBatchRecordSerializer, MBRStepSerializer, BatchProductionRecordSerializer, BPRStepSerializer,
+    ExcursionSerializer,
+)
 from accounts.permissions import MBRAuthorOrReadOnly, can_approve
 from shared.workflow import transition
 from shared.site_scoping import SiteScopedQuerysetMixin
@@ -209,7 +214,8 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
                 for st in source.steps.all():
                     MBRStep.objects.create(
                         mbr=new, step_number=st.step_number, description=st.description, is_critical=st.is_critical,
-                        esig_required=st.esig_required, expected_range=st.expected_range)
+                        esig_required=st.esig_required, expected_range=st.expected_range,
+                        lower_limit=st.lower_limit, upper_limit=st.upper_limit)
         except IntegrityError:
             return Response({'new_version': ['This version already exists for this product at this site.']}, status=400)
         return Response(MasterBatchRecordSerializer(new).data, status=201)
@@ -314,6 +320,89 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
             raise ValidationError({'mbr': [f'Batch records can only be created from an approved MBR; this one is "{mbr.status}".']})
         serializer.save(created_by=user, modified_by=user, site=getattr(user, 'site', None))
 
+    @staticmethod
+    def _hold_message(bpr):
+        held = list(batch_hold(bpr))
+        if not held:
+            return None
+        steps = ', '.join(f'step {e.bpr_step.mbr_step.step_number}' for e in held)
+        return (f'Batch {bpr.batch_number} is on hold: excursion(s) on critical {steps} await QA assessment. '
+                'Further processing is blocked until QA has assessed them.')
+
+    @staticmethod
+    def _parse_value(text):
+        try:
+            value = Decimal(text.strip())
+        except (InvalidOperation, AttributeError):
+            return None
+        return value if value.is_finite() else None
+
+    @action(detail=True, methods=['get'], url_path='steps')
+    def steps(self, request, pk=None):
+        """Every step of the source MBR with what has been recorded against it (nothing is shown as 0 when unrecorded)."""
+        bpr = self.get_object()
+        recorded = {s.mbr_step_id: s for s in bpr.steps.all()}
+        rows = []
+        for ms in bpr.mbr.steps.all():
+            rec = recorded.get(ms.pk)
+            rows.append({
+                'mbr_step': ms.pk, 'step_number': ms.step_number, 'description': ms.description,
+                'is_critical': ms.is_critical, 'expected_range': ms.expected_range,
+                'lower_limit': ms.lower_limit, 'upper_limit': ms.upper_limit,
+                'recorded': rec is not None,
+                'result': BPRStepSerializer(rec).data if rec else None,
+            })
+        return Response({'batch_number': bpr.batch_number, 'on_hold': bool(self._hold_message(bpr)), 'steps': rows})
+
+    @action(detail=True, methods=['patch'], url_path=r'steps/(?P<mbr_step_id>[0-9]+)')
+    def record_step(self, request, pk=None, mbr_step_id=None):
+        """Record the actual value of one step. The server stamps who and when; the value is kept as entered."""
+        bpr = self.get_object()
+        mbr_step = get_object_or_404(bpr.mbr.steps, pk=mbr_step_id)
+        if bpr.status != 'in_progress':
+            return Response({'error': f'Values can only be recorded while the batch record is in progress; it is "{bpr.status}".'}, status=409)
+        held = self._hold_message(bpr)
+        if held:
+            return Response({'error': held}, status=409)
+        if bpr.steps.filter(mbr_step=mbr_step).exists():
+            return Response({'error': 'This step already has a recorded value. A recorded value is never overwritten; '
+                                      'changing it needs a documented correction.'}, status=409)
+        value = request.data.get('actual_value') if isinstance(request.data, dict) else None
+        if not isinstance(value, str) or not value.strip() or len(value) > 200:
+            return Response({'actual_value': ['Required: the value as entered (text, at most 200 characters).']}, status=400)
+        value = value.strip()
+
+        low, high = mbr_step.lower_limit, mbr_step.upper_limit
+        excursion_data = None
+        if low is None and high is None:
+            check = 'not_checked'
+        else:
+            number = self._parse_value(value)
+            if number is None:
+                return Response({'actual_value': ['This step has numeric limits, so the value must be a number.']}, status=400)
+            if low is not None and number < low:
+                check, direction = 'excursion', 'below'
+            elif high is not None and number > high:
+                check, direction = 'excursion', 'above'
+            else:
+                check, direction = 'in_range', None
+            if check == 'excursion':
+                excursion_data = {'numeric_value': number, 'direction': direction}
+
+        now = timezone.now()
+        user = request.user
+        with transaction.atomic():
+            step = BPRStep.objects.create(bpr=bpr, mbr_step=mbr_step, completed_by=user, completed_at=now,
+                                          actual_value=value, limit_check=check)
+            if excursion_data:
+                Excursion.objects.create(
+                    bpr=bpr, bpr_step=step, entered_value=value, lower_limit=low, upper_limit=high,
+                    is_critical=mbr_step.is_critical, recorded_by=user, detected_at=now,
+                    created_by=user, modified_by=user, site=bpr.site, **excursion_data)
+        data = BPRStepSerializer(step).data
+        data['on_hold'] = bool(self._hold_message(bpr))
+        return Response(data, status=201)
+
     @action(detail=True, methods=['post'], url_path='transition')
     def do_transition(self, request, pk=None):
         bpr = self.get_object()
@@ -322,8 +411,49 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         esig_password = request.data.get('esig_password')
         if action_name == 'released' and not can_approve(request.user):
             return Response({'error': 'Only QA users can release a batch record.'}, status=403)
+        # Approvals #2: an open excursion on a critical step holds the batch until QA has assessed it.
+        if action_name in ('completed', 'released'):
+            held = self._hold_message(bpr)
+            if held:
+                return Response({'error': held}, status=409)
         try:
             transition(bpr, action_name, request.user, reason, esig_password)
         except Exception as e:
             return Response({'error': str(e)}, status=400)
         return Response(BatchProductionRecordSerializer(bpr).data)
+
+
+class ExcursionViewSet(SiteScopedQuerysetMixin, viewsets.ReadOnlyModelViewSet):
+    """Excursions are created only by recording a value outside limits; QA assesses them here."""
+    permission_classes = [IsAuthenticated]
+    serializer_class = ExcursionSerializer
+
+    def get_queryset(self):
+        qs = Excursion.objects.filter(is_active=True).select_related('bpr', 'bpr_step__mbr_step').order_by('-detected_at')
+        for param, field in (('bpr', 'bpr_id'), ('status', 'status')):
+            if self.request.query_params.get(param):
+                qs = qs.filter(**{field: self.request.query_params[param]})
+        return self.scope_by_site(qs)
+
+    @action(detail=True, methods=['post'], url_path='assess')
+    def assess(self, request, pk=None):
+        """QA assessment with e-signature (approved decisions #2). Clears the hold; never done by the person who recorded the value."""
+        exc = self.get_object()
+        if not can_approve(request.user):
+            return Response({'error': 'Only QA users can assess an excursion.'}, status=403)
+        if exc.recorded_by_id == request.user.pk:
+            return Response({'error': 'You recorded this value, so you cannot assess its excursion. Another QA user must.'}, status=403)
+        d = request.data if isinstance(request.data, dict) else {}
+        rationale = d.get('rationale')
+        if not isinstance(rationale, str) or not rationale.strip():
+            return Response({'rationale': ['Required: the documented assessment of this excursion.']}, status=400)
+        if exc.status != 'open':
+            return Response({'error': f'This excursion is already "{exc.status}".'}, status=409)
+        exc.assessment_rationale = rationale.strip()
+        exc.assessed_by = request.user
+        exc.assessed_at = timezone.now()
+        try:
+            transition(exc, 'assessed', request.user, exc.assessment_rationale, d.get('esig_password'))
+        except Exception as e:
+            return Response({'error': str(e)}, status=400)
+        return Response(ExcursionSerializer(exc).data)

@@ -270,43 +270,6 @@ class SoftDeleteTests(TestCase):
             self.mbr.delete()
 
 
-class BPRStepDeviationHistoryTests(TestCase):
-    """Golden rule 2: the deviation link written by BPRStep.save() must appear in history."""
-
-    def setUp(self):
-        self.site = Site.objects.create(name='Mumbai Plant', code='MUM')
-        self.user = User.objects.create_user(username='op', password='Secret123!', role='Production', site=self.site)
-        self.mbr = MasterBatchRecord.objects.create(product='P', version='1', site=self.site, created_by=self.user)
-        self.mbr_step = MBRStep.objects.create(mbr=self.mbr, step_number=1, description='d', expected_range='95.0-105.0')
-        self.bpr = BatchProductionRecord.objects.create(
-            mbr=self.mbr, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.user)
-
-    def _deviation(self):
-        from quality.models import Deviation
-        return Deviation.objects.create(
-            title='t', description='d', risk_level='MAJOR', department='P', raised_by=self.user, occurrence_date='2026-01-01')
-
-    def test_deviation_link_is_recorded_in_history(self):
-        from unittest import mock
-        dev = self._deviation()
-        step = BPRStep(bpr=self.bpr, mbr_step=self.mbr_step, completed_by=self.user, actual_value='120')
-        step._history_user = self.user
-        with mock.patch('quality.models.Deviation.objects.create', return_value=dev):
-            step.save()
-        step.refresh_from_db()
-        self.assertEqual(step.deviation_linked, dev)
-        rows = list(step.history.order_by('history_id'))
-        self.assertEqual([r.history_type for r in rows], ['+', '~'])
-        self.assertIsNone(rows[0].deviation_linked_id)
-        self.assertEqual(rows[1].deviation_linked_id, dev.pk)
-        self.assertEqual([r.history_user for r in rows], [self.user, self.user])
-
-    def test_in_range_value_creates_no_link_and_one_history_row(self):
-        step = BPRStep.objects.create(bpr=self.bpr, mbr_step=self.mbr_step, completed_by=self.user, actual_value='100')
-        self.assertIsNone(step.deviation_linked)
-        self.assertEqual(step.history.count(), 1)
-
-
 class BPRSourceMBRTests(TestCase):
     """Approvals #6: a BPR can only start from an approved MBR, and keeps that exact MBR version."""
 

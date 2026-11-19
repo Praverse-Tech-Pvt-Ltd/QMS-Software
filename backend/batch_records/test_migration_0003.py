@@ -91,3 +91,36 @@ class Migration0005Tests(TransactionTestCase):
         self.assertTrue(all(m.status == 'approved' for m in mbrs))          # statuses untouched
         back = self.migrate(self.B4)
         self.assertEqual(back.get_model('batch_records', 'MasterBatchRecord').objects.count(), 3)
+
+
+class Migration0006Tests(TransactionTestCase):
+    """Excursions + numeric limits: legacy steps keep their rows and are reported as 'not checked', never 'in range'."""
+
+    B5 = [('batch_records', '0005_mbr_controlled_revisions')]
+    B6 = [('batch_records', '0006_excursions_and_step_limits')]
+
+    def migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_forward_and_back_keep_rows(self):
+        old = self.migrate(self.B5)
+        user = old.get_model('accounts', 'User').objects.create(username='legacy', password='x')
+        mbr = old.get_model('batch_records', 'MasterBatchRecord').objects.create(product='P', version='1', created_by=user)
+        step = old.get_model('batch_records', 'MBRStep').objects.create(mbr=mbr, step_number=1, description='s', expected_range='1-2')
+        bpr = old.get_model('batch_records', 'BatchProductionRecord').objects.create(
+            mbr=mbr, batch_number='B1', manufacture_date='2026-01-01', created_by=user)
+        old.get_model('batch_records', 'BPRStep').objects.create(bpr=bpr, mbr_step=step, actual_value='5')
+        new = self.migrate(self.B6)
+        legacy_step = new.get_model('batch_records', 'MBRStep').objects.get()
+        self.assertEqual((legacy_step.lower_limit, legacy_step.upper_limit, legacy_step.expected_range), (None, None, '1-2'))
+        legacy_result = new.get_model('batch_records', 'BPRStep').objects.get()
+        self.assertEqual((legacy_result.actual_value, legacy_result.limit_check), ('5', ''))   # unknown, not 'in_range'
+        self.assertEqual(new.get_model('batch_records', 'Excursion').objects.count(), 0)         # nothing back-filled
+        back = self.migrate(self.B5)
+        self.assertEqual(back.get_model('batch_records', 'BPRStep').objects.count(), 1)

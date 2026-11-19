@@ -94,6 +94,10 @@ class MBRStep(models.Model):
     is_critical = models.BooleanField(default=False)
     esig_required = models.BooleanField(default=False)
     expected_range = models.CharField(max_length=200, blank=True, help_text='e.g. 98.0–102.0%')
+    # Machine-checkable limits (either may be empty for a one-sided limit). expected_range stays the
+    # human-readable text. A step with no numeric limit is never auto-checked and is reported as such.
+    lower_limit = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
+    upper_limit = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
 
     history = HistoricalRecords()
 
@@ -165,37 +169,15 @@ class BPRStep(models.Model):
         related_name='bpr_steps',
     )
 
+    # Result of comparing actual_value with the step's numeric limits at the time it was recorded.
+    LIMIT_CHECKS = [
+        ('in_range', 'Within limits'),
+        ('excursion', 'Outside limits (excursion raised)'),
+        ('not_checked', 'No numeric limit defined - not checked'),
+    ]
+    limit_check = models.CharField(max_length=12, choices=LIMIT_CHECKS, blank=True)
+
     history = HistoricalRecords()
-
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        # Auto-create deviation if value is outside expected range
-        if self.actual_value and self.mbr_step.expected_range and not self.deviation_linked:
-            self._check_range()
-
-    def _check_range(self):
-        try:
-            from quality.models import Deviation
-            range_str = self.mbr_step.expected_range
-            if '–' in range_str or '-' in range_str:
-                sep = '–' if '–' in range_str else '-'
-                parts = range_str.split(sep)
-                low, high = float(parts[0].strip().replace('%', '')), float(parts[1].strip().replace('%', ''))
-                val = float(self.actual_value.strip().replace('%', ''))
-                if val < low or val > high:
-                    dev = Deviation.objects.create(
-                        title=f'BPR Step deviation: {self.mbr_step.description[:80]}',
-                        description=f'BPR {self.bpr.batch_number} Step {self.mbr_step.step_number}: value {self.actual_value} outside range {self.mbr_step.expected_range}',
-                        risk_level='MAJOR',
-                        department=self.bpr.mbr.product,
-                        raised_by=self.completed_by,
-                    )
-                    self.deviation_linked = dev
-                    # Save through the model, not QuerySet.update(): update() skips signals, so
-                    # simple_history would never record who/when the deviation link was set (rule 2).
-                    super(BPRStep, self).save(update_fields=['deviation_linked'])
-        except Exception:
-            pass
 
 
 class IPQCCheck(BaseModel):
@@ -240,3 +222,55 @@ class BatchRelease(BaseModel):
     notes = models.TextField(blank=True)
 
     history = HistoricalRecords()
+
+
+class Excursion(BaseModel):
+    """
+    A recorded value outside the step's limits (approved decisions #2).
+
+    The originally entered value and the limits in force are snapshotted and can never change.
+    An open excursion on a critical step puts the batch record on hold. QA assesses it (e-signature,
+    not the person who entered the value); the formal deviation decision and risk criteria are Stage 2.
+    """
+    STATUS = [('open', 'Open - awaiting QA assessment'), ('assessed', 'Assessed by QA')]
+    TRANSITIONS = {'open': ['assessed']}
+    ESIG_REQUIRED_ACTIONS = ['assessed']
+    IMMUTABLE_FIELDS = ('bpr_id', 'bpr_step_id', 'entered_value', 'numeric_value', 'lower_limit', 'upper_limit',
+                        'direction', 'is_critical', 'recorded_by_id', 'detected_at')
+
+    bpr = models.ForeignKey(BatchProductionRecord, on_delete=models.PROTECT, related_name='excursions')
+    bpr_step = models.ForeignKey(BPRStep, on_delete=models.PROTECT, related_name='excursions')
+    status = models.CharField(max_length=12, choices=STATUS, default='open')
+    entered_value = models.CharField(max_length=200)
+    numeric_value = models.DecimalField(max_digits=14, decimal_places=4)
+    lower_limit = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
+    upper_limit = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
+    direction = models.CharField(max_length=5, choices=[('below', 'Below lower limit'), ('above', 'Above upper limit')])
+    is_critical = models.BooleanField(help_text='The step was critical when the value was recorded: open => batch on hold.')
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    detected_at = models.DateTimeField()
+    assessment_rationale = models.TextField(blank=True)
+    assessed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name='+')
+    assessed_at = models.DateTimeField(null=True, blank=True)
+
+    history = HistoricalRecords()
+
+    @property
+    def on_hold(self):
+        return self.is_critical and self.status == 'open'
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            old = Excursion.objects.filter(pk=self.pk).values(*self.IMMUTABLE_FIELDS).first()
+            changed = [f for f in self.IMMUTABLE_FIELDS if old and _norm(old[f]) != _norm(getattr(self, f))]
+            if changed:
+                raise ValidationError(f'An excursion record keeps the original value and limits; cannot change {", ".join(changed)}.')
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f'Excursion {self.entered_value} on {self.bpr_step} ({self.status})'
+
+
+def batch_hold(bpr):
+    """Open excursions on critical steps that currently hold this batch record."""
+    return bpr.excursions.filter(is_critical=True, status='open').select_related('bpr_step__mbr_step')

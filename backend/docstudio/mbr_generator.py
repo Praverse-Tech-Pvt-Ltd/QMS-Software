@@ -42,6 +42,26 @@ def parse_yield(value):
     return d, None
 
 
+LIMIT_FIELDS = ('lower_limit', 'upper_limit')
+MAX_LIMIT = Decimal('10000000000')
+
+
+def _limit(params, field):
+    """A user-supplied numeric limit as Decimal, or None. Never invented: absent means no machine-checkable limit."""
+    raw = params.get(field)
+    if raw is None or raw == '':
+        return None
+    if isinstance(raw, bool) or not isinstance(raw, (str, int, float)):
+        raise InvalidInput(f'{field} must be a number.')
+    try:
+        d = Decimal(str(raw).strip())
+    except InvalidOperation:
+        raise InvalidInput(f'{field} must be a number.')
+    if not d.is_finite() or abs(d) >= MAX_LIMIT or d != d.quantize(Decimal('0.0001')):
+        raise InvalidInput(f'{field} must be a finite number with at most 4 decimal places.')
+    return d
+
+
 def _check_inputs(product, dosage_form, batch_size, parameters, excluded_stage_keys):
     """Validate types of user-supplied data; return normalised (batch_size, parameters, excluded list)."""
     if not isinstance(product, str) or not product.strip():
@@ -65,6 +85,9 @@ def _check_inputs(product, dosage_form, batch_size, parameters, excluded_stage_k
         for field in ('expected_range', 'notes'):
             if field in val and not isinstance(val[field], str):
                 raise InvalidInput(f'parameters["{key}"].{field} must be a string.')
+        low, high = _limit(val, 'lower_limit'), _limit(val, 'upper_limit')
+        if low is not None and high is not None and low > high:
+            raise InvalidInput(f'parameters["{key}"]: lower_limit cannot be above upper_limit.')
     if excluded_stage_keys is None:
         excluded_stage_keys = []
     if not isinstance(excluded_stage_keys, list) or not all(isinstance(k, str) for k in excluded_stage_keys):
@@ -109,6 +132,8 @@ def build_skeleton(product, dosage_form, batch_size='', parameters=None, exclude
             'esig_required': stage['critical'],
             'ipqc_suggested': list(stage['ipqc']),
             'expected_range': p.get('expected_range', ''),
+            'lower_limit': '' if _limit(p, 'lower_limit') is None else str(_limit(p, 'lower_limit')),
+            'upper_limit': '' if _limit(p, 'upper_limit') is None else str(_limit(p, 'upper_limit')),
             'notes': p.get('notes', ''),
         })
     return {
@@ -157,7 +182,7 @@ def validate_skeleton(skeleton, theoretical_yield=None, yield_formula=''):
             blocking.append(f'Step {s["step_number"]} ({s["title"]}) is critical but does not require e-signature.')
         if not s.get('records'):
             blocking.append(f'Step {s["step_number"]} ({s["title"]}) has no recorded fields.')
-        if s.get('ipqc_suggested') and not s.get('expected_range'):
+        if s.get('ipqc_suggested') and not (s.get('expected_range') or s.get('lower_limit') or s.get('upper_limit')):
             advisory.append(
                 f'Step {s["step_number"]} ({s["title"]}): IPQC parameters suggested '
                 f'({", ".join(s["ipqc_suggested"])}) but no limits defined - add from the approved specification.')
@@ -198,5 +223,7 @@ def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='
                 is_critical=s['is_critical'],
                 esig_required=s['esig_required'],
                 expected_range=s.get('expected_range', ''),
+                lower_limit=Decimal(s['lower_limit']) if s.get('lower_limit') else None,
+                upper_limit=Decimal(s['upper_limit']) if s.get('upper_limit') else None,
             )
     return mbr
