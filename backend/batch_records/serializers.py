@@ -7,6 +7,24 @@ class MBRStepSerializer(serializers.ModelSerializer):
         model = MBRStep
         fields = ['id', 'step_number', 'description', 'is_critical', 'esig_required', 'expected_range']
 
+    def validate_step_number(self, value):
+        if value < 1:
+            raise serializers.ValidationError('Step numbers start at 1.')
+        return value
+
+    def validate_description(self, value):
+        if not value.strip():
+            raise serializers.ValidationError('A step needs a description.')
+        return value
+
+    def validate(self, attrs):
+        # Same rule the generator enforces: a critical step is e-signed.
+        critical = attrs.get('is_critical', getattr(self.instance, 'is_critical', False))
+        esig = attrs.get('esig_required', getattr(self.instance, 'esig_required', False))
+        if critical and not esig:
+            raise serializers.ValidationError({'esig_required': 'A critical step must require an e-signature.'})
+        return attrs
+
 
 class MasterBatchRecordSerializer(serializers.ModelSerializer):
     steps = MBRStepSerializer(many=True, read_only=True)

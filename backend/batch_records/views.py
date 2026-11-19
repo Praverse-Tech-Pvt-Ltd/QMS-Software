@@ -1,4 +1,5 @@
 from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import APIException, ValidationError
@@ -7,7 +8,7 @@ from rest_framework.response import Response
 
 from .models import MasterBatchRecord, MBRStep, BatchProductionRecord
 from shared.models import ESignature
-from .serializers import MasterBatchRecordSerializer, BatchProductionRecordSerializer
+from .serializers import MasterBatchRecordSerializer, MBRStepSerializer, BatchProductionRecordSerializer
 from accounts.permissions import MBRAuthorOrReadOnly, can_approve
 from shared.workflow import transition
 from shared.site_scoping import SiteScopedQuerysetMixin
@@ -86,6 +87,67 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
         if status != 'draft':
             raise Locked(f'This MBR is {status} and locked. Create a controlled revision to change it.')
         serializer.save(modified_by=self.request.user)
+
+    # ---- steps of a draft MBR / revision (approved and obsolete MBRs are locked) ----
+    @staticmethod
+    def _require_draft(mbr):
+        if mbr.status != 'draft':
+            raise Locked(f'This MBR is {mbr.status}; its steps are locked. Create a controlled revision to change them.')
+
+    @staticmethod
+    def _touch(mbr, user):
+        """Record on the MBR itself (history + modified_by) that someone changed its steps."""
+        mbr.modified_by = user
+        mbr.save(update_fields=['modified_by', 'updated_at'])
+
+    @staticmethod
+    def _number_taken(mbr, number, exclude_pk=None):
+        qs = mbr.steps.filter(step_number=number)
+        return qs.exclude(pk=exclude_pk).exists() if exclude_pk else qs.exists()
+
+    @action(detail=True, methods=['get', 'post'], url_path='steps')
+    def steps(self, request, pk=None):
+        mbr = self.get_object()
+        if request.method == 'GET':
+            return Response(MBRStepSerializer(mbr.steps.all(), many=True).data)
+        self._require_draft(mbr)
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Request body must be a JSON object.'}, status=400)
+        data = dict(request.data)
+        if data.get('step_number') in (None, ''):
+            last = mbr.steps.order_by('-step_number').first()
+            data['step_number'] = (last.step_number if last else 0) + 1
+        ser = MBRStepSerializer(data=data)
+        ser.is_valid(raise_exception=True)
+        if self._number_taken(mbr, ser.validated_data['step_number']):
+            return Response({'step_number': ['This MBR already has a step with that number.']}, status=400)
+        with transaction.atomic():
+            ser.save(mbr=mbr)
+            self._touch(mbr, request.user)
+        return Response(ser.data, status=201)
+
+    @action(detail=True, methods=['get', 'put', 'patch', 'delete'], url_path=r'steps/(?P<step_id>[0-9]+)')
+    def step_detail(self, request, pk=None, step_id=None):
+        mbr = self.get_object()
+        step = get_object_or_404(mbr.steps, pk=step_id)
+        if request.method == 'GET':
+            return Response(MBRStepSerializer(step).data)
+        self._require_draft(mbr)
+        if request.method == 'DELETE':
+            # Allowed while the MBR is a draft; the deletion (who, when, what the step said) stays in history.
+            with transaction.atomic():
+                step.delete()
+                self._touch(mbr, request.user)
+            return Response(status=204)
+        ser = MBRStepSerializer(step, data=request.data, partial=request.method == 'PATCH')
+        ser.is_valid(raise_exception=True)
+        number = ser.validated_data.get('step_number')
+        if number is not None and self._number_taken(mbr, number, exclude_pk=step.pk):
+            return Response({'step_number': ['This MBR already has a step with that number.']}, status=400)
+        with transaction.atomic():
+            ser.save()
+            self._touch(mbr, request.user)
+        return Response(ser.data)
 
     @staticmethod
     def _revision_blocker(mbr):
