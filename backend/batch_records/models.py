@@ -98,6 +98,10 @@ class MBRStep(models.Model):
     # human-readable text. A step with no numeric limit is never auto-checked and is reported as such.
     lower_limit = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
     upper_limit = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
+    # Approvals #2: any change to actual manufacturing data (quality, safety, process parameters, material
+    # quantities, equipment readings, critical limits, test results) is a CONSEQUENTIAL correction and needs QA
+    # approval. Untick only for a step that records purely administrative information.
+    is_manufacturing_data = models.BooleanField(default=True)
 
     history = HistoricalRecords()
 
@@ -176,8 +180,24 @@ class BPRStep(models.Model):
         ('not_checked', 'No numeric limit defined - not checked'),
     ]
     limit_check = models.CharField(max_length=12, choices=LIMIT_CHECKS, blank=True)
+    # The value exactly as first entered. Set once, never changed. actual_value is the CURRENT effective value
+    # and can only change through an applied StepCorrection (approvals #2): never a silent overwrite.
+    original_value = models.CharField(max_length=200, blank=True)
 
     history = HistoricalRecords()
+
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            if not self.original_value:
+                self.original_value = self.actual_value
+        else:
+            old = BPRStep.objects.filter(pk=self.pk).values('original_value', 'actual_value').first()
+            if old:
+                if old['original_value'] != self.original_value:
+                    raise ValidationError('The originally recorded value of a step can never be changed.')
+                if old['actual_value'] != self.actual_value and not getattr(self, '_correction_authorized', False):
+                    raise ValidationError('A recorded value is never overwritten. Use a documented correction.')
+        super().save(*args, **kwargs)
 
 
 class IPQCCheck(BaseModel):
@@ -222,6 +242,29 @@ class BatchRelease(BaseModel):
     notes = models.TextField(blank=True)
 
     history = HistoricalRecords()
+
+
+def evaluate_limits(mbr_step, value):
+    """
+    Compare a value with the step's numeric limits.
+    Returns (limit_check, excursion_data, error): excursion_data is {'numeric_value', 'direction'} or None;
+    error is a message when the step has numeric limits but the value is not a number.
+    """
+    from decimal import Decimal, InvalidOperation
+    low, high = mbr_step.lower_limit, mbr_step.upper_limit
+    if low is None and high is None:
+        return 'not_checked', None, None
+    try:
+        number = Decimal(value.strip())
+    except (InvalidOperation, AttributeError):
+        number = None
+    if number is None or not number.is_finite():
+        return None, None, 'This step has numeric limits, so the value must be a number.'
+    if low is not None and number < low:
+        return 'excursion', {'numeric_value': number, 'direction': 'below'}, None
+    if high is not None and number > high:
+        return 'excursion', {'numeric_value': number, 'direction': 'above'}, None
+    return 'in_range', None, None
 
 
 class ExcursionRiskCriterion(BaseModel):
@@ -312,3 +355,85 @@ class Excursion(BaseModel):
 def batch_hold(bpr):
     """Open excursions on critical steps that currently hold this batch record."""
     return bpr.excursions.filter(is_critical=True, status='open').select_related('bpr_step__mbr_step')
+
+
+class StepCorrection(BaseModel):
+    """
+    A documented correction of a recorded step value (approved decisions #2, stage 3).
+
+    The original value is never lost: BPRStep.original_value keeps what was first entered, each correction keeps
+    the value before and after, the reason, who asked and when. A CONSEQUENTIAL correction (critical step, any
+    actual manufacturing data, or a change in the limit result) takes effect only when QA approves it with an
+    e-signature; a non-consequential one needs a reason and is applied and audited immediately.
+    """
+    STATUS = [('pending_qa', 'Awaiting QA approval'), ('applied', 'Applied'), ('rejected', 'Rejected by QA')]
+    TRANSITIONS = {'pending_qa': ['applied', 'rejected']}
+    ESIG_REQUIRED_ACTIONS = ['applied', 'rejected']
+    FIXED_FIELDS = ('bpr_id', 'bpr_step_id', 'previous_value', 'new_value', 'reason', 'consequential',
+                    'consequential_reasons', 'requested_by_id', 'requested_at')
+    DECISION_FIELDS = ('decided_by_id', 'decided_at', 'decision_note')
+
+    bpr = models.ForeignKey(BatchProductionRecord, on_delete=models.PROTECT, related_name='corrections')
+    bpr_step = models.ForeignKey(BPRStep, on_delete=models.PROTECT, related_name='corrections')
+    status = models.CharField(max_length=12, choices=STATUS)
+    previous_value = models.CharField(max_length=200)      # the effective value just before this correction
+    new_value = models.CharField(max_length=200)
+    reason = models.TextField()
+    consequential = models.BooleanField()
+    consequential_reasons = models.JSONField(default=list)
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
+    requested_at = models.DateTimeField()
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name='+')
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(blank=True)
+
+    history = HistoricalRecords()
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            old = StepCorrection.objects.filter(pk=self.pk).values('status', *self.FIXED_FIELDS, *self.DECISION_FIELDS).first()
+            if old:
+                changed = [f for f in self.FIXED_FIELDS if _norm(old[f]) != _norm(getattr(self, f))]
+                if changed:
+                    raise ValidationError(f'A correction record is fixed once made; cannot change {", ".join(changed)}.')
+                if old['status'] != 'pending_qa':
+                    changed = [f for f in self.DECISION_FIELDS if _norm(old[f]) != _norm(getattr(self, f))]
+                    if changed:
+                        raise ValidationError(f'This correction has been decided; cannot change {", ".join(changed)}.')
+        super().save(*args, **kwargs)
+
+    def apply(self, user):
+        """Make the corrected value the effective one, re-check it against the limits and raise an Excursion if needed."""
+        from django.utils import timezone
+        step = self.bpr_step
+        check, excursion_data, error = evaluate_limits(step.mbr_step, self.new_value)
+        if error:
+            raise ValidationError(error)
+        step.actual_value = self.new_value
+        step.limit_check = check
+        step._correction_authorized = True
+        step.save()
+        if excursion_data:
+            mbr_step = step.mbr_step
+            Excursion.objects.create(
+                bpr=self.bpr, bpr_step=step, entered_value=self.new_value, lower_limit=mbr_step.lower_limit,
+                upper_limit=mbr_step.upper_limit, is_critical=mbr_step.is_critical, recorded_by=self.requested_by,
+                detected_at=timezone.now(), created_by=user, modified_by=user, site=self.bpr.site, **excursion_data)
+
+    def __str__(self):
+        return f'Correction {self.previous_value} -> {self.new_value} ({self.status})'
+
+
+def classify_correction(bpr_step, new_check):
+    """Why a correction is consequential (empty list => non-consequential). Conservative by design."""
+    reasons = []
+    mbr_step = bpr_step.mbr_step
+    if mbr_step.is_critical:
+        reasons.append('critical step')
+    if mbr_step.is_manufacturing_data:
+        reasons.append('records actual manufacturing data')
+    if new_check != bpr_step.limit_check:
+        reasons.append('changes the result of the limit check')
+    if bpr_step.excursions.exists():
+        reasons.append('the step has a recorded excursion')
+    return reasons

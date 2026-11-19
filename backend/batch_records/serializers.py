@@ -1,12 +1,12 @@
 from rest_framework import serializers
-from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, ExcursionRiskCriterion
+from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, ExcursionRiskCriterion, StepCorrection
 
 
 class MBRStepSerializer(serializers.ModelSerializer):
     class Meta:
         model = MBRStep
         fields = ['id', 'step_number', 'description', 'is_critical', 'esig_required', 'expected_range',
-                  'lower_limit', 'upper_limit']
+                  'lower_limit', 'upper_limit', 'is_manufacturing_data']
 
     def validate_step_number(self, value):
         if value < 1:
@@ -60,12 +60,21 @@ class MasterBatchRecordSerializer(serializers.ModelSerializer):
 class BPRStepSerializer(serializers.ModelSerializer):
     in_range = serializers.SerializerMethodField()
     excursion = serializers.SerializerMethodField()
+    corrected = serializers.SerializerMethodField()
+    corrections = serializers.SerializerMethodField()
 
     class Meta:
         model = BPRStep
-        fields = ['id', 'mbr_step', 'completed_by', 'completed_at', 'actual_value', 'limit_check', 'in_range',
-                  'excursion', 'deviation_linked']
+        fields = ['id', 'mbr_step', 'completed_by', 'completed_at', 'actual_value', 'original_value', 'corrected',
+                  'corrections', 'limit_check', 'in_range', 'excursion', 'deviation_linked']
         read_only_fields = fields
+
+    def get_corrected(self, obj):
+        return bool(obj.original_value) and obj.actual_value != obj.original_value
+
+    def get_corrections(self, obj):
+        return [{'id': str(c.pk), 'status': c.status, 'previous_value': c.previous_value, 'new_value': c.new_value,
+                 'consequential': c.consequential} for c in obj.corrections.order_by('requested_at')]
 
     def get_in_range(self, obj):
         """True / False, or None when the step had no numeric limit (never reported as 'in range' then)."""
@@ -124,3 +133,16 @@ class BatchProductionRecordSerializer(serializers.ModelSerializer):
         if self.instance is not None and 'mbr' in attrs and attrs['mbr'] != self.instance.mbr:
             raise serializers.ValidationError({'mbr': 'The source MBR of a batch record cannot be changed.'})
         return attrs
+
+
+class StepCorrectionSerializer(serializers.ModelSerializer):
+    step_number = serializers.IntegerField(source='bpr_step.mbr_step.step_number', read_only=True)
+    batch_number = serializers.CharField(source='bpr.batch_number', read_only=True)
+    original_value = serializers.CharField(source='bpr_step.original_value', read_only=True)
+
+    class Meta:
+        model = StepCorrection
+        fields = ['id', 'bpr', 'batch_number', 'bpr_step', 'step_number', 'status', 'original_value', 'previous_value',
+                  'new_value', 'reason', 'consequential', 'consequential_reasons', 'requested_by', 'requested_at',
+                  'decided_by', 'decided_at', 'decision_note']
+        read_only_fields = fields

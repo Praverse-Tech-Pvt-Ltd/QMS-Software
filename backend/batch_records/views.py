@@ -8,11 +8,14 @@ from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, ExcursionRiskCriterion, batch_hold
+from .models import (
+    MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, ExcursionRiskCriterion, StepCorrection,
+    batch_hold, classify_correction, evaluate_limits,
+)
 from shared.models import ESignature
 from .serializers import (
     MasterBatchRecordSerializer, MBRStepSerializer, BatchProductionRecordSerializer, BPRStepSerializer,
-    ExcursionSerializer, RiskCriterionSerializer,
+    ExcursionSerializer, RiskCriterionSerializer, StepCorrectionSerializer,
 )
 from accounts.permissions import MBRAuthorOrReadOnly, RiskCriteriaManagerOrReadOnly, can_approve
 from shared.workflow import transition
@@ -215,7 +218,8 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
                     MBRStep.objects.create(
                         mbr=new, step_number=st.step_number, description=st.description, is_critical=st.is_critical,
                         esig_required=st.esig_required, expected_range=st.expected_range,
-                        lower_limit=st.lower_limit, upper_limit=st.upper_limit)
+                        lower_limit=st.lower_limit, upper_limit=st.upper_limit,
+                        is_manufacturing_data=st.is_manufacturing_data)
         except IntegrityError:
             return Response({'new_version': ['This version already exists for this product at this site.']}, status=400)
         return Response(MasterBatchRecordSerializer(new).data, status=201)
@@ -373,21 +377,9 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         value = value.strip()
 
         low, high = mbr_step.lower_limit, mbr_step.upper_limit
-        excursion_data = None
-        if low is None and high is None:
-            check = 'not_checked'
-        else:
-            number = self._parse_value(value)
-            if number is None:
-                return Response({'actual_value': ['This step has numeric limits, so the value must be a number.']}, status=400)
-            if low is not None and number < low:
-                check, direction = 'excursion', 'below'
-            elif high is not None and number > high:
-                check, direction = 'excursion', 'above'
-            else:
-                check, direction = 'in_range', None
-            if check == 'excursion':
-                excursion_data = {'numeric_value': number, 'direction': direction}
+        check, excursion_data, error = evaluate_limits(mbr_step, value)
+        if error:
+            return Response({'actual_value': [error]}, status=400)
 
         now = timezone.now()
         user = request.user
@@ -403,6 +395,48 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         data['on_hold'] = bool(self._hold_message(bpr))
         return Response(data, status=201)
 
+    @action(detail=True, methods=['post'], url_path=r'steps/(?P<mbr_step_id>[0-9]+)/correct')
+    def correct_step(self, request, pk=None, mbr_step_id=None):
+        """
+        Ask to change a recorded value. Needs a reason. A consequential correction (any actual manufacturing
+        data, critical step, or a change of the limit result) waits for QA approval; a non-consequential one
+        is applied now. Either way the original value stays and the before/after, time and user are kept.
+        """
+        bpr = self.get_object()
+        step = get_object_or_404(bpr.steps.select_related('mbr_step'), mbr_step_id=mbr_step_id)
+        if bpr.status not in ('in_progress', 'completed'):
+            return Response({'error': f'Values can only be corrected while the batch record is in progress or completed; it is "{bpr.status}".'}, status=409)
+        if step.corrections.filter(status='pending_qa').exists():
+            return Response({'error': 'A correction of this step is already awaiting QA approval.'}, status=409)
+        d = request.data if isinstance(request.data, dict) else {}
+        new_value, reason = d.get('new_value'), d.get('reason')
+        errors = {}
+        if not isinstance(new_value, str) or not new_value.strip() or len(new_value.strip()) > 200:
+            errors['new_value'] = 'Required: the corrected value (text, at most 200 characters).'
+        if not isinstance(reason, str) or not reason.strip():
+            errors['reason'] = 'Required: why the value is being corrected.'
+        if errors:
+            return Response(errors, status=400)
+        new_value = new_value.strip()
+        if new_value == step.actual_value:
+            return Response({'new_value': ['This is already the recorded value.']}, status=400)
+        new_check, _, error = evaluate_limits(step.mbr_step, new_value)
+        if error:
+            return Response({'new_value': [error]}, status=400)
+
+        reasons = classify_correction(step, new_check)
+        now = timezone.now()
+        user = request.user
+        with transaction.atomic():
+            corr = StepCorrection.objects.create(
+                bpr=bpr, bpr_step=step, status='pending_qa' if reasons else 'applied', previous_value=step.actual_value,
+                new_value=new_value, reason=reason.strip(), consequential=bool(reasons), consequential_reasons=reasons,
+                requested_by=user, requested_at=now, created_by=user, modified_by=user, site=bpr.site,
+                **({} if reasons else {'decided_at': now, 'decision_note': 'Non-consequential correction: applied without QA approval.'}))
+            if not reasons:
+                corr.apply(user)
+        return Response(StepCorrectionSerializer(corr).data, status=202 if reasons else 201)
+
     @action(detail=True, methods=['post'], url_path='transition')
     def do_transition(self, request, pk=None):
         bpr = self.get_object()
@@ -416,6 +450,9 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
             held = self._hold_message(bpr)
             if held:
                 return Response({'error': held}, status=409)
+            pending = bpr.corrections.filter(status='pending_qa').count()
+            if pending:
+                return Response({'error': f'{pending} correction(s) await QA approval; the recorded data is not final yet.'}, status=409)
         try:
             transition(bpr, action_name, request.user, reason, esig_password)
         except Exception as e:
@@ -545,3 +582,48 @@ class RiskCriterionViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewsets.Mo
 
     def perform_update(self, serializer):
         serializer.save(modified_by=self.request.user)
+
+
+class StepCorrectionViewSet(SiteScopedQuerysetMixin, viewsets.ReadOnlyModelViewSet):
+    """Corrections are created through /bpr/{id}/steps/{step}/correct/; QA decides consequential ones here."""
+    permission_classes = [IsAuthenticated]
+    serializer_class = StepCorrectionSerializer
+
+    def get_queryset(self):
+        qs = StepCorrection.objects.filter(is_active=True).select_related('bpr', 'bpr_step__mbr_step').order_by('-requested_at')
+        for param, field in (('bpr', 'bpr_id'), ('status', 'status')):
+            if self.request.query_params.get(param):
+                qs = qs.filter(**{field: self.request.query_params[param]})
+        return self.scope_by_site(qs)
+
+    def _decide(self, request, new_status):
+        corr = self.get_object()
+        if not can_approve(request.user):
+            return Response({'error': 'Only QA users can decide a correction.'}, status=403)
+        if corr.requested_by_id == request.user.pk:
+            return Response({'error': 'You requested this correction, so you cannot decide it. Another QA user must.'}, status=403)
+        if corr.status != 'pending_qa':
+            return Response({'error': f'This correction is already "{corr.status}".'}, status=409)
+        d = request.data if isinstance(request.data, dict) else {}
+        note = d.get('note', '')
+        if new_status == 'rejected' and (not isinstance(note, str) or not note.strip()):
+            return Response({'note': ['Required: why the correction is rejected.']}, status=400)
+        corr.decided_by = request.user
+        corr.decided_at = timezone.now()
+        corr.decision_note = note.strip() if isinstance(note, str) else ''
+        try:
+            with transaction.atomic():
+                transition(corr, new_status, request.user, corr.decision_note, d.get('esig_password'))
+                if new_status == 'applied':
+                    corr.apply(request.user)
+        except Exception as e:
+            return Response({'error': str(e)}, status=400)
+        return Response(StepCorrectionSerializer(corr).data)
+
+    @action(detail=True, methods=['post'], url_path='approve')
+    def approve(self, request, pk=None):
+        return self._decide(request, 'applied')
+
+    @action(detail=True, methods=['post'], url_path='reject')
+    def reject(self, request, pk=None):
+        return self._decide(request, 'rejected')

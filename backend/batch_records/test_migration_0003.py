@@ -160,3 +160,37 @@ class Migration0007Tests(TransactionTestCase):
         self.assertEqual(new.get_model('batch_records', 'ExcursionRiskCriterion').objects.count(), 0)   # no criteria shipped
         back = self.migrate(self.B6)
         self.assertEqual(back.get_model('batch_records', 'Excursion').objects.count(), 1)
+
+
+class Migration0008Tests(TransactionTestCase):
+    """Corrections: legacy step values become their own 'original' (they were never corrected); nothing is altered."""
+
+    B7 = [('batch_records', '0007_excursion_assessment_and_risk_criteria')]
+    B8 = [('batch_records', '0008_step_corrections_and_original_value')]
+
+    def migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_backfill_and_rollback(self):
+        old = self.migrate(self.B7)
+        user = old.get_model('accounts', 'User').objects.create(username='legacy', password='x')
+        mbr = old.get_model('batch_records', 'MasterBatchRecord').objects.create(product='P', version='1', created_by=user)
+        steps = [old.get_model('batch_records', 'MBRStep').objects.create(mbr=mbr, step_number=i, description='s') for i in (1, 2)]
+        bpr = old.get_model('batch_records', 'BatchProductionRecord').objects.create(
+            mbr=mbr, batch_number='B1', manufacture_date='2026-01-01', created_by=user)
+        old_step = old.get_model('batch_records', 'BPRStep')
+        old_step.objects.create(bpr=bpr, mbr_step=steps[0], actual_value='42')
+        old_step.objects.create(bpr=bpr, mbr_step=steps[1], actual_value='')           # nothing recorded: stays empty
+        new = self.migrate(self.B8)
+        rows = {r.mbr_step_id: r for r in new.get_model('batch_records', 'BPRStep').objects.all()}
+        self.assertEqual((rows[steps[0].pk].actual_value, rows[steps[0].pk].original_value), ('42', '42'))
+        self.assertEqual((rows[steps[1].pk].actual_value, rows[steps[1].pk].original_value), ('', ''))
+        self.assertTrue(all(s.is_manufacturing_data for s in new.get_model('batch_records', 'MBRStep').objects.all()))  # conservative
+        back = self.migrate(self.B7)
+        self.assertEqual(back.get_model('batch_records', 'BPRStep').objects.count(), 2)
