@@ -30,6 +30,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 | 21 | **Excursions, stage 2 of 3 (#2).** QA assessment now records QA's own decision: `deviation_required` (true/false, no default) and, when true, a severity Minor/Major/Critical chosen by QA (no default); answers to configurable risk criteria (yes/no/cannot_determine, wording snapshotted per assessment); a DRAFT `quality.Deviation` is raised and linked when required (fixes the old missing `occurrence_date`). Criteria: per-site, maintained by QA Head only (history + soft delete), none ship with the system, flagged `expert_reviewed=False`; if none are configured the assessment is stored as `none_configured`. An assessed excursion cannot be rewritten. | #2 | `batch_records/*`, `accounts/permissions.py`, migration 0007 |
 | 22 | **Excursions, stage 3 of 3 (#2).** Documented corrections: `POST /bpr/{id}/steps/{step}/correct/` (new value + reason). `BPRStep.original_value` keeps the first entry for ever and `actual_value` can change only through an applied correction. **Consequential** (QA approval + e-signature mandatory, by someone other than the requester) when the step is critical, records actual manufacturing data (default for every step), changes the limit-check result, or has a recorded excursion; otherwise applied at once with reason, before/after, time and user in the audit trail. QA approves/rejects at `/corrections/{id}/approve|reject/`; approval re-checks the limits and raises a new Excursion if the corrected value is out of limits. Pending corrections block completing/releasing the batch. | #2 | `batch_records/*`, migration 0008 |
 | 23 | **Regulatory Affairs role** added to `User.Role` (migration `accounts/0005`, choices only - no table change). `REGULATORY_ROLES` / `is_regulatory()` in `accounts/permissions.py`. It is deliberately outside the authoring, QA and criteria-maintenance role lists: it reads like any signed-in user, cannot author/approve/assess/correct/release, and is still site-scoped. Not self-assignable (registration forces Viewer; roles are set in the Django admin). Its actual powers (confirm/override trigger assessments, #13) are not built yet. | #13 | `accounts/*` |
+| 24 | **Regulatory Affairs confirm/override (#13), backend only.** `RegulatoryAssessment` (docstudio migration 0001): `POST /api/v1/docstudio/regulatory-assessments/` runs the draft trigger rules and retains what the engine said (facts, ruleset version, triggers or "no rule matched" with its warning) as an unchangeable snapshot; `/confirm/` and `/override/` are Regulatory Affairs only, need a reason (override also needs the final determination) and an e-signature (ESignature stored, audit entry via `transition()`), and the decision is fixed afterwards. Production/QA/RA may submit; everyone signed in may read; site-scoped; no edit/delete through the API. The stateless `/regulatory-triggers/` endpoint is unchanged and stores nothing. | #13 | `docstudio/*`, migration docstudio/0001 |
 
 ## Deployment notes / risks
 - Migration `batch_records/0003` is schema-only. Existing data already satisfies the new constraints (the old one was stricter). Tested forward, rollback, row counts (`test_migration_0003.py`).
@@ -39,7 +40,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - All docstudio templates and trigger rules remain `expert_reviewed=False` (draft, pending NexGen expert review).
 
 ## Test evidence
-- Full backend suite: 387 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
+- Full backend suite: 404 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
 
@@ -73,8 +74,13 @@ The approval says "Production and authorized QA create/edit; QA alone approves".
 - Frontend: role lists are hard-coded in `HeaderActions.tsx`, `PermissionMatrix.tsx` (and the sign-up page posts "Viewer"); they do not know the new role yet. Not changed (backend scope).
 - Backend `Role` choices also cover Admin, QA Head, QA Manager, QA Executive, QA, QC, Production, Warehouse, Viewer. A user needs a site for site scoping; assign the new role together with a site.
 
+## Notes for item 24 (regulatory assessments)
+- Defaults chosen where the approval was silent (change if wrong): only Regulatory Affairs decides; Production/QA/RA can submit facts; an assessment must supply at least one fact the rules look at; the submitter may also be the decider (no four-eyes rule); an optional link to a change control (which has no site field).
+- The ruleset itself is still `expert_reviewed=False` (draft). Every stored assessment carries that flag, so an auditor can see which ruleset version produced it.
+- Frontend deliberately not touched.
+
 ## Behaviour changes to note for item 14
 Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.
 
 ## Open items needing a decision (not implemented)
-"Effective" status and withdrawn/superseded vocabulary (#6); excursion/hold/correction workflow (#2); regulatory-trigger confirm/override decision record (#13); variant identifier in MBR uniqueness (#4); custom product-specific stages; upgrading OSD dispensing to the detailed field list; PR / push target (#9, currently: do not push).
+"Effective" status and withdrawn/superseded vocabulary (#6); excursion/hold/correction workflow (#2); variant identifier in MBR uniqueness (#4); custom product-specific stages; upgrading OSD dispensing to the detailed field list; PR / push target (#9, currently: do not push).
