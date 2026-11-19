@@ -32,7 +32,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - All docstudio templates and trigger rules remain `expert_reviewed=False` (draft, pending NexGen expert review).
 
 ## Test evidence
-- Full backend suite: 257 tests, all passing (SQLite). Touched suites (batch_records, docstudio, shared report) also pass on a PostgreSQL test database.
+- Full backend suite: 277 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
 
@@ -43,4 +43,4 @@ The approval says "Production and authorized QA create/edit; QA alone approves".
 Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.
 
 ## Open items needing a decision (not implemented)
-See the questions raised in the session: role matrix and author≠approver (#1), durable ESignature record in `transition()`, expert-review gate on regulated use (#3), "effective" status and revisions/locked content (#5), excursion/hold/correction workflow (#2), regulatory-trigger decision record (#13), PR / push target (#9).
+"Effective" status and withdrawn/superseded vocabulary (#6); locked approved content and controlled revisions (#5); excursion/hold/correction workflow (#2); regulatory-trigger confirm/override decision record (#13); variant identifier in MBR uniqueness (#4); custom product-specific stages; upgrading OSD dispensing to the detailed field list; PR / push target (#9, currently: do not push).
