@@ -27,6 +27,7 @@ class User(AbstractUser):
         QC = "QC", "Quality Control"
         PRODUCTION = "Production", "Production"
         WAREHOUSE = "Warehouse", "Warehouse"
+        REGULATORY_AFFAIRS = "Regulatory Affairs", "Regulatory Affairs"
         VIEWER = "Viewer", "Viewer"
 
     role = models.CharField(

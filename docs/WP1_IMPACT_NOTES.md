@@ -29,6 +29,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 | 20 | **Excursions, stage 1 of 3 (#2).** Step-recording API `PATCH /bpr/{id}/steps/{mbr_step_id}/` (in-progress batches only; who/when stamped by the server; a recorded value is never overwritten); numeric `lower_limit`/`upper_limit` on MBR steps (docstudio takes them only from user parameters); automatic `Excursion` record (original value + limits snapshotted and immutable); an open excursion on a **critical** step holds the batch (no further steps, no complete/release); QA (not the recorder) assesses with rationale + e-signature, which clears the hold. The old auto-deviation (never worked, default Major) is removed. | #2 | `batch_records/*`, migration 0006, `docstudio/mbr_generator.py` |
 | 21 | **Excursions, stage 2 of 3 (#2).** QA assessment now records QA's own decision: `deviation_required` (true/false, no default) and, when true, a severity Minor/Major/Critical chosen by QA (no default); answers to configurable risk criteria (yes/no/cannot_determine, wording snapshotted per assessment); a DRAFT `quality.Deviation` is raised and linked when required (fixes the old missing `occurrence_date`). Criteria: per-site, maintained by QA Head only (history + soft delete), none ship with the system, flagged `expert_reviewed=False`; if none are configured the assessment is stored as `none_configured`. An assessed excursion cannot be rewritten. | #2 | `batch_records/*`, `accounts/permissions.py`, migration 0007 |
 | 22 | **Excursions, stage 3 of 3 (#2).** Documented corrections: `POST /bpr/{id}/steps/{step}/correct/` (new value + reason). `BPRStep.original_value` keeps the first entry for ever and `actual_value` can change only through an applied correction. **Consequential** (QA approval + e-signature mandatory, by someone other than the requester) when the step is critical, records actual manufacturing data (default for every step), changes the limit-check result, or has a recorded excursion; otherwise applied at once with reason, before/after, time and user in the audit trail. QA approves/rejects at `/corrections/{id}/approve|reject/`; approval re-checks the limits and raises a new Excursion if the corrected value is out of limits. Pending corrections block completing/releasing the batch. | #2 | `batch_records/*`, migration 0008 |
+| 23 | **Regulatory Affairs role** added to `User.Role` (migration `accounts/0005`, choices only - no table change). `REGULATORY_ROLES` / `is_regulatory()` in `accounts/permissions.py`. It is deliberately outside the authoring, QA and criteria-maintenance role lists: it reads like any signed-in user, cannot author/approve/assess/correct/release, and is still site-scoped. Not self-assignable (registration forces Viewer; roles are set in the Django admin). Its actual powers (confirm/override trigger assessments, #13) are not built yet. | #13 | `accounts/*` |
 
 ## Deployment notes / risks
 - Migration `batch_records/0003` is schema-only. Existing data already satisfies the new constraints (the old one was stricter). Tested forward, rollback, row counts (`test_migration_0003.py`).
@@ -38,7 +39,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - All docstudio templates and trigger rules remain `expert_reviewed=False` (draft, pending NexGen expert review).
 
 ## Test evidence
-- Full backend suite: 379 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
+- Full backend suite: 387 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
 
@@ -67,6 +68,10 @@ The approval says "Production and authorized QA create/edit; QA alone approves".
 - Migration 0008 copies each existing step value into `original_value` (no corrections existed before, so the value on record is the original); rows with no value stay empty.
 - A correction that brings an out-of-limit value back in range does NOT close the earlier excursion; QA must still assess it.
 - Rejecting also needs a signed QA decision and a note. Corrections can be requested while the batch is in progress or completed, not after release.
+
+## Notes for item 23 (Regulatory Affairs role)
+- Frontend: role lists are hard-coded in `HeaderActions.tsx`, `PermissionMatrix.tsx` (and the sign-up page posts "Viewer"); they do not know the new role yet. Not changed (backend scope).
+- Backend `Role` choices also cover Admin, QA Head, QA Manager, QA Executive, QA, QC, Production, Warehouse, Viewer. A user needs a site for site scoping; assign the new role together with a site.
 
 ## Behaviour changes to note for item 14
 Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.

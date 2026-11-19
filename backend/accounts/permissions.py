@@ -15,6 +15,10 @@ QA_ROLES = ('QA', 'QA Executive', 'QA Manager', 'QA Head')   # 'QA' is the legac
 MBR_AUTHOR_ROLES = ('Production',) + QA_ROLES
 MBR_APPROVER_ROLES = QA_ROLES
 RISK_CRITERIA_ROLES = ('QA Head',)   # who maintains the excursion risk criteria (approved: QA Head only)
+# Regulatory Affairs confirms or overrides regulatory-trigger assessments (approved decisions #13). The role is
+# deliberately NOT in MBR_AUTHOR_ROLES or QA_ROLES: it cannot create/edit/approve batch records, assess
+# excursions or release batches. Sign-in users with this role can read what any signed-in user can read.
+REGULATORY_ROLES = ('Regulatory Affairs',)
 
 
 def user_role(user):
@@ -52,3 +56,7 @@ class RiskCriteriaManagerOrReadOnly(BasePermission):
         if request.method in SAFE_METHODS:
             return True
         return user_role(request.user) in RISK_CRITERIA_ROLES
+
+
+def is_regulatory(user):
+    return user_role(user) in REGULATORY_ROLES
