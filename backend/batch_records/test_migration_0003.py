@@ -1,0 +1,63 @@
+from django.db import IntegrityError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
+from django.test import TransactionTestCase
+
+BEFORE = [('batch_records', '0002_historicalipqccheck_ipqccheck')]
+AFTER = [('batch_records', '0003_site_unique_mbr_and_step_history')]
+
+
+class Migration0003Tests(TransactionTestCase):
+    """
+    Approvals #8: test the migration - record counts, no data loss, legacy rows preserved, rollback.
+    Existing rows are NOT given invented history: legacy steps simply have no history rows
+    (their origin is unknown, never guessed).
+    """
+
+    def migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tables(self):
+        return set(connection.introspection.table_names())
+
+    def setUp(self):
+        old = self.migrate(BEFORE)
+        user = old.get_model('accounts', 'User').objects.create(username='legacy', password='x')
+        mbr_model = old.get_model('batch_records', 'MasterBatchRecord')
+        step_model = old.get_model('batch_records', 'MBRStep')
+        self.mbrs = [mbr_model.objects.create(product=f'P{i}', version='1', created_by=user) for i in range(3)]
+        for m in self.mbrs:
+            step_model.objects.create(mbr=m, step_number=1, description='legacy step')
+        self.counts = (mbr_model.objects.count(), step_model.objects.count())
+
+    def tearDown(self):
+        # leave the test DB at the latest migrations for whatever runs next
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_forward_preserves_rows_and_adds_history_and_constraints(self):
+        new = self.migrate(AFTER)
+        mbr_model = new.get_model('batch_records', 'MasterBatchRecord')
+        step_model = new.get_model('batch_records', 'MBRStep')
+        self.assertEqual((mbr_model.objects.count(), step_model.objects.count()), self.counts)
+        # legacy steps have no history rows: unknown origin is left unknown, not invented
+        self.assertEqual(new.get_model('batch_records', 'HistoricalMBRStep').objects.count(), 0)
+        for table in ('batch_records_historicalmbrstep', 'batch_records_historicalbprstep', 'batch_records_historicalbatchrelease'):
+            self.assertIn(table, self.tables())
+        # site-less duplicates are still refused (conditional constraint), even though NULLs are distinct
+        existing = mbr_model.objects.first()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            mbr_model.objects.create(product=existing.product, version=existing.version, created_by_id=existing.created_by_id)
+
+    def test_rollback_restores_old_schema_and_keeps_rows(self):
+        self.migrate(AFTER)
+        old = self.migrate(BEFORE)
+        mbr_model = old.get_model('batch_records', 'MasterBatchRecord')
+        step_model = old.get_model('batch_records', 'MBRStep')
+        self.assertEqual((mbr_model.objects.count(), step_model.objects.count()), self.counts)
+        self.assertNotIn('batch_records_historicalmbrstep', self.tables())
+        # the original (product, version) uniqueness is back
+        first = mbr_model.objects.first()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            mbr_model.objects.create(product=first.product, version=first.version, created_by_id=first.created_by_id)
