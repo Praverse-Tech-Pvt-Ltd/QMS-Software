@@ -194,3 +194,32 @@ class Migration0008Tests(TransactionTestCase):
         self.assertTrue(all(s.is_manufacturing_data for s in new.get_model('batch_records', 'MBRStep').objects.all()))  # conservative
         back = self.migrate(self.B7)
         self.assertEqual(back.get_model('batch_records', 'BPRStep').objects.count(), 2)
+
+
+class Migration0009Tests(TransactionTestCase):
+    """Variant + effective lifecycle: no existing MBR changes status; variant starts empty; rollback keeps rows."""
+
+    B8 = [('batch_records', '0008_step_corrections_and_original_value')]
+    B9 = [('batch_records', '0009_variant_and_effective_lifecycle')]
+
+    def migrate(self, targets):
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
+    def tearDown(self):
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
+
+    def test_statuses_are_not_promoted_and_variant_starts_empty(self):
+        old = self.migrate(self.B8)
+        user = old.get_model('accounts', 'User').objects.create(username='legacy', password='x')
+        mbr_model = old.get_model('batch_records', 'MasterBatchRecord')
+        for version, status in (('1', 'draft'), ('2', 'approved'), ('3', 'obsolete')):
+            mbr_model.objects.create(product='P', version=version, status=status, created_by=user)
+        new = self.migrate(self.B9)
+        rows = {m.version: m for m in new.get_model('batch_records', 'MasterBatchRecord').objects.all()}
+        self.assertEqual({v: m.status for v, m in rows.items()}, {'1': 'draft', '2': 'approved', '3': 'obsolete'})   # nothing promoted
+        self.assertTrue(all(m.variant == '' and m.effective_at is None for m in rows.values()))                   # unknown, not guessed
+        back = self.migrate(self.B8)
+        self.assertEqual(back.get_model('batch_records', 'MasterBatchRecord').objects.count(), 3)

@@ -19,6 +19,8 @@ RISK_CRITERIA_ROLES = ('QA Head',)   # who maintains the excursion risk criteria
 # deliberately NOT in MBR_AUTHOR_ROLES or QA_ROLES: it cannot create/edit/approve batch records, assess
 # excursions or release batches. Sign-in users with this role can read what any signed-in user can read.
 REGULATORY_ROLES = ('Regulatory Affairs',)
+# Final approval that makes an approved MBR EFFECTIVE (approved decisions: QA approves, QA Head gives the final e-signed approval).
+MBR_FINAL_APPROVER_ROLES = ('QA Head',)
 
 
 def user_role(user):
@@ -60,3 +62,7 @@ class RiskCriteriaManagerOrReadOnly(BasePermission):
 
 def is_regulatory(user):
     return user_role(user) in REGULATORY_ROLES
+
+
+def can_make_effective(user):
+    return user_role(user) in MBR_FINAL_APPROVER_ROLES

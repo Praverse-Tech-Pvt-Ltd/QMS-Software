@@ -50,8 +50,8 @@ class TransitionStoresESignatureTests(TestCase):
     def test_action_without_esig_requirement_stores_no_signature(self):
         MasterBatchRecord.objects.filter(pk=self.mbr.pk).update(status='approved')
         self.mbr.refresh_from_db()
-        # 'obsolete' is not in ESIG_REQUIRED_ACTIONS for MBR
-        transition(self.mbr, 'obsolete', self.user, 'superseded')
+        # 'superseded' is not in ESIG_REQUIRED_ACTIONS for MBR
+        transition(self.mbr, 'superseded', self.user, 'replaced')
         self.assertEqual(ESignature.objects.count(), 0)
         self.assertNotIn('esignature_id', AuditLog.objects.get(object_id=str(self.mbr.pk)).changes)
 

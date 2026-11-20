@@ -43,8 +43,7 @@ class ApprovedMBRLockTests(TestCase):
         self.assertEqual((self.mbr.description, self.mbr.yield_formula), ('original', 'a/t*100'))
 
     def test_obsolete_mbr_is_also_locked(self):
-        self.approve()
-        transition(self.mbr, 'obsolete', self.qa, 'replaced')
+        MasterBatchRecord.objects.filter(pk=self.mbr.pk).update(status='obsolete')   # legacy status, kept as it was
         r = jwt_client(self.author).patch(f'/api/v1/batch-records/mbr/{self.mbr.pk}/', {'description': 'x'}, format='json')
         self.assertEqual(r.status_code, 409)
 
@@ -65,9 +64,13 @@ class ApprovedMBRLockTests(TestCase):
         same.save()                                           # nothing changed: fine
         same.theoretical_yield = 200                          # same value, different representation: fine
         same.save()
-        transition(same, 'obsolete', self.qa, 'replaced')     # approved -> obsolete still works
+        head = User.objects.create_user(username='head', password='Secret123!', role='QA Head', site=self.site)
+        transition(same, 'effective', head, 'final approval', 'Secret123!')   # approved -> effective still works
         same.refresh_from_db()
-        self.assertEqual(same.status, 'obsolete')
+        self.assertEqual(same.status, 'effective')
+        transition(same, 'superseded', head, 'replaced')
+        same.refresh_from_db()
+        self.assertEqual(same.status, 'superseded')
 
     def test_steps_locked_once_approved(self):
         self.step.description = 'edited while draft'

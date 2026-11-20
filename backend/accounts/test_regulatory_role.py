@@ -82,7 +82,7 @@ class RegulatoryAffairsRoleTests(TestCase):
         bpr = BatchProductionRecord.objects.create(
             mbr=mbr, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.op, status='in_progress')
         self.assertEqual(c.patch(f'{base}bpr/{bpr.pk}/steps/{step.pk}/', {'actual_value': '3'}, format='json').status_code, 403)
-        jwt_client(self.op).patch(f'{base}bpr/{bpr.pk}/steps/{step.pk}/', {'actual_value': '9'}, format='json')
+        jwt_client(self.op).patch(f'{base}bpr/{bpr.pk}/steps/{step.pk}/', {'actual_value': '9', 'esig_password': 'Secret123!'}, format='json')
         exc = Excursion.objects.get()
         self.assertEqual(c.get(f'{base}excursions/{exc.pk}/').status_code, 200)                    # may read
         assess = {'rationale': 'x', 'deviation_required': False, 'esig_password': 'Secret123!'}

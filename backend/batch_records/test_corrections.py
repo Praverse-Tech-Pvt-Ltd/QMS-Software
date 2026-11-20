@@ -35,7 +35,7 @@ class StepCorrectionTests(TestCase):
         return jwt_client(user or self.op)
 
     def record(self, step, value):
-        r = self.c().patch(f'{BPR}{self.bpr.pk}/steps/{step.pk}/', {'actual_value': value}, format='json')
+        r = self.c().patch(f'{BPR}{self.bpr.pk}/steps/{step.pk}/', {'actual_value': value, 'esig_password': 'Secret123!'}, format='json')
         self.assertEqual(r.status_code, 201, r.content)
         return BPRStep.objects.get(bpr=self.bpr, mbr_step=step)
 

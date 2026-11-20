@@ -93,23 +93,29 @@ def transition(record, action: str, user, reason: str = '', esig_password: str |
         )
 
 
-def _record_esignature(record, action, user, old_status):
+def record_esignature(user, record_type, record_id, action, meaning, manifest_extra=''):
     """
-    Store the durable e-signature record (21 CFR Part 11) for a verified signing action.
-
-    The password itself is never stored, and nothing derived from it: password_hash holds a digest
-    of the signature manifestation (who, what, when) so later tampering is detectable.
+    Store a durable e-signature record (21 CFR Part 11) for a signing act the caller has ALREADY verified
+    with verify_esignature(). The password itself is never stored, nor anything derived from it:
+    password_hash is a digest of the signature manifestation (who, what, when) so tampering is detectable.
     """
     signed_at = timezone.now()
-    record_type = record.__class__.__name__
-    record_id = str(record.pk)
-    manifest = f'{user.pk}|{record_type}|{record_id}|{old_status}->{action}|{signed_at.isoformat()}'
+    manifest = f'{user.pk}|{record_type}|{record_id}|{action}|{manifest_extra}|{signed_at.isoformat()}'
     return ESignature.objects.create(
         user=user,
         signed_at=signed_at,
         password_hash=hashlib.sha256(manifest.encode()).hexdigest(),
         record_type=record_type,
-        record_id=record_id,
+        record_id=str(record_id),
         action=action,
-        meaning=f'I {action} {record_type} {record} (status {old_status} -> {action}).',
+        meaning=meaning,
     )
+
+
+def _record_esignature(record, action, user, old_status):
+    """The signature for a status transition made through transition()."""
+    record_type = record.__class__.__name__
+    return record_esignature(
+        user, record_type, record.pk, action,
+        meaning=f'I {action} {record_type} {record} (status {old_status} -> {action}).',
+        manifest_extra=f'{old_status}->{action}')

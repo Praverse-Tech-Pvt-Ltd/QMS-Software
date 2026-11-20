@@ -143,5 +143,11 @@ class StepEditingTests(TestCase):
                                         {'action': 'approved', 'esig_password': 'Secret123!'}, format='json')
         self.assertEqual(approved.status_code, 200, approved.content)
         self.mbr.refresh_from_db()
-        self.assertEqual(self.mbr.status, 'obsolete')
+        self.assertEqual(self.mbr.status, 'approved')                 # approval alone replaces nothing
+        head = User.objects.create_user(username='head', password='Secret123!', role='QA Head', site=self.site)
+        final = self.c(head).post(f'{BASE}{r.data["id"]}/transition/',
+                                  {'action': 'effective', 'esig_password': 'Secret123!'}, format='json')
+        self.assertEqual(final.status_code, 200, final.content)
+        self.mbr.refresh_from_db()
+        self.assertEqual(self.mbr.status, 'superseded')
         self.assertEqual(self.c().post(new_url, {'description': 'late addition'}, format='json').status_code, 409)  # now locked

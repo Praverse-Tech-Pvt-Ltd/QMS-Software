@@ -31,6 +31,9 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 | 22 | **Excursions, stage 3 of 3 (#2).** Documented corrections: `POST /bpr/{id}/steps/{step}/correct/` (new value + reason). `BPRStep.original_value` keeps the first entry for ever and `actual_value` can change only through an applied correction. **Consequential** (QA approval + e-signature mandatory, by someone other than the requester) when the step is critical, records actual manufacturing data (default for every step), changes the limit-check result, or has a recorded excursion; otherwise applied at once with reason, before/after, time and user in the audit trail. QA approves/rejects at `/corrections/{id}/approve|reject/`; approval re-checks the limits and raises a new Excursion if the corrected value is out of limits. Pending corrections block completing/releasing the batch. | #2 | `batch_records/*`, migration 0008 |
 | 23 | **Regulatory Affairs role** added to `User.Role` (migration `accounts/0005`, choices only - no table change). `REGULATORY_ROLES` / `is_regulatory()` in `accounts/permissions.py`. It is deliberately outside the authoring, QA and criteria-maintenance role lists: it reads like any signed-in user, cannot author/approve/assess/correct/release, and is still site-scoped. Not self-assignable (registration forces Viewer; roles are set in the Django admin). Its actual powers (confirm/override trigger assessments, #13) are not built yet. | #13 | `accounts/*` |
 | 24 | **Regulatory Affairs confirm/override (#13), backend only.** `RegulatoryAssessment` (docstudio migration 0001): `POST /api/v1/docstudio/regulatory-assessments/` runs the draft trigger rules and retains what the engine said (facts, ruleset version, triggers or "no rule matched" with its warning) as an unchangeable snapshot; `/confirm/` and `/override/` are Regulatory Affairs only, need a reason (override also needs the final determination) and an e-signature (ESignature stored, audit entry via `transition()`), and the decision is fixed afterwards. Production/QA/RA may submit; everyone signed in may read; site-scoped; no edit/delete through the API. The stateless `/regulatory-triggers/` endpoint is unchanged and stores nothing. | #13 | `docstudio/*`, migration docstudio/0001 |
+| 25 | **Variant identifier (#4).** `MasterBatchRecord.variant` (blank default). Uniqueness is now (product, version, variant, site) with the site-less rule per variant; revisions keep the variant; generic and docstudio create accept it. | #4 | `batch_records/models.py`, migration 0009 |
+| 26 | **MBR lifecycle: draft > approved > effective > superseded (#5/#6).** `approved` = QA approval (e-signature, not the author); `effective` = QA Head final approval (e-signature, not the author), server sets `effective_at`; making a revision effective supersedes the version it replaces in the same transaction (audited); at most one effective version per product + variant + site (database constraint); no withdrawal; `superseded` cannot be set by hand. New batches only from the currently **effective** MBR; batches already in progress keep their original MBR and can finish. Existing `approved` MBRs are NOT promoted and cannot start new batches until the QA Head makes them effective; existing `obsolete` MBRs stay obsolete (readable, locked, unusable, no transitions in or out). | #5, #6 | `batch_records/*`, `accounts/permissions.py`, migration 0009 |
+| 27 | **E-signature when recording steps.** A step marked `esig_required` needs the recorder's password; the value, the stored `ESignature` (linked to the step, in history) and any excursion are created together, and a wrong or missing password records nothing. | #2, rule 4 | `batch_records/views.py`, `shared/workflow.py` |
 
 ## Deployment notes / risks
 - Migration `batch_records/0003` is schema-only. Existing data already satisfies the new constraints (the old one was stricter). Tested forward, rollback, row counts (`test_migration_0003.py`).
@@ -40,7 +43,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - All docstudio templates and trigger rules remain `expert_reviewed=False` (draft, pending NexGen expert review).
 
 ## Test evidence
-- Full backend suite: 404 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
+- Full backend suite: 433 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
 
@@ -56,7 +59,6 @@ The approval says "Production and authorized QA create/edit; QA alone approves".
 
 ## Notes for item 20 (excursions, stage 1)
 - Steps without numeric limits are recorded as `not_checked` and reported with `in_range: null`, never as in range. Legacy BPR step rows keep `limit_check = ''` (unknown); no excursions are back-filled.
-- `esig_required` on a step is not yet enforced when recording its value (the step API does not ask for a password). Open question for #1/#2 follow-up.
 - The frontend already calls the step endpoint but expects other field names (e.g. `performed_by`); frontend alignment is out of scope for this backend work.
 
 ## Notes for item 21 (excursions, stage 2)
@@ -79,8 +81,15 @@ The approval says "Production and authorized QA create/edit; QA alone approves".
 - The ruleset itself is still `expert_reviewed=False` (draft). Every stored assessment carries that flag, so an auditor can see which ruleset version produced it.
 - Frontend deliberately not touched.
 
+## Notes for items 25-27 (variant, lifecycle, step signing)
+- **Operational step after deploy:** every existing `approved` MBR must be made effective by the QA Head before new batches can start from it (decision: not auto-migrated). Until then `POST /bpr/` returns 400 for them.
+- Frontend impact: new MBR statuses (`effective`, `superseded`), the `variant` and `effective_at` fields, and the `esig_password` the step endpoint now expects for e-signed steps. Not changed here.
+- Approver separation: the QA Head who gives the final approval may also have given the first approval; only authors are excluded. Add a rule if two different people are wanted.
+- A non-consequential correction of an e-signed step is not re-signed by the operator (the earlier signature covers the original value; QA signs consequential ones). Open point for review.
+- The old `approved -> obsolete` transition no longer exists. `obsolete` remains only for records stored before.
+
 ## Behaviour changes to note for item 14
 Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.
 
 ## Open items needing a decision (not implemented)
-"Effective" status and withdrawn/superseded vocabulary (#6); excursion/hold/correction workflow (#2); variant identifier in MBR uniqueness (#4); custom product-specific stages; upgrading OSD dispensing to the detailed field list; PR / push target (#9, currently: do not push).
+excursion/hold/correction workflow (#2); custom product-specific stages; upgrading OSD dispensing to the detailed field list; PR / push target (#9, currently: do not push).

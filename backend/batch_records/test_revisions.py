@@ -21,14 +21,14 @@ class ControlledRevisionTests(TestCase):
         self.qa1 = User.objects.create_user(username='qa1', password='Secret123!', role='QA Manager', site=self.site)
         self.qa2 = User.objects.create_user(username='qa2', password='Secret123!', role='QA Head', site=self.site)
         self.v1 = MasterBatchRecord.objects.create(
-            product='Metformin', version='1', site=self.site, created_by=self.prod, status='approved',
+            product='Metformin', version='1', site=self.site, created_by=self.prod, status='effective',
             theoretical_yield='200', yield_formula='a/t*100', description='first')
         # steps are added while still a draft would be normal; here insert directly before locking via update
         MasterBatchRecord.objects.filter(pk=self.v1.pk).update(status='draft')
         self.v1.refresh_from_db()
         MBRStep.objects.create(mbr=self.v1, step_number=1, description='Line clearance', is_critical=True, esig_required=True)
         MBRStep.objects.create(mbr=self.v1, step_number=2, description='Compression', expected_range='95-105')
-        MasterBatchRecord.objects.filter(pk=self.v1.pk).update(status='approved')
+        MasterBatchRecord.objects.filter(pk=self.v1.pk).update(status='effective')
         self.v1.refresh_from_db()
         self.cc = ChangeControl.objects.create(
             title='Tighten limit', description='d', justification='j', department='Production', initiator=self.prod, status='DRAFT')
@@ -41,6 +41,10 @@ class ControlledRevisionTests(TestCase):
 
     def approve(self, mbr, user):
         return jwt_client(user).post(f'{BASE}{mbr.pk}/transition/', {'action': 'approved', 'esig_password': 'Secret123!'}, format='json')
+
+    def make_effective(self, mbr, user=None):
+        return jwt_client(user or self.qa2).post(
+            f'{BASE}{mbr.pk}/transition/', {'action': 'effective', 'esig_password': 'Secret123!'}, format='json')
 
     def set_cc(self, status):
         ChangeControl.objects.filter(pk=self.cc.pk).update(status=status)
@@ -56,10 +60,10 @@ class ControlledRevisionTests(TestCase):
         self.assertEqual([(s.step_number, s.description, s.is_critical) for s in new.steps.all()],
                          [(1, 'Line clearance', True), (2, 'Compression', False)])
         self.v1.refresh_from_db()
-        self.assertEqual((self.v1.status, self.v1.steps.count()), ('approved', 2))   # original unchanged
+        self.assertEqual((self.v1.status, self.v1.steps.count()), ('effective', 2))   # original unchanged
         self.assertEqual(r.data['change_control_ref'], self.cc.cc_id)
 
-    def test_only_approved_mbr_can_be_revised(self):
+    def test_only_approved_or_effective_mbr_can_be_revised(self):
         MasterBatchRecord.objects.filter(pk=self.v1.pk).update(status='draft')
         self.assertEqual(self.revise().status_code, 409)
         MasterBatchRecord.objects.filter(pk=self.v1.pk).update(status='obsolete')
@@ -119,29 +123,94 @@ class ControlledRevisionTests(TestCase):
         self.assertEqual(r.status_code, 409)
         self.assertIn('impact assessment', r.data['error'])
 
-    def test_approval_obsoletes_old_version_in_one_signed_step_and_keeps_its_batches(self):
-        bpr = BatchProductionRecord.objects.create(
-            mbr=self.v1, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.prod)
+    def test_revision_is_approved_then_made_effective_and_only_then_replaces_the_old_version(self):
         new = MasterBatchRecord.objects.get(pk=self.revise().data['id'])
         self.set_cc('IMPLEMENTATION')
-        r = self.approve(new, self.qa1)
+        self.assertEqual(self.approve(new, self.qa1).status_code, 200)
+        new.refresh_from_db()
+        self.v1.refresh_from_db()
+        self.assertEqual((new.status, self.v1.status), ('approved', 'effective'))     # approval alone replaces nothing
+        r = self.make_effective(new)
         self.assertEqual(r.status_code, 200, r.content)
         new.refresh_from_db()
         self.v1.refresh_from_db()
-        self.assertEqual((new.status, self.v1.status), ('approved', 'obsolete'))
-        # one e-signature record, on the new version; audit entries for both
-        sig = ESignature.objects.get()
-        self.assertEqual((sig.record_id, sig.user), (str(new.pk), self.qa1))
+        self.assertEqual((new.status, self.v1.status), ('effective', 'superseded'))
+        self.assertIsNotNone(new.effective_at)
+        # two signatures, one per stage, by different people; audit entries for both versions
+        sigs = list(ESignature.objects.filter(record_id=str(new.pk)).order_by('signed_at'))
+        self.assertEqual([(s.action, s.user) for s in sigs], [('approved', self.qa1), ('effective', self.qa2)])
         old_log = AuditLog.objects.get(object_id=str(self.v1.pk))
-        self.assertIn(str(sig.pk), old_log.reason)
-        self.assertEqual(old_log.changes['status'], {'old': 'approved', 'new': 'obsolete'})
-        # the old batch still points at the exact version it started from
+        self.assertEqual(old_log.changes['status'], {'old': 'effective', 'new': 'superseded'})
+
+    def test_old_batches_keep_their_version_and_new_batches_use_the_new_one(self):
+        bpr = BatchProductionRecord.objects.create(
+            mbr=self.v1, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.prod, status='in_progress')
+        new = MasterBatchRecord.objects.get(pk=self.revise().data['id'])
+        self.set_cc('IMPLEMENTATION')
+        self.approve(new, self.qa1)
+        self.assertEqual(self.make_effective(new).status_code, 200)
+        self.v1.refresh_from_db()
+        self.assertEqual(self.v1.status, 'superseded')
         bpr.refresh_from_db()
-        self.assertEqual(bpr.mbr_id, self.v1.pk)
-        # new batches can start from the new version only
+        self.assertEqual((bpr.mbr_id, bpr.status), (self.v1.pk, 'in_progress'))          # the running batch is untouched
+        # ... and can carry on to completion on its original, now superseded, version
+        step = self.v1.steps.get(step_number=2)
+        r = jwt_client(self.prod).patch(f'/api/v1/batch-records/bpr/{bpr.pk}/steps/{step.pk}/', {'actual_value': 'ok'}, format='json')
+        self.assertEqual(r.status_code, 201, r.content)
+        done = jwt_client(self.qa1).post(f'/api/v1/batch-records/bpr/{bpr.pk}/transition/', {'action': 'completed'}, format='json')
+        self.assertEqual(done.status_code, 200, done.content)
+        bpr.refresh_from_db()
+        self.assertEqual((bpr.mbr_id, bpr.status), (self.v1.pk, 'completed'))
+        # new batches: only from the currently effective version
         body = {'batch_number': 'B2', 'manufacture_date': '2026-02-01'}
-        self.assertEqual(jwt_client(self.prod).post('/api/v1/batch-records/bpr/', dict(body, mbr=str(self.v1.pk)), format='json').status_code, 400)
-        self.assertEqual(jwt_client(self.prod).post('/api/v1/batch-records/bpr/', dict(body, mbr=str(new.pk)), format='json').status_code, 201)
+        bpr_url = '/api/v1/batch-records/bpr/'
+        self.assertEqual(jwt_client(self.prod).post(bpr_url, dict(body, mbr=str(self.v1.pk)), format='json').status_code, 400)
+        self.assertEqual(jwt_client(self.prod).post(bpr_url, dict(body, mbr=str(new.pk)), format='json').status_code, 201)
+
+    def test_only_the_qa_head_makes_a_version_effective_and_not_an_author(self):
+        new = MasterBatchRecord.objects.get(pk=self.revise().data['id'])
+        self.set_cc('IMPLEMENTATION')
+        self.approve(new, self.qa1)
+        for user in (self.prod, self.qa1):
+            self.assertEqual(self.make_effective(new, user).status_code, 403, user.role)
+        new.refresh_from_db()
+        self.assertEqual(new.status, 'approved')
+        author_head = User.objects.create_user(username='head_author', password='Secret123!', role='QA Head', site=self.site)
+        mine = MasterBatchRecord.objects.get(pk=jwt_client(author_head).post(
+            f'{BASE}{self.v1.pk}/revise/', dict(self.body, new_version='9'), format='json').data['id'])
+        self.approve(mine, self.qa1)
+        self.assertEqual(self.make_effective(mine, author_head).status_code, 403)       # the QA Head authored it
+
+    def test_effective_needs_a_valid_signature_and_leaves_both_versions_alone(self):
+        new = MasterBatchRecord.objects.get(pk=self.revise().data['id'])
+        self.set_cc('IMPLEMENTATION')
+        self.approve(new, self.qa1)
+        r = jwt_client(self.qa2).post(f'{BASE}{new.pk}/transition/', {'action': 'effective', 'esig_password': 'wrong'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        new.refresh_from_db()
+        self.v1.refresh_from_db()
+        self.assertEqual((new.status, self.v1.status, new.effective_at), ('approved', 'effective', None))
+
+    def test_superseded_cannot_be_set_by_hand_and_effective_needs_approval_first(self):
+        r = jwt_client(self.qa2).post(f'{BASE}{self.v1.pk}/transition/', {'action': 'superseded'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        new = MasterBatchRecord.objects.get(pk=self.revise().data['id'])
+        self.set_cc('IMPLEMENTATION')
+        self.assertEqual(self.make_effective(new).status_code, 400)                    # draft -> effective is not a transition
+
+    def test_a_second_effective_version_must_be_a_revision_of_the_first(self):
+        other = MasterBatchRecord.objects.create(product='Metformin', version='5', site=self.site, created_by=self.prod)
+        MasterBatchRecord.objects.filter(pk=other.pk).update(status='approved')
+        r = self.make_effective(other)
+        self.assertEqual(r.status_code, 409, r.content)
+        self.assertIn('already effective', r.data['error'])
+        other.refresh_from_db()
+        self.assertEqual(other.status, 'approved')
+
+    def test_variants_can_be_effective_side_by_side(self):
+        sibling = MasterBatchRecord.objects.create(product='Metformin', version='1', variant='850 mg', site=self.site, created_by=self.prod)
+        MasterBatchRecord.objects.filter(pk=sibling.pk).update(status='approved')
+        self.assertEqual(self.make_effective(sibling).status_code, 200)
 
     def test_failed_signature_leaves_both_versions_unchanged(self):
         new = MasterBatchRecord.objects.get(pk=self.revise().data['id'])
@@ -150,7 +219,7 @@ class ControlledRevisionTests(TestCase):
         self.assertEqual(r.status_code, 400)
         new.refresh_from_db()
         self.v1.refresh_from_db()
-        self.assertEqual((new.status, self.v1.status), ('draft', 'approved'))
+        self.assertEqual((new.status, self.v1.status), ('draft', 'effective'))
         self.assertEqual(ESignature.objects.count(), 0)
 
     def test_reviser_cannot_approve_own_revision(self):
@@ -173,18 +242,19 @@ class ControlledRevisionTests(TestCase):
         v2 = MasterBatchRecord.objects.get(pk=self.revise().data['id'])
         self.set_cc('CLOSED')
         self.approve(v2, self.qa1)
+        self.make_effective(v2)
         v3 = MasterBatchRecord.objects.get(pk=jwt_client(self.prod).post(
             f'{BASE}{v2.pk}/revise/', dict(self.body, new_version='3'), format='json').data['id'])
         for start in (self.v1, v2, v3):                      # same chain whichever version you ask from
             r = jwt_client(self.prod).get(f'{BASE}{start.pk}/revisions/')
             self.assertEqual(r.status_code, 200, r.content)
             self.assertEqual([v['version'] for v in r.data['versions']], ['1', '2', '3'])
-            self.assertEqual([v['status'] for v in r.data['versions']], ['obsolete', 'approved', 'draft'])
+            self.assertEqual([v['status'] for v in r.data['versions']], ['superseded', 'effective', 'draft'])
         first = r.data['versions'][0]
         self.assertEqual(first['batch_records'], [{'id': str(bpr.pk), 'batch_number': 'B1', 'status': 'issued'}])
         self.assertEqual(r.data['versions'][1]['revision_reason'], self.body['revision_reason'])
         self.assertEqual(r.data['versions'][1]['change_control'], self.cc.cc_id)
-        # an obsolete version stays retrievable on its own
+        # a superseded version stays retrievable on its own
         self.assertEqual(jwt_client(self.prod).get(f'{BASE}{self.v1.pk}/').status_code, 200)
 
     def test_history_is_site_scoped(self):

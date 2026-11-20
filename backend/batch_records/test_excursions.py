@@ -38,7 +38,7 @@ class ExcursionStageOneTests(TestCase):
         return jwt_client(user or self.op)
 
     def record(self, step, value, user=None, **extra):
-        return self.c(user).patch(f'{BPR}{self.bpr.pk}/steps/{step.pk}/', dict({'actual_value': value}, **extra), format='json')
+        return self.c(user).patch(f'{BPR}{self.bpr.pk}/steps/{step.pk}/', dict({'actual_value': value, 'esig_password': 'Secret123!'}, **extra), format='json')
 
     def transition(self, action, user=None, **body):
         return self.c(user or self.qa).post(f'{BPR}{self.bpr.pk}/transition/', dict({'action': action}, **body), format='json')
@@ -168,7 +168,7 @@ class ExcursionStageOneTests(TestCase):
         self.assertEqual(self.c(self.qa).post(url, dict(ok_body, esig_password='wrong'), format='json').status_code, 400)
         self.assertEqual(self.c(self.qa).post(url, {'rationale': 'x'}, format='json').status_code, 400)  # no password
         exc.refresh_from_db()
-        self.assertEqual((exc.status, ESignature.objects.count()), ('open', 0))
+        self.assertEqual((exc.status, ESignature.objects.filter(record_type='Excursion').count()), ('open', 0))
         self.assertTrue(exc.on_hold)
 
     def test_qa_who_recorded_the_value_cannot_assess_it(self):
@@ -188,7 +188,7 @@ class ExcursionStageOneTests(TestCase):
         exc.refresh_from_db()
         self.assertEqual((exc.status, exc.assessed_by, exc.entered_value), ('assessed', self.qa, '90'))
         self.assertIsNotNone(exc.assessed_at)
-        sig = ESignature.objects.get()
+        sig = ESignature.objects.get(record_type='Excursion')
         self.assertEqual((sig.record_type, sig.record_id, sig.action, sig.user), ('Excursion', str(exc.pk), 'assessed', self.qa))
         self.assertFalse(exc.on_hold)
         self.assertEqual(self.record(self.minor, '10').status_code, 201)           # processing resumes

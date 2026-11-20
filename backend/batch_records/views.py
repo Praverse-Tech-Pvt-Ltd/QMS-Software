@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from decimal import Decimal, InvalidOperation
@@ -12,13 +13,12 @@ from .models import (
     MasterBatchRecord, MBRStep, BatchProductionRecord, BPRStep, Excursion, ExcursionRiskCriterion, StepCorrection,
     batch_hold, classify_correction, evaluate_limits,
 )
-from shared.models import ESignature
 from .serializers import (
     MasterBatchRecordSerializer, MBRStepSerializer, BatchProductionRecordSerializer, BPRStepSerializer,
     ExcursionSerializer, RiskCriterionSerializer, StepCorrectionSerializer,
 )
-from accounts.permissions import MBRAuthorOrReadOnly, RiskCriteriaManagerOrReadOnly, can_approve
-from shared.workflow import transition
+from accounts.permissions import MBRAuthorOrReadOnly, RiskCriteriaManagerOrReadOnly, can_approve, can_make_effective
+from shared.workflow import record_esignature, transition, verify_esignature
 from shared.site_scoping import SiteScopedQuerysetMixin
 
 
@@ -66,7 +66,7 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
 
     def delete_blocker(self, obj):
         if obj.status != 'draft':
-            return f'Only draft MBRs can be removed; this one is "{obj.status}". Use the transition to obsolete instead.'
+            return f'Only draft MBRs can be removed; this one is "{obj.status}". It is part of the controlled record history.'
         if obj.batch_records.filter(is_active=True).exists():
             return 'This MBR has batch records and cannot be removed.'
         return None
@@ -80,8 +80,9 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
         user = self.request.user
         site = getattr(user, 'site', None)
         data = serializer.validated_data
-        msg = {'version': ['An MBR with this product and version already exists.']}
-        if MasterBatchRecord.objects.filter(site=site, product=data['product'], version=data['version']).exists():
+        msg = {'version': ['An MBR with this product, version and variant already exists.']}
+        if MasterBatchRecord.objects.filter(
+                site=site, product=data['product'], version=data['version'], variant=data.get('variant', '')).exists():
             raise ValidationError(msg)
         try:
             with transaction.atomic():
@@ -178,8 +179,8 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
         from quality.models import ChangeControl
         source = self.get_object()
         d = request.data if isinstance(request.data, dict) else {}
-        if source.status != 'approved':
-            return Response({'error': f'Only an approved MBR can be revised; this one is "{source.status}".'}, status=409)
+        if source.status not in ('approved', 'effective'):
+            return Response({'error': f'Only an approved or effective MBR can be revised; this one is "{source.status}".'}, status=409)
         if source.revisions.filter(is_active=True, status='draft').exists():
             return Response({'error': 'A draft revision of this MBR already exists.'}, status=409)
         errors = {}
@@ -202,13 +203,14 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
             errors['change_control'] = 'Required: the id of an existing change control.'
         if errors:
             return Response(errors, status=400)
-        if MasterBatchRecord.objects.filter(site=source.site, product=source.product, version=new_version).exists():
-            return Response({'new_version': ['This version already exists for this product at this site.']}, status=400)
+        if MasterBatchRecord.objects.filter(
+                site=source.site, product=source.product, version=new_version, variant=source.variant).exists():
+            return Response({'new_version': ['This version already exists for this product and variant at this site.']}, status=400)
 
         try:
             with transaction.atomic():
                 new = MasterBatchRecord.objects.create(
-                    product=source.product, version=new_version, status='draft', site=source.site,
+                    product=source.product, version=new_version, variant=source.variant, status='draft', site=source.site,
                     theoretical_yield=source.theoretical_yield, yield_formula=source.yield_formula,
                     description=source.description, source_template=source.source_template,
                     source_template_version=source.source_template_version, supersedes=source,
@@ -221,7 +223,7 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
                         lower_limit=st.lower_limit, upper_limit=st.upper_limit,
                         is_manufacturing_data=st.is_manufacturing_data)
         except IntegrityError:
-            return Response({'new_version': ['This version already exists for this product at this site.']}, status=400)
+            return Response({'new_version': ['This version already exists for this product and variant at this site.']}, status=400)
         return Response(MasterBatchRecordSerializer(new).data, status=201)
 
     @action(detail=True, methods=['get'], url_path='revisions')
@@ -264,39 +266,59 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
         action_name = request.data.get('action')
         reason = request.data.get('reason', '')
         esig_password = request.data.get('esig_password')
-        # Approvals #1: QA alone approves (and obsoletes); an author never approves their own version.
-        if not can_approve(request.user):
-            return Response({'error': 'Only QA users can approve or obsolete an MBR.'}, status=403)
-        if action_name == 'approved' and self._is_author(mbr, request.user):
+        if action_name == 'superseded':
+            return Response({'error': 'An MBR is superseded automatically when a newer version becomes effective.'}, status=400)
+        # Approvals #1: QA approves; the QA Head gives the final approval that makes it effective (both e-signed).
+        # An author never approves or finalises their own version.
+        if action_name == 'effective':
+            if not can_make_effective(request.user):
+                return Response({'error': 'Only the QA Head can give the final approval that makes an MBR effective.'}, status=403)
+        elif not can_approve(request.user):
+            return Response({'error': 'Only QA users can approve an MBR.'}, status=403)
+        if action_name in ('approved', 'effective') and self._is_author(mbr, request.user):
             return Response({'error': 'You authored this MBR version, so you cannot approve it. '
                                       'A different QA user must approve.'}, status=403)
-        # Approvals #3: a template that NexGen has not reviewed cannot be put into regulated use.
-        if action_name == 'approved':
-            blocker = self._template_blocker(mbr)
+        if action_name in ('approved', 'effective'):
+            # Approvals #3: a template that NexGen has not reviewed cannot be put into regulated use.
+            blocker = self._template_blocker(mbr) or self._revision_blocker(mbr)
             if blocker:
                 return Response({'error': blocker}, status=409)
-        if action_name == 'approved':
-            blocker = self._revision_blocker(mbr)
-            if blocker:
-                return Response({'error': blocker}, status=409)
+        if action_name == 'effective' and mbr.status == 'approved':
+            clash = self._effective_clash(mbr)
+            if clash:
+                return Response({'error': clash}, status=409)
+        if action_name == 'effective' and mbr.status == 'approved':
+            mbr.effective_at = timezone.now()
         try:
             with transaction.atomic():
+                if action_name == 'effective' and mbr.status == 'approved':
+                    # The replaced version goes first so there is never a moment with two effective versions.
+                    self._supersede_previous(mbr, request.user)
                 transition(mbr, action_name, request.user, reason, esig_password)
-                self._obsolete_replaced_version(mbr, request.user, action_name)
         except Exception as e:
             return Response({'error': str(e)}, status=400)
         return Response(MasterBatchRecordSerializer(mbr).data)
 
     @staticmethod
-    def _obsolete_replaced_version(mbr, user, action_name):
-        """Approving a revision obsoletes the version it replaces, in the same transaction and audited."""
+    def _effective_clash(mbr):
+        """Another effective version of the same product+variant at this site that this one does not replace."""
+        others = MasterBatchRecord.objects.filter(
+            site=mbr.site, product=mbr.product, variant=mbr.variant, status='effective', is_active=True).exclude(pk=mbr.pk)
+        if mbr.supersedes_id:
+            others = others.exclude(pk=mbr.supersedes_id)
+        other = others.first()
+        if other:
+            return (f'Version {other.version} is already effective for this product and variant. Make this a revision of it '
+                    '(POST .../revise/) so that it replaces that version in a controlled way.')
+        return None
+
+    @staticmethod
+    def _supersede_previous(mbr, user):
+        """When a revision becomes effective, the version it replaces becomes superseded (audited, same transaction)."""
         prev = mbr.supersedes
-        if action_name != 'approved' or prev is None or prev.status != 'approved':
-            return
-        sig = ESignature.objects.filter(
-            record_type='MasterBatchRecord', record_id=str(mbr.pk), action='approved').order_by('-signed_at').first()
-        transition(prev, 'obsolete', user,
-                   f'Superseded by approved version {mbr.version} (e-signature record {sig.pk if sig else "n/a"}).')
+        if prev is not None and prev.status in ('approved', 'effective'):
+            transition(prev, 'superseded', user,
+                       f'Superseded by version {mbr.version} becoming effective (final approval recorded on that version).')
 
 
 class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewsets.ModelViewSet):
@@ -319,9 +341,10 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         visible = self.scope_by_site(MasterBatchRecord.objects.filter(is_active=True, pk=mbr.pk))
         if not visible.exists():
             raise ValidationError({'mbr': ['Invalid MBR.']})  # same answer whether it exists at another site or not
-        # Approvals #6: a new batch may only be started from an approved MBR (draft and obsolete are blocked).
-        if mbr.status != 'approved':
-            raise ValidationError({'mbr': [f'Batch records can only be created from an approved MBR; this one is "{mbr.status}".']})
+        # Approvals #6: a new batch may only be started from the currently EFFECTIVE MBR. Draft, merely approved,
+        # superseded and legacy-obsolete versions are blocked; batches already in progress are unaffected.
+        if mbr.status != 'effective':
+            raise ValidationError({'mbr': [f'Batch records can only be created from an effective MBR; this one is "{mbr.status}".']})
         serializer.save(created_by=user, modified_by=user, site=getattr(user, 'site', None))
 
     @staticmethod
@@ -381,11 +404,25 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         if error:
             return Response({'actual_value': [error]}, status=400)
 
-        now = timezone.now()
         user = request.user
+        # A step the template marks esig_required is e-signed by the person recording it (Part 11): the password
+        # must be right BEFORE anything is saved, and a wrong or missing one records nothing.
+        if mbr_step.esig_required:
+            try:
+                verify_esignature(user, request.data.get('esig_password') or '')
+            except DjangoValidationError as e:
+                return Response({'esig_password': e.messages}, status=400)
+        now = timezone.now()
         with transaction.atomic():
             step = BPRStep.objects.create(bpr=bpr, mbr_step=mbr_step, completed_by=user, completed_at=now,
                                           actual_value=value, limit_check=check)
+            if mbr_step.esig_required:
+                sig = record_esignature(
+                    user, 'BPRStep', step.pk, 'recorded',
+                    meaning=f'I recorded the value "{value}" for step {mbr_step.step_number} of batch {bpr.batch_number}.',
+                    manifest_extra=value)
+                step.esignature = sig
+                step.save(update_fields=['esignature'])      # through save(): recorded in history
             if excursion_data:
                 Excursion.objects.create(
                     bpr=bpr, bpr_step=step, entered_value=value, lower_limit=low, upper_limit=high,

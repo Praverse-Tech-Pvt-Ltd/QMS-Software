@@ -20,17 +20,27 @@ def _norm(value):
 class MasterBatchRecord(BaseModel):
     STATUS = [
         ('draft', 'Draft'),
-        ('approved', 'Approved'),
-        ('obsolete', 'Obsolete'),
+        ('approved', 'Approved (QA)'),
+        ('effective', 'Effective (QA Head final approval)'),
+        ('superseded', 'Superseded by a newer effective version'),
+        ('obsolete', 'Obsolete (legacy)'),
     ]
+    # draft -> approved (QA, e-signature) -> effective (QA Head, e-signature) -> superseded (automatic when a newer
+    # version becomes effective). There is no withdrawal. 'obsolete' only exists on records stored before
+    # 'superseded' did: it is kept as it was, locked and never usable for new batches, with no way into it.
+    # 'approved -> superseded' is only reached automatically, when a revision becomes effective.
     TRANSITIONS = {
         'draft': ['approved'],
-        'approved': ['obsolete'],
+        'approved': ['effective', 'superseded'],
+        'effective': ['superseded'],
     }
-    ESIG_REQUIRED_ACTIONS = ['approved']
+    ESIG_REQUIRED_ACTIONS = ['approved', 'effective']
 
     product = models.CharField(max_length=200)
     version = models.CharField(max_length=20)
+    # Distinguishes MBRs of the same product and version, e.g. strength, pack or market. Part of the uniqueness key.
+    variant = models.CharField(max_length=50, blank=True, default='')
+    effective_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS, default='draft')
     theoretical_yield = models.DecimalField(max_digits=12, decimal_places=3, null=True, blank=True)
     yield_formula = models.TextField(blank=True)
@@ -52,7 +62,7 @@ class MasterBatchRecord(BaseModel):
 
     # Approvals #5: once an MBR leaves draft (approved / obsolete) its content is locked. A change
     # needs a controlled revision (new version), never an edit of the approved record.
-    LOCKED_FIELDS = ('product', 'version', 'site_id', 'theoretical_yield', 'yield_formula', 'description',
+    LOCKED_FIELDS = ('product', 'version', 'variant', 'site_id', 'theoretical_yield', 'yield_formula', 'description',
                      'source_template', 'source_template_version', 'supersedes_id', 'revision_reason',
                      'impact_assessment', 'change_control_id')
 
@@ -71,6 +81,10 @@ class MasterBatchRecord(BaseModel):
             raise ValidationError(
                 f'MBR {self.product} v{self.version} is {self.status} and locked; cannot change '
                 f'{", ".join(changed)}. Create a controlled revision instead.')
+        if not self._state.adding:
+            stored = MasterBatchRecord.objects.filter(pk=self.pk).values_list('effective_at', flat=True).first()
+            if stored is not None and stored != self.effective_at:
+                raise ValidationError('The effective date of an MBR is fixed once set.')
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -78,12 +92,19 @@ class MasterBatchRecord(BaseModel):
 
     class Meta:
         constraints = [
-            # Unique per site (golden rule 6: one plant's MBR numbering must not collide with another's).
-            models.UniqueConstraint(fields=['product', 'version', 'site'], name='uniq_mbr_product_version_site'),
+            # Unique per site and variant (golden rule 6: one plant's MBR numbering must not collide with another's).
+            models.UniqueConstraint(fields=['product', 'version', 'variant', 'site'], name='uniq_mbr_product_version_variant_site'),
             # PostgreSQL treats NULLs as distinct, so site-less MBRs need their own global uniqueness rule.
             models.UniqueConstraint(
-                fields=['product', 'version'], condition=models.Q(site__isnull=True),
-                name='uniq_mbr_product_version_no_site'),
+                fields=['product', 'version', 'variant'], condition=models.Q(site__isnull=True),
+                name='uniq_mbr_product_version_variant_no_site'),
+            # At most one EFFECTIVE version per product + variant at a site: new batches use "the" effective version.
+            models.UniqueConstraint(
+                fields=['site', 'product', 'variant'], condition=models.Q(status='effective'),
+                name='uniq_mbr_one_effective_per_site_product_variant'),
+            models.UniqueConstraint(
+                fields=['product', 'variant'], condition=models.Q(status='effective', site__isnull=True),
+                name='uniq_mbr_one_effective_per_product_variant_no_site'),
         ]
 
 

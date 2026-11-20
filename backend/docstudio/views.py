@@ -72,6 +72,9 @@ def mbr_create(request):
     version = d['version']
     if not isinstance(version, str) or len(version) > 20:
         return Response({'error': 'version must be a string of at most 20 characters.'}, status=400)
+    variant = d.get('variant', '')
+    if not isinstance(variant, str) or len(variant) > 50:
+        return Response({'error': 'variant must be a string of at most 50 characters.'}, status=400)
     sk, err = _build(d)
     if err:
         return err
@@ -82,12 +85,12 @@ def mbr_create(request):
     from batch_records.models import MasterBatchRecord
     # Golden rule 6: the server assigns the user's site; the check below only looks inside that site.
     site = getattr(request.user, 'site', None)
-    exists_msg = {'error': 'An MBR with this product and version already exists.'}
-    if MasterBatchRecord.objects.filter(site=site, product=d['product'], version=version).exists():
+    exists_msg = {'error': 'An MBR with this product, version and variant already exists.'}
+    if MasterBatchRecord.objects.filter(site=site, product=d['product'], version=version, variant=variant).exists():
         return Response(exists_msg, status=409)
     try:
         mbr = mbr_generator.persist_mbr(
-            sk, version, request.user, d.get('theoretical_yield'), _formula(d), site=site)
+            sk, version, request.user, d.get('theoretical_yield'), _formula(d), site=site, variant=variant)
     except IntegrityError:
         # Lost a race with a concurrent create of the same product+version at this site.
         return Response(exists_msg, status=409)

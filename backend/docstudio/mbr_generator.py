@@ -190,7 +190,7 @@ def validate_skeleton(skeleton, theoretical_yield=None, yield_formula=''):
     return {'blocking': blocking, 'advisory': advisory}
 
 
-def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='', site=None):
+def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='', site=None, variant=''):
     """Create a draft MasterBatchRecord + MBRSteps. created_by/site come from the server, never the client."""
     from django.db import transaction
     from batch_records.models import MasterBatchRecord, MBRStep
@@ -199,6 +199,7 @@ def persist_mbr(skeleton, version, user, theoretical_yield=None, yield_formula='
         mbr = MasterBatchRecord.objects.create(
             product=skeleton['product'],
             version=version,
+            variant=variant,
             status='draft',
             theoretical_yield=parse_yield(theoretical_yield)[0],
             yield_formula=yield_formula,

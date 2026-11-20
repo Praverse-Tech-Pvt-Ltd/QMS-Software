@@ -48,13 +48,13 @@ class MasterBatchRecordSerializer(serializers.ModelSerializer):
     class Meta:
         model = MasterBatchRecord
         fields = [
-            'id', 'product', 'version', 'status', 'status_display',
+            'id', 'product', 'version', 'variant', 'status', 'status_display', 'effective_at',
             'theoretical_yield', 'yield_formula', 'description',
             'supersedes', 'revision_reason', 'impact_assessment', 'change_control', 'change_control_ref',
             'created_at', 'updated_at', 'steps',
         ]
         # Golden rule 3: status changes only through the /transition endpoint (which checks the move and the e-signature).
-        read_only_fields = ['id', 'status', 'supersedes', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'status', 'effective_at', 'supersedes', 'created_at', 'updated_at']
 
 
 class BPRStepSerializer(serializers.ModelSerializer):
@@ -66,8 +66,13 @@ class BPRStepSerializer(serializers.ModelSerializer):
     class Meta:
         model = BPRStep
         fields = ['id', 'mbr_step', 'completed_by', 'completed_at', 'actual_value', 'original_value', 'corrected',
-                  'corrections', 'limit_check', 'in_range', 'excursion', 'deviation_linked']
+                  'corrections', 'limit_check', 'in_range', 'excursion', 'deviation_linked', 'esignature', 'signed']
         read_only_fields = fields
+
+    signed = serializers.SerializerMethodField()
+
+    def get_signed(self, obj):
+        return obj.esignature_id is not None
 
     def get_corrected(self, obj):
         return bool(obj.original_value) and obj.actual_value != obj.original_value

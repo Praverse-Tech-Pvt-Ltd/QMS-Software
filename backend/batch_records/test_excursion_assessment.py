@@ -28,7 +28,7 @@ class ExcursionAssessmentTests(TestCase):
         MasterBatchRecord.objects.filter(pk=self.mbr.pk).update(status='approved')
         self.bpr = BatchProductionRecord.objects.create(
             mbr=self.mbr, batch_number='B1', manufacture_date='2026-01-01', site=self.site, created_by=self.op, status='in_progress')
-        r = jwt_client(self.op).patch(f'{BPR}{self.bpr.pk}/steps/{self.step.pk}/', {'actual_value': '90'}, format='json')
+        r = jwt_client(self.op).patch(f'{BPR}{self.bpr.pk}/steps/{self.step.pk}/', {'actual_value': '90', 'esig_password': 'Secret123!'}, format='json')
         self.assertEqual(r.status_code, 201, r.content)
         self.exc = Excursion.objects.get()
         self.url = f'{EXC}{self.exc.pk}/assess/'
@@ -126,7 +126,7 @@ class ExcursionAssessmentTests(TestCase):
     def test_failed_signature_creates_no_deviation_and_changes_nothing(self):
         r = self.c(self.qa).post(self.url, self.body(deviation_required=True, severity='MAJOR', esig_password='wrong'), format='json')
         self.assertEqual(r.status_code, 400)
-        self.assertEqual((Deviation.objects.count(), ESignature.objects.count()), (0, 0))
+        self.assertEqual((Deviation.objects.count(), ESignature.objects.filter(record_type='Excursion').count()), (0, 0))
         exc = Excursion.objects.get()
         self.assertEqual((exc.status, exc.deviation_id, exc.deviation_required), ('open', None, None))
         self.assertIsNone(BPRStep.objects.get().deviation_linked)
@@ -136,7 +136,7 @@ class ExcursionAssessmentTests(TestCase):
         self.assertEqual(self.c(self.qa).post(self.url, self.body(rationale='Within validated tolerance, no impact.'), format='json').status_code, 200)
         self.assertEqual(Deviation.objects.count(), 0)
         self.assertFalse(Excursion.objects.get().on_hold)
-        self.assertEqual(ESignature.objects.get().record_type, 'Excursion')
+        self.assertEqual(ESignature.objects.get(record_type='Excursion').action, 'assessed')
 
     def test_assessed_excursion_cannot_be_rewritten(self):
         self.c(self.qa).post(self.url, self.body(deviation_required=True, severity='MAJOR'), format='json')
