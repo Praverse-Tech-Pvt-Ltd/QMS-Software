@@ -3,6 +3,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 
 from accounts.permissions import IsMBRAuthor
+from shared.site_scoping import require_site
 from rest_framework.response import Response
 
 from . import mbr_generator, regulatory_triggers
@@ -84,7 +85,7 @@ def mbr_create(request):
 
     from batch_records.models import MasterBatchRecord
     # Golden rule 6: the server assigns the user's site; the check below only looks inside that site.
-    site = getattr(request.user, 'site', None)
+    site = require_site(request.user)
     exists_msg = {'error': 'An MBR with this product, version and variant already exists.'}
     if MasterBatchRecord.objects.filter(site=site, product=d['product'], version=version, variant=variant).exists():
         return Response(exists_msg, status=409)

@@ -10,7 +10,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthentic
 from rest_framework.response import Response
 
 from accounts.permissions import MBR_AUTHOR_ROLES, REGULATORY_ROLES, is_regulatory, user_role
-from shared.site_scoping import SiteScopedQuerysetMixin
+from shared.site_scoping import SiteScopedQuerysetMixin, require_site
 from shared.workflow import transition
 
 from . import regulatory_triggers
@@ -94,11 +94,12 @@ class RegulatoryAssessmentViewSet(SiteScopedQuerysetMixin, mixins.CreateModelMix
         statement = note or ('Rules identify potential impacts only. Regulatory Affairs must confirm or override '
                              'against current regional guidance.')
         user = request.user
+        site = require_site(user)
         obj = RegulatoryAssessment.objects.create(
             title=v['title'], description=v['description'], change_control=v['change_control'], facts=v['facts'],
             ruleset_version=status['version'], ruleset_expert_reviewed=status['expert_reviewed'],
             triggers=result['triggers'], basis=result['basis'], no_rule_matched=not result['triggers'],
-            engine_statement=statement, created_by=user, modified_by=user, site=getattr(user, 'site', None))
+            engine_statement=statement, created_by=user, modified_by=user, site=site)
         return Response(RegulatoryAssessmentSerializer(obj).data, status=201)
 
     def _decide(self, request, new_status):

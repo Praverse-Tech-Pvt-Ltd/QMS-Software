@@ -34,6 +34,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 | 25 | **Variant identifier (#4).** `MasterBatchRecord.variant` (blank default). Uniqueness is now (product, version, variant, site) with the site-less rule per variant; revisions keep the variant; generic and docstudio create accept it. | #4 | `batch_records/models.py`, migration 0009 |
 | 26 | **MBR lifecycle: draft > approved > effective > superseded (#5/#6).** `approved` = QA approval (e-signature, not the author); `effective` = QA Head final approval (e-signature, not the author), server sets `effective_at`; making a revision effective supersedes the version it replaces in the same transaction (audited); at most one effective version per product + variant + site (database constraint); no withdrawal; `superseded` cannot be set by hand. New batches only from the currently **effective** MBR; batches already in progress keep their original MBR and can finish. Existing `approved` MBRs are NOT promoted and cannot start new batches until the QA Head makes them effective; existing `obsolete` MBRs stay obsolete (readable, locked, unusable, no transitions in or out). | #5, #6 | `batch_records/*`, `accounts/permissions.py`, migration 0009 |
 | 27 | **E-signature when recording steps.** A step marked `esig_required` needs the recorder's password; the value, the stored `ESignature` (linked to the step, in history) and any excursion are created together, and a wrong or missing password records nothing. | #2, rule 4 | `batch_records/views.py`, `shared/workflow.py` |
+| 28 | **No-site users cannot create site records (rule 6).** MBR (generic + docstudio), batch record, risk criterion and regulatory assessment creation return 400 "no site assigned" when the account has no site, via `require_site()` in `shared/site_scoping.py`. Reading is unaffected. | rule 6 | `shared/site_scoping.py`, `batch_records/views.py`, `docstudio/*` |
 
 ## Deployment notes / risks
 - Migration `batch_records/0003` is schema-only. Existing data already satisfies the new constraints (the old one was stricter). Tested forward, rollback, row counts (`test_migration_0003.py`).
@@ -43,7 +44,7 @@ Merge gate (decision #9): PR, technical review by Pratham / designated reviewer,
 - All docstudio templates and trigger rules remain `expert_reviewed=False` (draft, pending NexGen expert review).
 
 ## Test evidence
-- Full backend suite: 433 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
+- Full backend suite: 439 tests, all passing (SQLite). batch_records and docstudio suites (incl. migration forward/rollback) also pass on a PostgreSQL test database.
 - flake8 clean on touched files (one pre-existing unused import in `batch_records/models.py`).
 - Each fix has a test that fails without the change (see commit messages).
 
@@ -87,6 +88,9 @@ The approval says "Production and authorized QA create/edit; QA alone approves".
 - Approver separation: the QA Head who gives the final approval may also have given the first approval; only authors are excluded. Add a rule if two different people are wanted.
 - A non-consequential correction of an e-signed step is not re-signed by the operator (the earlier signature covers the original value; QA signs consequential ones). Open point for review.
 - The old `approved -> obsolete` transition no longer exists. `obsolete` remains only for records stored before.
+
+## Notes for item 28
+- Every account that creates MBRs, batch records, criteria or regulatory assessments must have a site assigned (Django admin) before this ships; the two current dev users have none.
 
 ## Behaviour changes to note for item 14
 Every module using `transition()` now writes an `ESignature` row on e-signature actions. Existing approvals are NOT touched; run `report_unsigned_approvals` to list those with no signature record. `password_hash` holds a digest of the signature manifestation (never the password, nor anything derived from it), unlike the unsalted password SHA-256 some views use.

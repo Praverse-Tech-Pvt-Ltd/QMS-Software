@@ -19,7 +19,7 @@ from .serializers import (
 )
 from accounts.permissions import MBRAuthorOrReadOnly, RiskCriteriaManagerOrReadOnly, can_approve, can_make_effective
 from shared.workflow import record_esignature, transition, verify_esignature
-from shared.site_scoping import SiteScopedQuerysetMixin
+from shared.site_scoping import SiteScopedQuerysetMixin, require_site
 
 
 class Locked(APIException):
@@ -78,7 +78,7 @@ class MasterBatchRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewset
     def perform_create(self, serializer):
         # Golden rules 5 and 6: the server decides who and which site; the browser never does.
         user = self.request.user
-        site = getattr(user, 'site', None)
+        site = require_site(user)
         data = serializer.validated_data
         msg = {'version': ['An MBR with this product, version and variant already exists.']}
         if MasterBatchRecord.objects.filter(
@@ -337,6 +337,7 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
     def perform_create(self, serializer):
         # Golden rules 5 and 6: the server sets who and which site, and the MBR must be one this user may see.
         user = self.request.user
+        site = require_site(user)
         mbr = serializer.validated_data['mbr']
         visible = self.scope_by_site(MasterBatchRecord.objects.filter(is_active=True, pk=mbr.pk))
         if not visible.exists():
@@ -345,7 +346,7 @@ class BatchProductionRecordViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, vie
         # superseded and legacy-obsolete versions are blocked; batches already in progress are unaffected.
         if mbr.status != 'effective':
             raise ValidationError({'mbr': [f'Batch records can only be created from an effective MBR; this one is "{mbr.status}".']})
-        serializer.save(created_by=user, modified_by=user, site=getattr(user, 'site', None))
+        serializer.save(created_by=user, modified_by=user, site=site)
 
     @staticmethod
     def _hold_message(bpr):
@@ -615,7 +616,7 @@ class RiskCriterionViewSet(SoftDeleteMixin, SiteScopedQuerysetMixin, viewsets.Mo
 
     def perform_create(self, serializer):
         user = self.request.user
-        serializer.save(created_by=user, modified_by=user, site=getattr(user, 'site', None))
+        serializer.save(created_by=user, modified_by=user, site=require_site(user))
 
     def perform_update(self, serializer):
         serializer.save(modified_by=self.request.user)

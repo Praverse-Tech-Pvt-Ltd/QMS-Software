@@ -93,7 +93,9 @@ class TriggerTests(SimpleTestCase):
 
 class DocStudioAPITests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='dsuser', password='Secret123!', role='Production')
+        from accounts.models import Site
+        self.site = Site.objects.create(name='Mumbai Plant', code='MUM')
+        self.user = User.objects.create_user(username='dsuser', password='Secret123!', role='Production', site=self.site)
         self.client = APIClient()
         self.client.force_authenticate(self.user)
 
@@ -184,12 +186,15 @@ class ReviewFixTests(TestCase):
         self.assertEqual(self.post(client=other).status_code, 201)
         self.assertEqual(self.post(client=other).status_code, 409)
 
-    def test_duplicate_without_site_is_still_409(self):
+    def test_user_without_a_site_cannot_create(self):
         nosite = User.objects.create_user(username='n', password='Secret123!', role='QA')
         c = APIClient(raise_request_exception=False)
         c.force_authenticate(nosite)
-        self.assertEqual(self.post(client=c).status_code, 201)
-        self.assertEqual(self.post(client=c).status_code, 409)
+        r = self.post(client=c)
+        self.assertEqual(r.status_code, 400, r.content)
+        self.assertIn('no site', str(r.data['site']))
+        from batch_records.models import MasterBatchRecord
+        self.assertFalse(MasterBatchRecord.objects.exists())
 
     # validation
     def test_bad_yield_values_are_rejected_not_500(self):
@@ -296,7 +301,8 @@ class NumericLimitTests(SimpleTestCase):
 class NumericLimitPersistenceTests(TestCase):
     def test_created_mbr_steps_carry_the_limits(self):
         from batch_records.models import MasterBatchRecord
-        user = User.objects.create_user(username='p', password='Secret123!', role='Production')
+        from accounts.models import Site
+        user = User.objects.create_user(username='p', password='Secret123!', role='Production', site=Site.objects.create(name='M', code='M1'))
         client = APIClient(raise_request_exception=False)
         client.force_authenticate(user)
         r = client.post('/api/v1/docstudio/mbr/create/', {
