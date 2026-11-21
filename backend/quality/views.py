@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
 
 from .models import Deviation, Capa, ChangeControl, CCFTemplate
-from .serializers import DeviationSerializer, CapaSerializer, ChangeControlSerializer, CCFTemplateSerializer
+from .serializers import DeviationSerializer, CapaSerializer, ChangeControlSerializer, CCFTemplateSerializer, CapaActionSerializer
 from core.models import AuditLog
 from shared.workflow import transition as workflow_transition
 
