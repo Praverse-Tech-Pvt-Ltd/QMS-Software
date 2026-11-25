@@ -66,6 +66,8 @@ INSTALLED_APPS = [
     'recall',
     # Phase 7 modules
     'docstudio',
+    # Phase 8 / WP2
+    'aigov',
 ]
 
 MIDDLEWARE = [
