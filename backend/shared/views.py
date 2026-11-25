@@ -4,6 +4,9 @@ from rest_framework.permissions import IsAuthenticated
 from .ai.questionnaire import get_next_questions
 from .ai.remark_generator import generate_remark
 from .ai.action_extractor import extract_actions
+from django.conf import settings
+from aigov.services import log_ai_output, remark_model_label
+from .ai.remark_generator import MODULE_SOP_MAP
 from .models import ActionItem
 from .serializers import ActionItemSerializer
 
@@ -24,6 +27,15 @@ class QuestionnaireView(APIView):
             return Response({'error': 'module is required'}, status=400)
 
         result = get_next_questions(module, event_type, answers)
+        log_ai_output(
+            user=request.user, feature='questionnaire',
+            model=settings.AI_RULE_BASED_MODEL,
+            prompt_version='n/a (rule-based)',
+            input={'module': module, 'event_type': event_type,
+                   'answers': answers},
+            output=result,
+            sources=[{'type': 'question_tree', 'module': module}],
+        )
         return Response(result)
 
 
@@ -46,6 +58,20 @@ class RemarkView(APIView):
             risk_level=risk_level,
             summary=summary,
         )
+        # The generic fallback SOP (module not in MODULE_SOP_MAP) is not a
+        # real source, so it is not logged as one.
+        if module in MODULE_SOP_MAP:
+            sources = [{'citation': c} for c in result.get('sop_citations', [])]
+        else:
+            sources = []
+        log_ai_output(
+            user=request.user, feature='remark', model=remark_model_label(),
+            prompt_version='unversioned',
+            input={'module': module, 'record_id': record_id,
+                   'approver_role': approver_role, 'stage': stage,
+                   'risk_level': risk_level, 'summary': summary},
+            output=result, sources=sources,
+        )
         return Response(result)
 
 
@@ -64,6 +90,17 @@ class ExtractActionsView(APIView):
             return Response({'error': 'remark_texts must be a list'}, status=400)
 
         actions = extract_actions(remark_texts)
+        log_ai_output(
+            user=request.user, feature='extract_actions',
+            model=settings.AI_RULE_BASED_MODEL,
+            prompt_version='n/a (rule-based)',
+            input={'remark_texts': remark_texts,
+                   'record_type': request.data.get('record_type'),
+                   'record_id': request.data.get('record_id')},
+            output=actions,
+            sources=[{'type': 'remark_text', 'index': i}
+                     for i in range(len(remark_texts))],
+        )
 
         record_type = request.data.get('record_type')
         record_id = request.data.get('record_id')

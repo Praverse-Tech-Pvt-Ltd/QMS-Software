@@ -46,3 +46,61 @@ New Django app `aigov` (same shape as `recall/`: apps, models, admin, tests, mig
 - `coverage report --fail-under=80` for `aigov`: 100% (migrations omitted).
 - `flake8 aigov`: clean.
 - Not run: Postgres (sqlite only).
+
+## PR 2 — Seams and logging (`feature/wp2-aigovernance-seams`)
+
+Stacked on PR 1: PR 1 was not on `main` when this started and the push to origin was refused (403), so this branch is cut from `feature/wp2-aigovernance-models`. Rebase onto `main` once PR 1 is merged.
+
+### Seams (`backend/shared/ai/seams.py`)
+`AiResult` dataclass: `text`, `sources` (list of dicts), `outcome`, `prompt_version`, `meta`. Every stub returns `prompt_version='stub-0.1'`, `sources=[]`, `outcome='no source found'` and `meta={'seam', 'stub': True, 'model'}`. Model name comes from `settings.AI_STUB_MODEL`.
+
+| Seam | Input -> output |
+|---|---|
+| `precedent_search(query, filters)` | query + filters -> similar past records |
+| `sop_answer(question, user)` | question + user -> cited answer from SOPs |
+| `draft_remark(record, role)` | record + approver role -> remark draft |
+| `draft_document(kind, inputs)` | document kind + inputs -> document draft |
+| `readiness_narrative(snapshot)` | readiness snapshot -> narrative summary |
+
+No endpoints were added for the seams. Callers come in WP3/6/8.
+
+### Every user-visible stub text
+Constants in `seams.py`. `{...}` are filled from the caller's own input; nothing is invented.
+1. `precedent_search`: "No source found. Precedent search is not connected yet, so no similar records can be shown."
+2. `sop_answer`: "No source found. SOP answering is not connected yet, so no cited answer is available."
+3. `draft_remark`: "TEMPLATE, not an AI-written remark. Remark for {role} on record {ref}: the reviewer must write this remark."
+4. `draft_document`: "TEMPLATE, not an AI-written draft. Document kind: {kind}. Inputs provided: {provided}. An author must write the content." (`provided` = sorted input key names, or "none")
+5. `readiness_narrative`: "TEMPLATE, not an AI-written narrative. Snapshot sections received: {sections}. A reviewer must write the readiness summary." (`sections` = sorted snapshot key names, or "none")
+
+Already existing, not touched: the template remark in `remark_generator._stub_remark` and its fallback `SOP-QA-000` citation (see open questions).
+
+### Logging helper (`backend/aigov/services.py`)
+- `log_ai_output(...)` writes exactly one `AiOutputRecord`; outcome defaults to `shown` if sources exist, else `no source found`.
+- `log_ai_result(user, feature, input, result)` logs an `AiResult` from a seam.
+- `remark_model_label()` picks the model label for `/remark/` from settings.
+- Synchronous. No Celery task added, so nothing passes model objects; any future task must take plain JSON ids.
+- New settings: `AI_ANTHROPIC_MODEL`, `AI_LOCAL_LLM_MODEL`, `AI_STUB_MODEL`, `AI_RULE_BASED_MODEL`.
+
+### What was wrapped (`backend/shared/views.py`, helpers untouched)
+| Endpoint | feature | model label | sources |
+|---|---|---|---|
+| `POST /api/v1/ai/questionnaire/` | `questionnaire` | `rule-based` | the question tree used |
+| `POST /api/v1/ai/remark/` | `remark` | local / anthropic / stub per config | the SOP citation, only if `module` is in `MODULE_SOP_MAP`; otherwise none, outcome `no source found` |
+| `POST /api/v1/ai/extract-actions/` | `extract_actions` | `rule-based` | one entry per input remark text |
+
+Response bodies are unchanged. A call that fails validation (400) or raises logs nothing. The log write is not wrapped in try/except: if it fails, the request fails (fail closed).
+Also created: empty `backend/shared/ai/eval/questions.json` (`[]`).
+
+### Open questions
+1. Remark model label is the first configured tier. If the local LLM fails and the helper silently falls through, the log still says local. Fixing that needs a change inside `generate_remark` (you said wrap only).
+2. `remark_generator.py` hard-codes `claude-sonnet-4-6`; the setting default matches but the helper does not read it yet.
+3. The helper's fallback citation `SOP-QA-000 QMS General Procedure` for unknown modules is returned to the user unchanged. It is logged as no source, but the user still sees it.
+4. `prompt_version` is `unversioned` (remark) and `n/a (rule-based)` for the other two; real versions are for PR 3 or later.
+5. Questionnaire/extract-actions are deterministic, so "sources" there is the rule file or the input text, not a citation. Say if you would rather log them as `no source found`.
+6. Do you want endpoints for any seam now? None were added.
+
+### How it was tested
+- Full suite: 252 tests green (229 before, 23 new). `makemigrations --check`: no changes.
+- `aigov/test_wrappers.py`: one record per call for each endpoint, response body equal to the helper's own output (contract check, key sets and types), 400 paths log nothing, unknown-module outcome, model-label priority, helper outcome rules.
+- `shared/ai/test_seams.py`: all five seams return a valid `AiResult`, never invent sources, templates say TEMPLATE, model name from settings. No exact AI wording asserted.
+- Coverage (`aigov` + `seams.py`): 100%, gate 80%. flake8 clean on new files; the remaining warnings in `shared/views.py` are on lines that were already there.
