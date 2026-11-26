@@ -9,6 +9,9 @@ from django.conf import settings
 
 from .models import AiOutputRecord
 
+# Response header carrying the AiOutputRecord id of an AI endpoint call.
+OUTPUT_ID_HEADER = 'X-AI-Output-Id'
+
 
 def as_text(value) -> str:
     """Stable text form of a request or response payload."""

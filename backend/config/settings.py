@@ -92,6 +92,8 @@ CORS_ALLOWED_ORIGINS = [
 # Frontend axios uses withCredentials (HttpOnly refresh-token cookie), so the
 # browser rejects every API call unless this header is sent.
 CORS_ALLOW_CREDENTIALS = True
+# Lets the browser frontend read the AI output id header (WP2).
+CORS_EXPOSE_HEADERS = ['X-AI-Output-Id']
 
 AUTH_USER_MODEL = 'accounts.User'
 

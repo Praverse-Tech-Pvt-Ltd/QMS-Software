@@ -106,6 +106,10 @@ class RemarkWrapperTests(WrapperTestBase):
         record = AiOutputRecord.objects.get()
         self.assertEqual(record.outcome, 'no source found')
         self.assertEqual(record.sources, [])
+        self.assertEqual(response.data['sop_citations'], [])
+        self.assertEqual(
+            set(response.data),
+            {'remark_draft', 'sop_citations', 'risk_flags'})
 
     @override_settings(AI_STUB_MODEL='stub-label')
     def test_model_label_stub(self):
@@ -176,3 +180,41 @@ class LoggingHelperTests(WrapperTestBase):
         self.assertEqual(record.outcome, 'no source found')
         self.assertEqual(record.output, result.text)
         self.assertEqual(record.model, result.meta['model'])
+
+
+class OutputIdHeaderTests(WrapperTestBase):
+    def test_every_wrapped_endpoint_returns_record_id_header(self):
+        calls = [
+            ('/api/v1/ai/questionnaire/',
+             {'module': 'deviation', 'event_type': 'deviation', 'answers': {}}),
+            ('/api/v1/ai/remark/',
+             {'module': 'capa', 'record_id': 'C-1', 'stage': 'review'}),
+            ('/api/v1/ai/extract-actions/',
+             {'remark_texts': ['All analysts must be trained.']}),
+            ('/api/v1/ai/extract-actions/',
+             {'remark_texts': ['All analysts must be trained.'],
+              'record_type': 'Audit', 'record_id': 'a-hdr'}),
+        ]
+        for url, payload in calls:
+            with self.subTest(url=url):
+                before = set(
+                    AiOutputRecord.objects.values_list('pk', flat=True))
+                response = self.client.post(url, payload, format='json')
+                new = AiOutputRecord.objects.exclude(pk__in=before)
+                self.assertEqual(new.count(), 1)
+                self.assertEqual(
+                    response['X-AI-Output-Id'], str(new.get().pk))
+
+    def test_error_response_has_no_header(self):
+        response = self.client.post(
+            '/api/v1/ai/questionnaire/', {}, format='json')
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn('X-AI-Output-Id', response)
+
+    def test_header_id_can_be_used_to_review(self):
+        response = self.client.post(
+            '/api/v1/ai/remark/',
+            {'module': 'capa', 'record_id': 'C-1', 'stage': 'review'},
+            format='json')
+        url = f"/api/v1/aigov/outputs/{response['X-AI-Output-Id']}/"
+        self.assertEqual(self.client.get(url).status_code, 200)

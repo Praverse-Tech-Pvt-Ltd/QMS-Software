@@ -143,12 +143,17 @@ No new migration (models unchanged). `makemigrations --check`: no changes.
 5. Output records with `site = NULL` (user without a site) are visible only to Admins, as with every other site-scoped model.
 6. Reviews are not soft-deletable through the API (no destroy). Rule 1 says use soft delete; no requirement for it was found, so none was built.
 
+### Open questions: resolved
+1. **Remark model label / hard-coded model:** decided to leave the helper untouched. Known limitation: if the local LLM fails and the helper silently falls through, the log still names the first configured tier; `generate_remark` still hard-codes `claude-sonnet-4-6`.
+2. **`SOP-QA-000` fallback citation:** removed from what the user sees. For a module not in `MODULE_SOP_MAP`, `/ai/remark/` now returns `sop_citations: []` (same keys and types). Done in the view, not the helper, so the generated `remark_draft` text still mentions "QMS General Procedure (SOP-QA-000)". That text lives inside the helper's template; cleaning it needs a helper edit.
+3. **Rule-based features** (`questionnaire`, `extract_actions`) keep outcome `shown`.
+4. **`X-AI-Output-Id` header** added to every successful response of the three wrapped endpoints (body unchanged), exposed to browsers via `CORS_EXPOSE_HEADERS`. The frontend can use it to open `GET /api/v1/aigov/outputs/{id}/` and post a review.
+
 ### Still open
-- The earlier PR 2 open questions (remark model label after silent fallback, hard-coded `claude-sonnet-4-6`, the `SOP-QA-000` fallback citation shown to users, outcome for rule-based features) were not answered, and the helper functions were left untouched as instructed.
 - Rule 7's example names an `AIInteraction` model; `AiOutputRecord` plays that role here.
-- The three wrapped endpoints do not hand the user the new record id (response bodies must stay identical), so the frontend cannot yet link a remark it shows to its record or review. A header such as `X-AI-Output-Id` would not change the body; say if you want it.
 - Frontend not built (backend only).
+- Decisions 1 to 6 above (e-sign on every decision, QA-only reviewers, multiple reviews, visibility) still need your confirmation.
 
 ### Tests (this part)
 `aigov/test_api.py`, 22 tests: authentication, site isolation (list and detail), per-user visibility, admin site filter, 405 on write or delete, review created with server-side reviewer/site/diff (client-sent values ignored), accept/edit/reject, latest-decision status, e-sign missing/wrong, validation errors, non-QA 403, cross-site 404, audit log entries, output unchanged, review history row, end-to-end from `/ai/remark/` to pending review.
-Full suite: 274 passed. Coverage `aigov` + `seams.py`: 100% (gate 80%). flake8 (max 100) clean on `aigov` and seams; only warning in touched files is the missing newline at the end of `config/urls.py`, which was already missing.
+Header, empty-citation and header-to-review tests added (3 more): 277 passed in the full suite. Coverage `aigov` + `seams.py`: 100% (gate 80%). flake8 (max 100) clean on `aigov` and seams; only warning in touched files is the missing newline at the end of `config/urls.py`, which was already missing.
