@@ -104,3 +104,51 @@ Also created: empty `backend/shared/ai/eval/questions.json` (`[]`).
 - `aigov/test_wrappers.py`: one record per call for each endpoint, response body equal to the helper's own output (contract check, key sets and types), 400 paths log nothing, unknown-module outcome, model-label priority, helper outcome rules.
 - `shared/ai/test_seams.py`: all five seams return a valid `AiResult`, never invent sources, templates say TEMPLATE, model name from settings. No exact AI wording asserted.
 - Coverage (`aigov` + `seams.py`): 100%, gate 80%. flake8 clean on new files; the remaining warnings in `shared/views.py` are on lines that were already there.
+
+## Part 3 — Review API, consolidated on `feature/wp2-aigovernance-seams`
+
+Per instruction, the rest of WP2 was built on this one branch instead of a third PR branch. Nothing was merged or pushed. Spec sources: `docs/codebase-guide/10_CODING_STANDARDS_AND_KNOWN_ISSUES.md` (Seven Golden Rules), `07_AI_ARCHITECTURE.md` (AI output storage), and blueprint section 6 (AI governance). No separate WP2 spec file exists in the repo, so the gap list below is derived from those.
+
+### Gaps found and closed
+| Requirement | Source | Status |
+|---|---|---|
+| AI output stored as a record (prompt version, model, sources, output, reviewer action) | Blueprint 6, Rule 7 | Done in PR 1/2 |
+| "No source found" shown, never invented | Blueprint 6, Rule 7 | Done (seams; remark log) |
+| Human decision recorded with e-signature and audit trail | Blueprint 6, Rules 4/5 | **New**: review endpoint |
+| Draft vs signed text diff kept | Blueprint 6 (ALCOA+) | Done (PR 1); now reachable via API |
+| Server sets "who" and site | Rules 5/6 | **New**: reviewer, created_by, site never read from the client |
+| Site isolation on every ViewSet | Rule 6 | **New**: `SiteScopedQuerysetMixin` on both viewsets |
+| Nothing bypasses human review | Rule 7 | **New**: every output exposes `review_status` (`pending` until a QA reviewer decides); no endpoint lets AI write a decision |
+
+### Endpoints (`/api/v1/aigov/`, all require login)
+| Method and path | Purpose | Notes |
+|---|---|---|
+| `GET outputs/` | List AI output records | Filters `feature`, `outcome`, `site` (admin). QA staff: whole site. Others: own outputs only. |
+| `GET outputs/{id}/` | One record | Adds `review_status`, `review_count`. Other site or other user's: 404. |
+| `POST outputs/{id}/review/` | Record a decision | Body: `decision` (accept/edit/reject), `final_text` (required for edit), `esig_password`. 201 on success, 400 bad input or wrong password, 403 non-QA, 404 not visible. Writes an `AuditLog` entry. |
+| `GET outputs/{id}/reviews/` | Reviews for one output | |
+| `GET reviews/`, `GET reviews/{id}/` | Review list and detail | Read-only. |
+
+PUT, PATCH, DELETE and POST on the collections return 405. Output records are immutable; reviews can only be created through the review action. `extend_schema` annotations are in place; schema generation itself comes from WP0 (`drf_spectacular` is not enabled on this branch), so the OpenAPI output was not generated or checked here.
+
+### Files
+New: `aigov/serializers.py`, `views.py`, `urls.py`, `test_api.py`. Modified: `config/urls.py` (one route), this file.
+No new migration (models unchanged). `makemigrations --check`: no changes.
+
+### Decisions and assumptions (please confirm)
+1. **E-signature on every review decision**, from blueprint 6 ("E-sign + audit trail on every human decision"). Uses `verify_esignature`; the existing `transition()` flow is not involved because a review is not a status change. No `ESignature` row is created (nothing else in the code creates one); the `AuditLog` entry records who, what and when.
+2. **Who may review: QA staff** (`QA_STAFF_ROLES`, same list `action-items` uses). The spec does not name the roles. Not enforced: the reviewer being a different person from the output's requester.
+3. **Several reviews per output are allowed**; `review_status` is the latest decision.
+4. **Visibility:** non-QA users see only outputs they triggered, and reviews of those.
+5. Output records with `site = NULL` (user without a site) are visible only to Admins, as with every other site-scoped model.
+6. Reviews are not soft-deletable through the API (no destroy). Rule 1 says use soft delete; no requirement for it was found, so none was built.
+
+### Still open
+- The earlier PR 2 open questions (remark model label after silent fallback, hard-coded `claude-sonnet-4-6`, the `SOP-QA-000` fallback citation shown to users, outcome for rule-based features) were not answered, and the helper functions were left untouched as instructed.
+- Rule 7's example names an `AIInteraction` model; `AiOutputRecord` plays that role here.
+- The three wrapped endpoints do not hand the user the new record id (response bodies must stay identical), so the frontend cannot yet link a remark it shows to its record or review. A header such as `X-AI-Output-Id` would not change the body; say if you want it.
+- Frontend not built (backend only).
+
+### Tests (this part)
+`aigov/test_api.py`, 22 tests: authentication, site isolation (list and detail), per-user visibility, admin site filter, 405 on write or delete, review created with server-side reviewer/site/diff (client-sent values ignored), accept/edit/reject, latest-decision status, e-sign missing/wrong, validation errors, non-QA 403, cross-site 404, audit log entries, output unchanged, review history row, end-to-end from `/ai/remark/` to pending review.
+Full suite: 274 passed. Coverage `aigov` + `seams.py`: 100% (gate 80%). flake8 (max 100) clean on `aigov` and seams; only warning in touched files is the missing newline at the end of `config/urls.py`, which was already missing.
