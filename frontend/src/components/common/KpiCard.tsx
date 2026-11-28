@@ -19,11 +19,11 @@ export default function KpiCard({
       sx={{
         p: 3,
         borderRadius: 3,
-        border: "1px solid #E9ECEF",
+        border: "1px solid #33383B",
         transition: "all 0.2s ease",
         "&:hover": {
           boxShadow: "0 2px 6px -1px rgba(0, 0, 0, 0.1)",
-          borderColor: "#DFE2E6",
+          borderColor: "#33383B",
         },
       }}
     >
@@ -32,7 +32,7 @@ export default function KpiCard({
         <Typography
           variant="body2"
           sx={{
-            color: "#858D96",
+            color: "#8C9398",
             fontWeight: 500,
             mb: 1,
             textTransform: "uppercase",
@@ -48,7 +48,7 @@ export default function KpiCard({
           variant="h4"
           sx={{
             fontWeight: 700,
-            color: "#1A1D21",
+            color: "#ECE9E1",
             mb: 1,
           }}
         >
@@ -60,22 +60,22 @@ export default function KpiCard({
           <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
             {trend === "up" && (
               <>
-                <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: "#0A8754" }} />
-                <Typography variant="caption" sx={{ color: "#0A8754", fontWeight: 600 }}>
+                <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: "#7FF0C8" }} />
+                <Typography variant="caption" sx={{ color: "#7FF0C8", fontWeight: 600 }}>
                   {trendValue}
                 </Typography>
               </>
             )}
             {trend === "down" && (
               <>
-                <TrendingDownOutlinedIcon sx={{ fontSize: 16, color: "#DC2626" }} />
-                <Typography variant="caption" sx={{ color: "#DC2626", fontWeight: 600 }}>
+                <TrendingDownOutlinedIcon sx={{ fontSize: 16, color: "#F0614F" }} />
+                <Typography variant="caption" sx={{ color: "#F0614F", fontWeight: 600 }}>
                   {trendValue}
                 </Typography>
               </>
             )}
             {trend === "neutral" && (
-              <Typography variant="caption" sx={{ color: "#858D96", fontWeight: 600 }}>
+              <Typography variant="caption" sx={{ color: "#8C9398", fontWeight: 600 }}>
                 {trendValue}
               </Typography>
             )}

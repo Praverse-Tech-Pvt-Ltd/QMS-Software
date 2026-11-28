@@ -53,7 +53,7 @@ export default function QuizModal({ open, onClose, title, onSuccess }: QuizModal
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: 4 } }}>
-      <DialogTitle sx={{ borderBottom: '1px solid #e2e8f0', p: 3 }}>
+      <DialogTitle sx={{ borderBottom: '1px solid #33383B', p: 3 }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <QuizIcon color="primary" />
           <Typography variant="h6" fontWeight={800}>Knowledge Assessment: {title}</Typography>
@@ -67,7 +67,7 @@ export default function QuizModal({ open, onClose, title, onSuccess }: QuizModal
               <Typography variant="caption" color="text.secondary" fontWeight={700}>
                 PROGRESS: {step + 1} OF {questions.length}
               </Typography>
-              <LinearProgress variant="determinate" value={progress} sx={{ height: 6, borderRadius: 3, mt: 1, bgcolor: '#f1f5f9' }} />
+              <LinearProgress variant="determinate" value={progress} sx={{ height: 6, borderRadius: 3, mt: 1, bgcolor: '#24282A' }} />
             </Box>
 
             <Typography variant="h6" sx={{ mb: 3, fontWeight: 800, lineHeight: 1.4 }}>
@@ -88,8 +88,8 @@ export default function QuizModal({ open, onClose, title, onSuccess }: QuizModal
                       px: 2, 
                       py: 0.5, 
                       borderRadius: 3,
-                      borderColor: answers[step] === opt ? 'primary.main' : '#e2e8f0',
-                      bgcolor: answers[step] === opt ? '#f0f7ff' : 'transparent'
+                      borderColor: answers[step] === opt ? 'primary.main' : '#33383B',
+                      bgcolor: answers[step] === opt ? 'rgba(127, 181, 214, 0.16)' : 'transparent'
                     }}
                   >
                     <FormControlLabel 
@@ -111,7 +111,7 @@ export default function QuizModal({ open, onClose, title, onSuccess }: QuizModal
               Score: <b>100%</b>. All validation checks have been passed.
             </Typography>
             
-            <Alert severity="success" sx={{ mt: 4, textAlign: 'left', borderRadius: 3, border: '1px solid #bdf0d2' }}>
+            <Alert severity="success" sx={{ mt: 4, textAlign: 'left', borderRadius: 3, border: '1px solid rgba(18, 184, 134, 0.16)' }}>
               <Typography variant="subtitle2" fontWeight={800}>21 CFR Part 11 Compliance</Typography>
               <Typography variant="caption">
                 By clicking "Acknowledge & Sign Off", you confirm that you have completed this training personally and understand the procedures outlined.
@@ -121,7 +121,7 @@ export default function QuizModal({ open, onClose, title, onSuccess }: QuizModal
         )}
       </DialogContent>
       
-      <DialogActions sx={{ p: 3, borderTop: '1px solid #e2e8f0' }}>
+      <DialogActions sx={{ p: 3, borderTop: '1px solid #33383B' }}>
         {!submitted ? (
           <Button 
             variant="contained" 

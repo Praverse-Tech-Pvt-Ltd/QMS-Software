@@ -15,16 +15,16 @@ const RECALL_CLASSES = [
 ];
 
 const CLASS_COLORS: Record<string, { bg: string; color: string }> = {
-  I: { bg: "#FEE2E2", color: "#991B1B" },
-  II: { bg: "#FEF3C7", color: "#92400E" },
-  III: { bg: "#F3F4F6", color: "#374151" },
+  I: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
+  II: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  III: { bg: "#24282A", color: "#ECE9E1" },
 };
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  initiated: { bg: "#F3F4F6", color: "#374151" },
-  active: { bg: "#FEE2E2", color: "#991B1B" },
-  completed: { bg: "#D1FAE5", color: "#065F46" },
-  closed: { bg: "#EEF2FF", color: "#667eea" },
+  initiated: { bg: "#24282A", color: "#ECE9E1" },
+  active: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
+  completed: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
+  closed: { bg: "rgba(18, 184, 134, 0.16)", color: "#12B886" },
 };
 
 const COLUMNS: ColumnDef<RecallRecord>[] = [
@@ -46,7 +46,7 @@ const COLUMNS: ColumnDef<RecallRecord>[] = [
     width: 150,
     renderCell: (row) => (
       <Chip label={row.regulatory_notified ? "Yes" : "No"} size="small"
-        sx={row.regulatory_notified ? { bgcolor: "#D1FAE5", color: "#065F46" } : { bgcolor: "#F3F4F6", color: "#6B7280" }} />
+        sx={row.regulatory_notified ? { bgcolor: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" } : { bgcolor: "#24282A", color: "#9EA5A9" }} />
     ),
   },
   {
@@ -105,7 +105,7 @@ export default function RecallListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Recall Management</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
           New Recall
         </Button>
       </Box>
@@ -132,7 +132,7 @@ export default function RecallListPage() {
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleCreate} disabled={saving || !form.product.trim() || !form.reason.trim()}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
             Create
           </Button>
         </DialogActions>

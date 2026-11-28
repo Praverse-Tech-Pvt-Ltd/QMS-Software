@@ -20,7 +20,7 @@ export default function AppearancePreferences() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <PaletteIcon sx={{ fontSize: 32, color: "#ec4899" }} />
+        <PaletteIcon sx={{ fontSize: 32, color: "#12B886" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Appearance Preferences
@@ -39,7 +39,7 @@ export default function AppearancePreferences() {
 
       <Paper sx={{ p: 3, mb: 3 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-          <DarkModeIcon sx={{ color: "#6366f1" }} />
+          <DarkModeIcon sx={{ color: "#12B886" }} />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               Dark Mode
@@ -59,7 +59,7 @@ export default function AppearancePreferences() {
 
       <Paper sx={{ p: 3 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-          <DensityMediumIcon sx={{ color: "#10b981" }} />
+          <DensityMediumIcon sx={{ color: "#12B886" }} />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               Dense View

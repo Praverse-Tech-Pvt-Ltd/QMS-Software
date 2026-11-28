@@ -10,4 +10,10 @@ export default defineConfig({
       },
     }),
   ],
+  server: {
+    // Optional: set VITE_API_BASE_URL=/api (e.g. in .env.development.local) to call the
+    // API same-origin through this proxy. Lets the dev server run on any port without
+    // adding it to the backend's CORS allow-list.
+    proxy: { '/api': { target: 'http://localhost:8000', changeOrigin: false } },
+  },
 })

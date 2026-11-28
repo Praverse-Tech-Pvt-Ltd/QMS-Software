@@ -48,7 +48,7 @@ export default function ComplaintsListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Complaints</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate("/complaints/new")}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
           New Complaint
         </Button>
       </Box>

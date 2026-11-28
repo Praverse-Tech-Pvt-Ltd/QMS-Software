@@ -116,13 +116,13 @@ export default function DeviationsListPage() {
     const s = String(severity || "MINOR").toUpperCase();
     switch (s) {
       case "CRITICAL":
-        return { bg: "#fee2e2", color: "#991b1b" };
+        return { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" };
       case "MAJOR":
-        return { bg: "#ffedd5", color: "#9a3412" };
+        return { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" };
       case "MINOR":
-        return { bg: "#fef9c3", color: "#854d0e" };
+        return { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" };
       default:
-        return { bg: "#f3f4f6", color: "#374151" };
+        return { bg: "#24282A", color: "#ECE9E1" };
     }
   };
 
@@ -136,7 +136,7 @@ export default function DeviationsListPage() {
         <Typography
           variant="body2"
           sx={{
-            color: "#6366F1",
+            color: "#12B886",
             fontWeight: 700,
             cursor: "pointer",
             fontSize: "0.875rem",
@@ -203,7 +203,7 @@ export default function DeviationsListPage() {
     );
 
   return (
-    <Box sx={{ p: 3, bgcolor: "#f8fafc", minHeight: "100vh" }}>
+    <Box sx={{ p: 3, bgcolor: "#1C1F21", minHeight: "100vh" }}>
       {/* Header */}
       <Box
         sx={{
@@ -214,10 +214,10 @@ export default function DeviationsListPage() {
         }}
       >
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: "#ECE9E1" }}>
             Deviation / Incident Management
           </Typography>
-          <Typography variant="body2" sx={{ mt: 0.5, color: "#64748b" }}>
+          <Typography variant="body2" sx={{ mt: 0.5, color: "#9EA5A9" }}>
             Regulatory compliant tracking with immutable audit logs.
           </Typography>
         </Box>
@@ -226,7 +226,7 @@ export default function DeviationsListPage() {
           startIcon={<AddIcon />}
           onClick={handleCreateNew}
           sx={{
-            bgcolor: "#4F46E5",
+            bgcolor: "#12B886",
             textTransform: "none",
             fontWeight: 600,
             borderRadius: 2,
@@ -239,11 +239,11 @@ export default function DeviationsListPage() {
       {/* Filters Area */}
       <Box
         sx={{
-          bgcolor: "#fff",
+          bgcolor: "#141617",
           p: 2,
           borderRadius: 3,
           mb: 3,
-          border: "1px solid #e2e8f0",
+          border: "1px solid #33383B",
         }}
       >
         <TextField
@@ -256,7 +256,7 @@ export default function DeviationsListPage() {
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: "#94a3b8" }} />
+                  <SearchIcon sx={{ color: "#8C9398" }} />
                 </InputAdornment>
               ),
             },
@@ -274,7 +274,7 @@ export default function DeviationsListPage() {
         >
           <Typography
             variant="body2"
-            sx={{ fontWeight: 600, color: "#475569", mr: 1 }}
+            sx={{ fontWeight: 600, color: "#9EA5A9", mr: 1 }}
           >
             Status Filter:
           </Typography>
@@ -286,8 +286,8 @@ export default function DeviationsListPage() {
               sx={{
                 borderRadius: 2,
                 height: 28,
-                bgcolor: statusFilter === status ? "#0f172a" : "#f1f5f9",
-                color: statusFilter === status ? "#fff" : "#64748b",
+                bgcolor: statusFilter === status ? "#1C1F21" : "#24282A",
+                color: statusFilter === status ? "#141617" : "#8C9398",
                 fontWeight: 600,
                 cursor: "pointer",
               }}

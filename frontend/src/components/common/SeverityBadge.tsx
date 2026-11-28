@@ -8,14 +8,14 @@ interface SeverityBadgeProps {
 }
 
 const COLORS: Record<SeverityLevel, { bg: string; text: string }> = {
-  critical:    { bg: "#D32F2F", text: "#fff" },
-  major:       { bg: "#E65100", text: "#fff" },
-  minor:       { bg: "#F9A825", text: "#333" },
-  observation: { bg: "#757575", text: "#fff" },
+  critical:    { bg: "#F0614F", text: "#141617" },
+  major:       { bg: "#E0A93B", text: "#141617" },
+  minor:       { bg: "#E0A93B", text: "#1C1F21" },
+  observation: { bg: "#8C9398", text: "#141617" },
 };
 
 export default function SeverityBadge({ severity, size = "small" }: SeverityBadgeProps) {
-  const { bg, text } = COLORS[severity] || { bg: "#9E9E9E", text: "#fff" };
+  const { bg, text } = COLORS[severity] || { bg: "#8C9398", text: "#141617" };
   return (
     <Chip
       label={severity.toUpperCase()}

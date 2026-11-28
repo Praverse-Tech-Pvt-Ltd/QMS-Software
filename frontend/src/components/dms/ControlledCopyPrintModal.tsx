@@ -49,7 +49,7 @@ export default function ControlledCopyPrintModal({
          <Box 
             sx={{ 
                 p: 5, 
-                border: '4px solid #000', 
+                border: '4px solid #1C1F21', 
                 minHeight: '400px', 
                 position: 'relative',
                 overflow: 'hidden'
@@ -76,7 +76,7 @@ export default function ControlledCopyPrintModal({
             </Typography>
 
             {/* HEADER */}
-            <Box sx={{ borderBottom: '2px solid #000', mb: 3, pb: 2, display: 'flex', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
+            <Box sx={{ borderBottom: '2px solid #1C1F21', mb: 3, pb: 2, display: 'flex', justifyContent: 'space-between', position: 'relative', zIndex: 1 }}>
                 <Box>
                     <Typography variant="h5" fontWeight={800}>{docTitle}</Typography>
                     <Typography variant="subtitle1">{docId} | Version {version}</Typography>

@@ -13,7 +13,7 @@ const AccessDeniedPage: React.FC = () => {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '80vh',
-        backgroundColor: '#f5f5f5',
+        backgroundColor: '#1C1F21',
       }}
     >
       <Container maxWidth="sm">
@@ -23,10 +23,10 @@ const AccessDeniedPage: React.FC = () => {
             p: 5,
             textAlign: 'center',
             borderRadius: 4,
-            borderTop: '6px solid #d32f2f' // Error Red
+            borderTop: '6px solid #F0614F' // Error Red
           }}
         >
-          <LockPersonIcon sx={{ fontSize: 80, color: '#d32f2f', mb: 2 }} />
+          <LockPersonIcon sx={{ fontSize: 80, color: '#F0614F', mb: 2 }} />
           
           <Typography variant="h4" gutterBottom fontWeight="bold">
             Access Restricted
@@ -53,7 +53,7 @@ const AccessDeniedPage: React.FC = () => {
             </Button>
           </Box>
 
-          <Typography variant="caption" sx={{ display: 'block', mt: 4, color: '#999' }}>
+          <Typography variant="caption" sx={{ display: 'block', mt: 4, color: '#9EA5A9' }}>
             Error Code: 403_FORBIDDEN | Ref: SEC-RBAC
           </Typography>
         </Paper>

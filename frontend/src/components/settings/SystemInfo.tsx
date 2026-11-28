@@ -25,7 +25,7 @@ export default function SystemInfo() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <InfoIcon sx={{ fontSize: 32, color: "#3b82f6" }} />
+        <InfoIcon sx={{ fontSize: 32, color: "#7FB5D6" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             System Information
@@ -42,12 +42,12 @@ export default function SystemInfo() {
         <Grid size={{xs: 12, md: 6}}>
           <Paper sx={{ p: 3 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-              <BuildIcon sx={{ color: "#6366f1" }} />
+              <BuildIcon sx={{ color: "#12B886" }} />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Application Version
               </Typography>
             </Box>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#6366f1" }}>
+            <Typography variant="h4" sx={{ fontWeight: 700, color: "#12B886" }}>
               v{systemData.version}
             </Typography>
           </Paper>
@@ -56,7 +56,7 @@ export default function SystemInfo() {
         <Grid size={{xs: 12, md: 6}}>
           <Paper sx={{ p: 3 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-              <CalendarTodayIcon sx={{ color: "#10b981" }} />
+              <CalendarTodayIcon sx={{ color: "#12B886" }} />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Build Date
               </Typography>
@@ -74,7 +74,7 @@ export default function SystemInfo() {
         <Grid size={{xs: 12, md: 6}}>
           <Paper sx={{ p: 3 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-              <StorageIcon sx={{ color: "#f59e0b" }} />
+              <StorageIcon sx={{ color: "#E0A93B" }} />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Environment
               </Typography>
@@ -82,8 +82,8 @@ export default function SystemInfo() {
             <Chip
               label={systemData.environment}
               sx={{
-                bgcolor: "#dbeafe",
-                color: "#1e40af",
+                bgcolor: "rgba(127, 181, 214, 0.16)",
+                color: "#7FB5D6",
                 fontWeight: 600,
                 fontSize: "0.875rem",
               }}
@@ -97,7 +97,7 @@ export default function SystemInfo() {
         <Grid size={{xs: 12, md: 6}}>
           <Paper sx={{ p: 3 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-              <SupportAgentIcon sx={{ color: "#ec4899" }} />
+              <SupportAgentIcon sx={{ color: "#12B886" }} />
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Support Contact
               </Typography>

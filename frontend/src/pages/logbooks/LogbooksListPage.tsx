@@ -76,7 +76,7 @@ export default function LogbooksListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Electronic Logbooks</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
           New Logbook
         </Button>
       </Box>
@@ -105,7 +105,7 @@ export default function LogbooksListPage() {
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleCreate} disabled={saving || !form.name.trim()}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
             Create
           </Button>
         </DialogActions>

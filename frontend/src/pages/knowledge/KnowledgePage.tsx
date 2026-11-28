@@ -15,10 +15,10 @@ import {
 } from "../../services/knowledge.service";
 
 const RISK_COLORS: Record<string, { bg: string; color: string }> = {
-  Low: { bg: "#D1FAE5", color: "#065F46" },
-  Medium: { bg: "#FEF3C7", color: "#92400E" },
-  High: { bg: "#FFEDD5", color: "#9A3412" },
-  Critical: { bg: "#FEE2E2", color: "#991B1B" },
+  Low: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
+  Medium: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  High: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  Critical: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
 };
 
 export default function KnowledgePage() {
@@ -121,7 +121,7 @@ export default function KnowledgePage() {
   return (
     <Box sx={{ p: 3, maxWidth: 1000, mx: "auto" }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 3 }}>
-        <AutoAwesomeIcon sx={{ color: "#667eea", fontSize: 28 }} />
+        <AutoAwesomeIcon sx={{ color: "#12B886", fontSize: 28 }} />
         <Box>
           <Typography variant="h5" fontWeight={700}>Knowledge Base</Typography>
           <Typography variant="body2" color="text.secondary">
@@ -133,7 +133,7 @@ export default function KnowledgePage() {
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
       {uploadResult && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setUploadResult(null)}>{uploadResult}</Alert>}
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: "1px solid #e2e8f0" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: "1px solid #33383B" }}>
         <Tab label="SOP Library" />
         <Tab label="Ask a Question" />
         <Tab label="FDA 483 / Warning Letters" />
@@ -141,7 +141,7 @@ export default function KnowledgePage() {
 
       {tab === 0 && (
         <>
-          <Card sx={{ mb: 3, borderRadius: 3, border: "2px dashed #C7D2FE" }}>
+          <Card sx={{ mb: 3, borderRadius: 3, border: "2px dashed rgba(18, 184, 134, 0.16)" }}>
             <CardContent sx={{ py: 3 }}>
               <Typography variant="subtitle1" fontWeight={600} gutterBottom textAlign="center">
                 Upload SOP Document
@@ -179,7 +179,7 @@ export default function KnowledgePage() {
 
               <Box sx={{ textAlign: "center", mt: 2 }}>
                 <Button variant="contained" onClick={handleUpload} disabled={uploading || !pendingFile}
-                  sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+                  sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
                   {uploading ? "Uploading..." : "Upload & Index"}
                 </Button>
               </Box>
@@ -197,7 +197,7 @@ export default function KnowledgePage() {
               ) : (
                 <Table>
                   <TableHead>
-                    <TableRow sx={{ bgcolor: "#f8fafc" }}>
+                    <TableRow sx={{ bgcolor: "#1C1F21" }}>
                       <TableCell sx={{ fontWeight: 700 }}>SOP Name</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Version</TableCell>
                       <TableCell sx={{ fontWeight: 700 }}>Department</TableCell>
@@ -233,7 +233,7 @@ export default function KnowledgePage() {
               <TextField fullWidth size="small" value={query} onChange={(e) => setQuery(e.target.value)}
                 placeholder="e.g. What are the temperature requirements for storage?" onKeyDown={(e) => e.key === "Enter" && handleQuery()} />
               <Button variant="contained" onClick={handleQuery} disabled={querying || !query.trim()}
-                sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" }, minWidth: 100 }}>
+                sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" }, minWidth: 100 }}>
                 {querying ? <CircularProgress size={18} color="inherit" /> : <SearchIcon />}
               </Button>
             </Box>
@@ -247,14 +247,14 @@ export default function KnowledgePage() {
                   <Box key={chunk.id} sx={{ mb: 2 }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
                       <Chip label={chunk.source_filename} size="small"
-                        sx={{ bgcolor: "#EEF2FF", color: "#667eea", fontSize: "0.68rem" }} />
+                        sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#12B886", fontSize: "0.68rem" }} />
                       <Chip label={`§ ${chunk.chunk_index + 1}`} size="small" sx={{ fontSize: "0.68rem" }} />
                       {chunk.similarity !== undefined && (
                         <Chip label={`${(chunk.similarity * 100).toFixed(0)}% match`} size="small"
-                          sx={{ bgcolor: "#D1FAE5", color: "#065F46", fontSize: "0.68rem" }} />
+                          sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8", fontSize: "0.68rem" }} />
                       )}
                     </Box>
-                    <Typography variant="body2" sx={{ bgcolor: "#F9FAFB", p: 1.5, borderRadius: 2, fontSize: "0.82rem", lineHeight: 1.6 }}>
+                    <Typography variant="body2" sx={{ bgcolor: "#1C1F21", p: 1.5, borderRadius: 2, fontSize: "0.82rem", lineHeight: 1.6 }}>
                       {chunk.text}
                     </Typography>
                     {i < results.length - 1 && <Divider sx={{ mt: 2 }} />}
@@ -277,7 +277,7 @@ export default function KnowledgePage() {
               <TextField fullWidth size="small" value={fdaQuery} onChange={(e) => setFdaQuery(e.target.value)}
                 placeholder="e.g. data integrity, cleaning validation, sterility" onKeyDown={(e) => e.key === "Enter" && handleFdaSearch()} />
               <Button variant="contained" onClick={handleFdaSearch} disabled={fdaSearching || !fdaQuery.trim()}
-                sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" }, minWidth: 100 }}>
+                sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" }, minWidth: 100 }}>
                 {fdaSearching ? <CircularProgress size={18} color="inherit" /> : <SearchIcon />}
               </Button>
             </Box>
@@ -285,12 +285,12 @@ export default function KnowledgePage() {
             {fdaResults.length > 0 && (
               <Box sx={{ mt: 3 }}>
                 {fdaResults.map((obs, i) => {
-                  const rc = RISK_COLORS[obs.risk_level] || { bg: "#F3F4F6", color: "#374151" };
+                  const rc = RISK_COLORS[obs.risk_level] || { bg: "#24282A", color: "#ECE9E1" };
                   return (
                     <Box key={obs.id} sx={{ mb: 2 }}>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
                         <Chip label={obs.citation_number} size="small"
-                          sx={{ bgcolor: "#EEF2FF", color: "#667eea", fontSize: "0.68rem" }} />
+                          sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#12B886", fontSize: "0.68rem" }} />
                         {obs.facility_type && (
                           <Chip label={obs.facility_type} size="small" sx={{ fontSize: "0.68rem" }} />
                         )}
@@ -300,7 +300,7 @@ export default function KnowledgePage() {
                         <Chip label={obs.risk_level} size="small"
                           sx={{ bgcolor: rc.bg, color: rc.color, fontWeight: 700, fontSize: "0.68rem" }} />
                       </Box>
-                      <Typography variant="body2" sx={{ bgcolor: "#F9FAFB", p: 1.5, borderRadius: 2, fontSize: "0.82rem", lineHeight: 1.6 }}>
+                      <Typography variant="body2" sx={{ bgcolor: "#1C1F21", p: 1.5, borderRadius: 2, fontSize: "0.82rem", lineHeight: 1.6 }}>
                         {obs.description}
                       </Typography>
                       {i < fdaResults.length - 1 && <Divider sx={{ mt: 2 }} />}

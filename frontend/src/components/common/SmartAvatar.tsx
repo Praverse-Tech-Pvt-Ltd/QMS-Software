@@ -21,16 +21,16 @@ function stringToColor(str: string): string {
   }
   
   const colors = [
-    ["#667eea", "#764ba2"],
-    ["#f093fb", "#f5576c"],
-    ["#4facfe", "#00f2fe"],
-    ["#43e97b", "#38f9d7"],
-    ["#fa709a", "#fee140"],
-    ["#30cfd0", "#330867"],
-    ["#a8edea", "#fed6e3"],
-    ["#ff9a9e", "#fecfef"],
-    ["#ffecd2", "#fcb69f"],
-    ["#ff6e7f", "#bfe9ff"],
+    ["#12B886", "#0B7A59"],
+    ["#12B886", "#12B886"],
+    ["#12B886", "#12B886"],
+    ["#12B886", "#0B7A59"],
+    ["#12B886", "#0B7A59"],
+    ["#12B886", "#0B7A59"],
+    ["#0B7A59", "#0B7A59"],
+    ["#12B886", "#0B7A59"],
+    ["rgba(224, 169, 59, 0.16)", "#0B7A59"],
+    ["#12B886", "rgba(127, 181, 214, 0.16)"],
   ];
   
   const index = Math.abs(hash) % colors.length;
@@ -110,8 +110,8 @@ export function AvatarGroup({ users, max = 3, size = 32 }: AvatarGroupProps) {
             height: size * 0.7,
             fontSize: size * 0.3,
             fontWeight: 700,
-            bgcolor: "#F3F4F6",
-            color: "#5C6370",
+            bgcolor: "#24282A",
+            color: "#9EA5A9",
           }}
         />
       )}

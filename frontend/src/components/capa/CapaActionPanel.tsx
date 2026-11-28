@@ -53,7 +53,7 @@ export default function CapaActionPanel({
   };
 
   return (
-    <Paper elevation={0} sx={{ p: 4, borderRadius: 4, border: "1px solid #e2e8f0" }}>
+    <Paper elevation={0} sx={{ p: 4, borderRadius: 4, border: "1px solid #33383B" }}>
       {/* HEADER */}
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 4 }}>
         <Stack direction="row" spacing={2} alignItems="center">
@@ -76,10 +76,10 @@ export default function CapaActionPanel({
         A. CORRECTIVE & PREVENTIVE ACTIONS
       </Typography>
       
-      <Box sx={{ border: '1px solid #f1f5f9', borderRadius: 3, overflow: 'hidden', mb: 4 }}>
+      <Box sx={{ border: '1px solid #33383B', borderRadius: 3, overflow: 'hidden', mb: 4 }}>
         <Table size="small">
           <TableHead>
-            <TableRow sx={{ bgcolor: '#f8fafc' }}>
+            <TableRow sx={{ bgcolor: '#1C1F21' }}>
               <TableCell sx={{ fontWeight: 800, py: 2 }}>Description</TableCell>
               <TableCell sx={{ fontWeight: 800 }}>Assignee</TableCell>
               <TableCell sx={{ fontWeight: 800 }}>Due Date</TableCell>

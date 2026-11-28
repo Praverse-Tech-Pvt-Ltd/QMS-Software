@@ -56,8 +56,8 @@ export default function CommandPalette() {
         description: "Go to dashboard",
         icon: <DashboardIcon />,
         category: "navigation",
-        color: "#667eea",
-        gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+        color: "#12B886",
+        gradient: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
         action: () => {
           navigate("/");
           setOpen(false);
@@ -70,8 +70,8 @@ export default function CommandPalette() {
         description: "Browse documents",
         icon: <DescriptionIcon />,
         category: "navigation",
-        color: "#4facfe",
-        gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+        color: "#12B886",
+        gradient: "linear-gradient(135deg, #12B886 0%, #12B886 100%)",
         action: () => {
           navigate("/dms");
           setOpen(false);
@@ -84,8 +84,8 @@ export default function CommandPalette() {
         description: "View deviations",
         icon: <BugReportIcon />,
         category: "navigation",
-        color: "#f5576c",
-        gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+        color: "#12B886",
+        gradient: "linear-gradient(135deg, #12B886 0%, #12B886 100%)",
         action: () => {
           navigate("/deviations");
           setOpen(false);
@@ -98,8 +98,8 @@ export default function CommandPalette() {
         description: "Corrective & Preventive Actions",
         icon: <AssessmentIcon />,
         category: "navigation",
-        color: "#fa709a",
-        gradient: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
+        color: "#12B886",
+        gradient: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
         action: () => {
           navigate("/capa");
           setOpen(false);
@@ -112,8 +112,8 @@ export default function CommandPalette() {
         description: "Manage change requests",
         icon: <ChangeCircleIcon />,
         category: "navigation",
-        color: "#a18cd1",
-        gradient: "linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)",
+        color: "#12B886",
+        gradient: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
         action: () => {
           navigate("/change-control");
           setOpen(false);
@@ -126,8 +126,8 @@ export default function CommandPalette() {
         description: "Training management",
         icon: <SchoolIcon />,
         category: "navigation",
-        color: "#30cfd0",
-        gradient: "linear-gradient(135deg, #30cfd0 0%, #330867 100%)",
+        color: "#12B886",
+        gradient: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
         action: () => {
           navigate("/training");
           setOpen(false);
@@ -140,8 +140,8 @@ export default function CommandPalette() {
         description: "Application settings",
         icon: <SettingsIcon />,
         category: "navigation",
-        color: "#84fab0",
-        gradient: "linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)",
+        color: "#12B886",
+        gradient: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
         action: () => {
           navigate("/settings");
           setOpen(false);
@@ -221,7 +221,7 @@ export default function CommandPalette() {
           borderRadius: 4,
           overflow: "hidden",
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-          background: "#ffffff",
+          background: "#141617",
         },
       }}
       BackdropProps={{
@@ -241,7 +241,7 @@ export default function CommandPalette() {
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <SearchIcon sx={{ color: "#667eea", fontSize: 28 }} />
+            <SearchIcon sx={{ color: "#12B886", fontSize: 28 }} />
             <TextField
               fullWidth
               autoFocus
@@ -256,7 +256,7 @@ export default function CommandPalette() {
                     border: "none",
                   },
                   "& input::placeholder": {
-                    color: "#94a3b8",
+                    color: "#8C9398",
                     opacity: 1,
                   },
                 },
@@ -284,16 +284,16 @@ export default function CommandPalette() {
                     width: 64,
                     height: 64,
                     borderRadius: "50%",
-                    background: alpha("#667eea", 0.1),
+                    background: alpha("#12B886", 0.1),
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <SearchIcon sx={{ fontSize: 32, color: alpha("#667eea", 0.5) }} />
+                  <SearchIcon sx={{ fontSize: 32, color: alpha("#12B886", 0.5) }} />
                 </Box>
                 <Box>
-                  <Typography variant="body1" fontWeight={600} color="#1e293b" gutterBottom>
+                  <Typography variant="body1" fontWeight={600} color="#ECE9E1" gutterBottom>
                     No results found
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -313,8 +313,8 @@ export default function CommandPalette() {
                     mb: 1,
                     p: 2,
                     border: "2px solid transparent",
-                    background: index === selectedIndex ? alpha(cmd.color || "#667eea", 0.08) : "transparent",
-                    borderColor: index === selectedIndex ? alpha(cmd.color || "#667eea", 0.3) : "transparent",
+                    background: index === selectedIndex ? alpha(cmd.color || "#12B886", 0.08) : "transparent",
+                    borderColor: index === selectedIndex ? alpha(cmd.color || "#12B886", 0.3) : "transparent",
                     transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                     position: "relative",
                     overflow: "hidden",
@@ -325,15 +325,15 @@ export default function CommandPalette() {
                       top: 0,
                       bottom: 0,
                       width: "4px",
-                      background: cmd.gradient || "#667eea",
+                      background: cmd.gradient || "#12B886",
                       opacity: index === selectedIndex ? 1 : 0,
                       transition: "opacity 0.2s ease",
                     },
                     "&:hover": {
-                      background: alpha(cmd.color || "#667eea", 0.08),
-                      borderColor: alpha(cmd.color || "#667eea", 0.3),
+                      background: alpha(cmd.color || "#12B886", 0.08),
+                      borderColor: alpha(cmd.color || "#12B886", 0.3),
                       transform: "translateX(4px)",
-                      boxShadow: `0 4px 12px ${alpha(cmd.color || "#667eea", 0.15)}`,
+                      boxShadow: `0 4px 12px ${alpha(cmd.color || "#12B886", 0.15)}`,
                       "&::before": {
                         opacity: 1,
                       },
@@ -341,7 +341,7 @@ export default function CommandPalette() {
                         background: cmd.gradient,
                         transform: "scale(1.1) rotate(5deg)",
                         "& svg": {
-                          color: "#ffffff",
+                          color: "#06261C",
                         },
                       },
                       "& .command-arrow": {
@@ -357,14 +357,14 @@ export default function CommandPalette() {
                       width: 40,
                       height: 40,
                       borderRadius: 2,
-                      background: alpha(cmd.color || "#667eea", 0.1),
+                      background: alpha(cmd.color || "#12B886", 0.1),
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                       mr: 2,
                       transition: "all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
                       "& svg": {
-                        color: cmd.color || "#667eea",
+                        color: cmd.color || "#12B886",
                         transition: "color 0.3s ease",
                       },
                     }}
@@ -373,7 +373,7 @@ export default function CommandPalette() {
                   </Box>
                   <ListItemText
                     primary={
-                      <Typography variant="body1" fontWeight={600} color="#1e293b">
+                      <Typography variant="body1" fontWeight={600} color="#ECE9E1">
                         {cmd.title}
                       </Typography>
                     }

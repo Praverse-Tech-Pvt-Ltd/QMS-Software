@@ -253,7 +253,7 @@ export default function DmsDetailPage() {
                   }
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#f8fafc",
+                      bgcolor: "#1C1F21",
                       borderRadius: 3,
                     },
                   }}
@@ -267,7 +267,7 @@ export default function DmsDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#f8fafc",
+                      bgcolor: "#1C1F21",
                       borderRadius: 3,
                     },
                   }}
@@ -282,7 +282,7 @@ export default function DmsDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#f8fafc",
+                      bgcolor: "#1C1F21",
                       borderRadius: 3,
                     },
                   }}
@@ -303,7 +303,7 @@ export default function DmsDetailPage() {
               <Stack direction="row" spacing={1.5} alignItems="center">
                 <Box
                   sx={{
-                    bgcolor: alpha("#4f46e5", 0.1),
+                    bgcolor: alpha("#12B886", 0.1),
                     p: 1,
                     borderRadius: 2,
                     display: "flex",

@@ -14,17 +14,17 @@ import AuditTrailDrawer from "../../components/common/AuditTrailDrawer";
 
 const STATUS_ORDER = ["pending", "qualified", "conditional", "suspended", "disqualified"];
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  pending: { bg: "#FEF3C7", color: "#92400E" },
-  qualified: { bg: "#D1FAE5", color: "#065F46" },
-  conditional: { bg: "#EEF2FF", color: "#667eea" },
-  suspended: { bg: "#FFEDD5", color: "#9A3412" },
-  disqualified: { bg: "#FEE2E2", color: "#991B1B" },
+  pending: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  qualified: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
+  conditional: { bg: "rgba(18, 184, 134, 0.16)", color: "#12B886" },
+  suspended: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  disqualified: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
 };
 const EXPIRY_COLORS: Record<string, { bg: string; color: string }> = {
-  valid: { bg: "#D1FAE5", color: "#065F46" },
-  expiring_soon: { bg: "#FEF3C7", color: "#92400E" },
-  expired: { bg: "#FEE2E2", color: "#991B1B" },
-  not_qualified: { bg: "#F3F4F6", color: "#374151" },
+  valid: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
+  expiring_soon: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  expired: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
+  not_qualified: { bg: "#24282A", color: "#ECE9E1" },
 };
 
 function buildSteps(record: SupplierRecord): WorkflowStep[] {
@@ -81,7 +81,7 @@ export default function SupplierDetailPage() {
   if (error) return <Alert severity="error" sx={{ m: 3 }}>{error}</Alert>;
   if (!record) return null;
 
-  const statusStyle = STATUS_COLORS[record.status] || { bg: "#F3F4F6", color: "#374151" };
+  const statusStyle = STATUS_COLORS[record.status] || { bg: "#24282A", color: "#ECE9E1" };
   const expiryStyle = EXPIRY_COLORS[record.expiry_status || "not_qualified"];
   const nextActions: Record<string, string[]> = {
     pending: ["qualified", "disqualified"],
@@ -108,14 +108,14 @@ export default function SupplierDetailPage() {
         {available.map((action) => (
           <Button key={action} variant={action === "qualified" ? "contained" : "outlined"}
             onClick={() => handleTransition(action)} disabled={transitioning}
-            sx={action === "qualified" ? { bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }
-              : action === "disqualified" ? { color: "#EF4444", borderColor: "#EF4444" } : {}}>
+            sx={action === "qualified" ? { bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }
+              : action === "disqualified" ? { color: "#F0614F", borderColor: "#F0614F" } : {}}>
             {action.charAt(0).toUpperCase() + action.slice(1)}
           </Button>
         ))}
       </Box>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #e2e8f0" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #33383B" }}>
         <Tab label="Summary" />
         <Tab label={`Scorecards (${scorecards.length})`} />
         <Tab label="Workflow" />
@@ -165,7 +165,7 @@ export default function SupplierDetailPage() {
           ) : (
             <Table>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f8fafc" }}>
+                <TableRow sx={{ bgcolor: "#1C1F21" }}>
                   <TableCell sx={{ fontWeight: 700 }}>Period</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Quality</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Delivery</TableCell>
@@ -182,7 +182,7 @@ export default function SupplierDetailPage() {
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                           <LinearProgress variant="determinate" value={score}
                             sx={{ width: 60, height: 6, borderRadius: 3,
-                              "& .MuiLinearProgress-bar": { bgcolor: score >= 80 ? "#10B981" : score >= 60 ? "#F59E0B" : "#EF4444" } }} />
+                              "& .MuiLinearProgress-bar": { bgcolor: score >= 80 ? "#12B886" : score >= 60 ? "#E0A93B" : "#F0614F" } }} />
                           <Typography variant="caption">{score}%</Typography>
                         </Box>
                       </TableCell>

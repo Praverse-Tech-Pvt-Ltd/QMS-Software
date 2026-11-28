@@ -46,8 +46,8 @@ export default function EmptyState({
           height: variant === "minimal" ? 64 : 96,
           borderRadius: variant === "illustrated" ? "50%" : 4,
           background: variant === "illustrated" 
-            ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
-            : "#F3F4F6",
+            ? "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)"
+            : "#24282A",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -70,7 +70,7 @@ export default function EmptyState({
           <FolderOpenOutlinedIcon 
             sx={{ 
               fontSize: variant === "minimal" ? 32 : 48, 
-              color: variant === "illustrated" ? "#FFFFFF" : "#858D96",
+              color: variant === "illustrated" ? "#141617" : "#8C9398",
             }} 
           />
         )}
@@ -80,12 +80,12 @@ export default function EmptyState({
       <Typography
         variant="h6"
         sx={{
-          color: variant === "illustrated" ? "transparent" : "#2D3339",
+          color: variant === "illustrated" ? "transparent" : "#24282A",
           fontWeight: 700,
           mb: 1,
           fontSize: variant === "minimal" ? "1rem" : "1.25rem",
           ...(variant === "illustrated" && {
-            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            background: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
           }),
@@ -99,7 +99,7 @@ export default function EmptyState({
         <Typography
           variant="body2"
           sx={{
-            color: "#858D96",
+            color: "#8C9398",
             mb: 3,
             maxWidth: 450,
             mx: "auto",
@@ -118,7 +118,7 @@ export default function EmptyState({
           startIcon={<AddOutlinedIcon />}
           onClick={onAction}
           sx={{
-            bgcolor: "#6366F1",
+            bgcolor: "#12B886",
             px: 3,
             py: 1.2,
             borderRadius: 2,
@@ -127,7 +127,7 @@ export default function EmptyState({
             boxShadow: "0 4px 12px rgba(99, 102, 241, 0.25)",
             transition: transitions.button.default,
             "&:hover": {
-              bgcolor: "#4F46E5",
+              bgcolor: "#12B886",
               transform: "translateY(-2px)",
               boxShadow: "0 6px 20px rgba(99, 102, 241, 0.35)",
             },

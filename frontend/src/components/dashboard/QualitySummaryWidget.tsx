@@ -21,9 +21,9 @@ export default function QualitySummaryWidget() {
   }, []);
 
   const cards = [
-    { label: "Open Deviations", key: "deviations", icon: <ReportProblemOutlinedIcon color="error" />, color: "#fee2e2" },
-    { label: "Pending CAPAs", key: "capas", icon: <FactCheckOutlinedIcon color="warning" />, color: "#fef3c7" },
-    { label: "Active Changes", key: "changes", icon: <PublishedWithChangesOutlinedIcon color="primary" />, color: "#e0e7ff" },
+    { label: "Open Deviations", key: "deviations", icon: <ReportProblemOutlinedIcon color="error" />, color: "#F0614F" },
+    { label: "Pending CAPAs", key: "capas", icon: <FactCheckOutlinedIcon color="warning" />, color: "#E0A93B" },
+    { label: "Active Changes", key: "changes", icon: <PublishedWithChangesOutlinedIcon color="primary" />, color: "#12B886" },
   ];
 
   if (loading) return <Skeleton variant="rectangular" height={140} sx={{ borderRadius: 4 }} />;

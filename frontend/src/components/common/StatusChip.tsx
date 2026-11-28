@@ -5,29 +5,29 @@ import { transitions } from "../../theme/motion";
 const getStatusStyle = (status: QmsStatus) => {
   const styles: Record<QmsStatus, { bgcolor: string; color: string; borderColor: string }> = {
     Draft: {
-      bgcolor: "#F3F4F6",
-      color: "#5C6370",
-      borderColor: "#E9ECEF",
+      bgcolor: "#24282A",
+      color: "#9EA5A9",
+      borderColor: "#33383B",
     },
     "In Review": {
-      bgcolor: "#FEF3C7",
-      color: "#B45309",
-      borderColor: "#FCD34D",
+      bgcolor: "rgba(224, 169, 59, 0.16)",
+      color: "#E0A93B",
+      borderColor: "rgba(224, 169, 59, 0.16)",
     },
     Approved: {
-      bgcolor: "#D4EDDA",
-      color: "#0A8754",
-      borderColor: "#6EE7B7",
+      bgcolor: "rgba(18, 184, 134, 0.16)",
+      color: "#7FF0C8",
+      borderColor: "#12B886",
     },
     Effective: {
-      bgcolor: "#D4EDDA",
-      color: "#047857",
-      borderColor: "#6EE7B7",
+      bgcolor: "rgba(18, 184, 134, 0.16)",
+      color: "#7FF0C8",
+      borderColor: "#12B886",
     },
     Closed: {
-      bgcolor: "#F3F4F6",
-      color: "#374151",
-      borderColor: "#D1D5DB",
+      bgcolor: "#24282A",
+      color: "#ECE9E1",
+      borderColor: "#33383B",
     },
   };
   return styles[status] || styles.Draft;

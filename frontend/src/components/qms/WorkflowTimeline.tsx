@@ -27,15 +27,15 @@ export default function WorkflowTimeline({ currentStatus, steps }: WorkflowTimel
     <Paper sx={{ 
         p: 2.5, 
         borderRadius: 3, 
-        border: "1px solid #e2e8f0", 
-        background: "linear-gradient(to bottom, #ffffff, #fafafa)",
+        border: "1px solid #33383B", 
+        background: "linear-gradient(to bottom, #141617, #1C1F21)",
         boxShadow: '0 1px 2px rgba(0,0,0,0.05)'
     }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 900, mb: 3, color: '#475569', textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.05em' }}>
+      <Typography variant="subtitle2" sx={{ fontWeight: 900, mb: 3, color: '#9EA5A9', textTransform: 'uppercase', fontSize: '0.7rem', letterSpacing: '0.05em' }}>
         Workflow Progress
       </Typography>
 
-      <Stepper activeStep={activeStep} orientation="vertical" connector={<Box sx={{ ml: 1.5, borderLeft: '1px solid #e2e8f0', height: 20 }} />}>
+      <Stepper activeStep={activeStep} orientation="vertical" connector={<Box sx={{ ml: 1.5, borderLeft: '1px solid #33383B', height: 20 }} />}>
         {steps.map((step, idx) => {
           const isCurrent = idx === activeStep;
           const isCompleted = idx < activeStep;
@@ -46,8 +46,8 @@ export default function WorkflowTimeline({ currentStatus, steps }: WorkflowTimel
                 error={normalizedStatus === "REJECTED" && isCurrent}
                 StepIconProps={{
                     sx: { 
-                        '&.Mui-active': { color: '#4f46e5' },
-                        '&.Mui-completed': { color: '#10b981' }
+                        '&.Mui-active': { color: '#12B886' },
+                        '&.Mui-completed': { color: '#12B886' }
                     }
                 }}
               >
@@ -55,7 +55,7 @@ export default function WorkflowTimeline({ currentStatus, steps }: WorkflowTimel
                     variant="body2" 
                     sx={{ 
                         fontWeight: isCurrent ? 800 : 500,
-                        color: isCurrent ? '#0f172a' : isCompleted ? '#64748b' : '#94a3b8'
+                        color: isCurrent ? '#ECE9E1' : isCompleted ? '#8C9398' : '#8C9398'
                     }}
                 >
                   {step.label}
@@ -66,9 +66,9 @@ export default function WorkflowTimeline({ currentStatus, steps }: WorkflowTimel
         })}
       </Stepper>
 
-      <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed #e2e8f0' }}>
+      <Box sx={{ mt: 3, pt: 2, borderTop: '1px dashed #33383B' }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="caption" sx={{ fontWeight: 700, color: '#64748b' }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: '#9EA5A9' }}>
               CURRENT STATUS:
             </Typography>
             <Chip 

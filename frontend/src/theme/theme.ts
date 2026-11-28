@@ -1,5 +1,5 @@
 import { createTheme, type Shadows } from "@mui/material/styles";
-import { color, fontFamily, radius, transition } from "./tokens";
+import { color, fontDisplay, fontFamily, fontMono, palette, radius, transition } from "./tokens";
 
 declare module "@mui/material/styles" {
   interface Palette {
@@ -13,46 +13,43 @@ declare module "@mui/material/styles" {
   }
 }
 
-// Flat by default: borders carry structure. Only floating layers (menus,
-// popovers, dialogs) get a real shadow.
-const floating = "0 1px 2px rgba(24, 26, 32, 0.06), 0 8px 24px -4px rgba(24, 26, 32, 0.14)";
-const shadows = [
-  "none",
-  "0 1px 2px rgba(24, 26, 32, 0.05)",
-  "0 1px 3px rgba(24, 26, 32, 0.07)",
-  "0 2px 6px -1px rgba(24, 26, 32, 0.08)",
-  "0 4px 10px -2px rgba(24, 26, 32, 0.10)",
-  ...Array(20).fill(floating),
-] as Shadows;
+// Depth comes from light, not shadows: a 1px lit edge on top, darker toward the foot.
+// Only floating layers (menus, popovers, dialogs) get a real shadow.
+const floating = "0 12px 32px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(236, 233, 225, 0.06)";
+const shadows = ["none", ...Array(24).fill(floating)] as Shadows;
+
+const hoverWash = "rgba(236, 233, 225, 0.05)";
 
 export const theme = createTheme({
   palette: {
-    mode: "light",
-    primary: { main: color.accent, dark: color.accentHover, light: color.accentSoft, contrastText: "#FFFFFF" },
-    secondary: { main: color.textSecondary, contrastText: "#FFFFFF" },
-    success: { main: color.success, light: color.successSoft, contrastText: "#FFFFFF" },
-    warning: { main: color.warning, light: color.warningSoft, contrastText: "#FFFFFF" },
-    error: { main: color.error, light: color.errorSoft, contrastText: "#FFFFFF" },
-    info: { main: color.info, light: color.infoSoft, contrastText: "#FFFFFF" },
+    mode: "dark",
+    primary: { main: color.accent, dark: palette.emeraldDark, light: color.accentHover, contrastText: color.onAccent },
+    secondary: { main: color.textSecondary, contrastText: palette.void },
+    success: { main: color.success, light: color.successSoft, contrastText: color.onAccent },
+    warning: { main: color.warning, light: color.warningSoft, contrastText: palette.void },
+    error: { main: color.error, light: color.errorSoft, contrastText: palette.void },
+    info: { main: color.info, light: color.infoSoft, contrastText: palette.void },
     background: { default: color.canvas, paper: color.surface, subtle: color.sidebar },
-    text: { primary: color.ink, secondary: color.textSecondary, disabled: "#9A9CA1" },
+    text: { primary: color.ink, secondary: color.textSecondary, disabled: "#5E6569" },
     divider: color.border,
     action: {
-      hover: "rgba(24, 26, 32, 0.04)",
+      hover: hoverWash,
       selected: color.accentSoft,
-      focus: "rgba(65, 71, 180, 0.12)",
+      focus: "rgba(18, 184, 134, 0.18)",
+      disabledBackground: palette.slab,
+      disabled: "#5E6569",
     },
     grey: {
-      50: "#FAF9F7",
-      100: color.canvas,
-      200: color.border,
-      300: color.borderStrong,
-      400: "#8C8E93",
-      500: color.textMuted,
-      600: color.textSecondary,
-      700: "#33353B",
-      800: "#24262C",
-      900: color.ink,
+      50: palette.ivory,
+      100: "#D9D6CE",
+      200: palette.mute,
+      300: palette.steel,
+      400: "#6C7377",
+      500: "#5E6569",
+      600: "#454B4F",
+      700: palette.edge,
+      800: palette.slab,
+      900: palette.obs,
     },
   },
   shape: { borderRadius: radius.control },
@@ -60,19 +57,27 @@ export const theme = createTheme({
   typography: {
     fontFamily,
     htmlFontSize: 16,
-    h1: { fontSize: "2rem", fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.015em" },
-    h2: { fontSize: "1.75rem", fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" },
-    h3: { fontSize: "1.5rem", fontWeight: 600, lineHeight: 1.3, letterSpacing: "-0.01em" },
-    h4: { fontSize: "1.5rem", fontWeight: 600, lineHeight: 1.3, letterSpacing: "-0.01em", color: color.ink },
-    h5: { fontSize: "1.25rem", fontWeight: 600, lineHeight: 1.35, color: color.ink },
+    // Michroma is reserved for the wordmark, page titles and hero numbers.
+    h1: { fontFamily: fontDisplay, fontSize: "1.875rem", fontWeight: 400, lineHeight: 1.15, letterSpacing: "0.02em" },
+    h2: { fontFamily: fontDisplay, fontSize: "1.5rem", fontWeight: 400, lineHeight: 1.2, letterSpacing: "0.02em" },
+    h3: { fontFamily: fontDisplay, fontSize: "1.25rem", fontWeight: 400, lineHeight: 1.25, letterSpacing: "0.02em" },
+    h4: { fontFamily: fontDisplay, fontSize: "1.25rem", fontWeight: 400, lineHeight: 1.3, letterSpacing: "0.02em", color: color.ink },
+    h5: { fontSize: "1.125rem", fontWeight: 600, lineHeight: 1.35, color: color.ink },
     h6: { fontSize: "1rem", fontWeight: 600, lineHeight: 1.4, color: color.ink },
     subtitle1: { fontSize: "0.875rem", fontWeight: 600, lineHeight: 1.45, color: color.ink },
     subtitle2: { fontSize: "0.8125rem", fontWeight: 600, lineHeight: 1.45, color: color.ink },
     body1: { fontSize: "0.875rem", lineHeight: 1.55, color: color.textSecondary },
     body2: { fontSize: "0.8125rem", lineHeight: 1.5, color: color.textSecondary },
     caption: { fontSize: "0.75rem", fontWeight: 500, lineHeight: 1.4, color: color.textMuted },
-    overline: { fontSize: "0.6875rem", fontWeight: 600, lineHeight: 1.4, letterSpacing: "0.06em", color: color.textMuted },
-    button: { fontSize: "0.8125rem", fontWeight: 600, textTransform: "none", letterSpacing: 0 },
+    overline: {
+      fontFamily: fontMono,
+      fontSize: "0.625rem",
+      fontWeight: 500,
+      lineHeight: 1.4,
+      letterSpacing: "0.16em",
+      color: color.textMuted,
+    },
+    button: { fontSize: "0.8125rem", fontWeight: 600, textTransform: "none", letterSpacing: "0.01em" },
   },
   transitions: {
     easing: {
@@ -94,9 +99,19 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        body: { backgroundColor: color.canvas, color: color.ink },
+        body: {
+          backgroundColor: color.canvas,
+          color: color.ink,
+          // One overhead light source: faint emerald glow from the top-right.
+          backgroundImage: `radial-gradient(900px 420px at 85% -8%, rgba(18, 184, 134, 0.10), transparent 70%)`,
+          backgroundRepeat: "no-repeat",
+          backgroundAttachment: "fixed",
+        },
         "*:focus-visible": { outline: `2px solid ${color.accent}`, outlineOffset: 2 },
+        "::selection": { backgroundColor: "rgba(18, 184, 134, 0.35)", color: palette.ivory },
         "table, .MuiTableCell-root": { fontVariantNumeric: "tabular-nums" },
+        // Dark scrollbars so native chrome does not flash light slabs.
+        "*": { scrollbarColor: `${palette.edge} ${palette.obs}`, scrollbarWidth: "thin" },
         "@media (prefers-reduced-motion: reduce)": {
           "*, *::before, *::after": {
             animationDuration: "0.01ms !important",
@@ -114,21 +129,25 @@ export const theme = createTheme({
         root: {
           borderRadius: radius.control,
           minHeight: 36,
-          padding: "6px 14px",
-          transition: transition(),
+          padding: "6px 16px",
+          transition: transition(["background-color", "border-color", "color", "box-shadow"]),
           "&:focus-visible": { outline: `2px solid ${color.accent}`, outlineOffset: 2 },
         },
-        sizeSmall: { minHeight: 30, padding: "4px 10px", fontSize: "0.75rem" },
-        sizeLarge: { minHeight: 42, padding: "8px 18px", fontSize: "0.875rem" },
-        contained: { "&:hover": { backgroundColor: color.accentHover } },
+        sizeSmall: { minHeight: 30, padding: "4px 12px", fontSize: "0.75rem" },
+        sizeLarge: { minHeight: 42, padding: "8px 20px", fontSize: "0.875rem" },
+        contained: {
+          "&:hover": { backgroundColor: color.accentHover, boxShadow: "0 0 18px rgba(18, 184, 134, 0.35)" },
+          "&.Mui-disabled": { backgroundColor: palette.slab2, color: "#5E6569" },
+        },
+        containedInherit: { backgroundColor: palette.slab2, color: color.ink, "&:hover": { backgroundColor: palette.edge, boxShadow: "none" } },
         outlined: {
           borderColor: color.borderStrong,
           color: color.ink,
-          backgroundColor: color.surface,
-          "&:hover": { borderColor: color.textMuted, backgroundColor: color.canvas },
+          backgroundColor: "transparent",
+          "&:hover": { borderColor: palette.steel, backgroundColor: hoverWash },
         },
-        outlinedPrimary: { color: color.accent },
-        text: { "&:hover": { backgroundColor: "rgba(24, 26, 32, 0.05)" } },
+        outlinedPrimary: { color: color.accent, borderColor: "rgba(18, 184, 134, 0.5)", "&:hover": { borderColor: color.accent, backgroundColor: color.accentSoft } },
+        text: { "&:hover": { backgroundColor: hoverWash } },
       },
     },
     MuiIconButton: {
@@ -137,7 +156,7 @@ export const theme = createTheme({
           borderRadius: radius.control,
           color: color.textSecondary,
           transition: transition(),
-          "&:hover": { backgroundColor: "rgba(24, 26, 32, 0.06)", color: color.ink },
+          "&:hover": { backgroundColor: hoverWash, color: color.ink },
         },
       },
     },
@@ -152,29 +171,53 @@ export const theme = createTheme({
     MuiCard: {
       defaultProps: { elevation: 0 },
       styleOverrides: {
-        root: { border: `1px solid ${color.border}`, borderRadius: radius.control + 2, boxShadow: "none" },
+        root: {
+          border: `1px solid ${color.border}`,
+          borderRadius: radius.control,
+          boxShadow: "none",
+          // Lit top edge: the only "shadow" a slab gets.
+          backgroundImage: "linear-gradient(180deg, rgba(236, 233, 225, 0.04) 0, transparent 2px)",
+        },
       },
     },
-    MuiCardContent: { styleOverrides: { root: { padding: 16, "&:last-child": { paddingBottom: 16 } } } },
-    MuiMenu: { styleOverrides: { paper: { border: `1px solid ${color.border}` } } },
-    MuiPopover: { styleOverrides: { paper: { border: `1px solid ${color.border}` } } },
-    MuiDialog: { styleOverrides: { paper: { border: "none", borderRadius: radius.control + 4 } } },
-    MuiDrawer: { styleOverrides: { paper: { backgroundColor: color.surface, borderColor: color.border } } },
+    MuiCardContent: { styleOverrides: { root: { padding: 20, "&:last-child": { paddingBottom: 20 } } } },
+    MuiMenu: { styleOverrides: { paper: { border: `1px solid ${color.border}`, backgroundColor: palette.slab } } },
+    MuiPopover: { styleOverrides: { paper: { border: `1px solid ${color.border}`, backgroundColor: palette.slab } } },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: { fontSize: "0.8125rem", "&.Mui-selected": { backgroundColor: color.accentSoft }, "&:hover": { backgroundColor: hoverWash } },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: { border: `1px solid ${color.borderStrong}`, borderRadius: radius.control, backgroundColor: palette.slab },
+      },
+    },
+    MuiBackdrop: { styleOverrides: { root: { backgroundColor: "rgba(5, 6, 6, 0.72)" } } },
+    MuiDrawer: { styleOverrides: { paper: { backgroundColor: color.sidebar, borderColor: color.border, backgroundImage: "none" } } },
     MuiAppBar: {
       defaultProps: { elevation: 0, color: "inherit" },
-      styleOverrides: { root: { backgroundColor: color.surface, borderBottom: `1px solid ${color.border}` } },
+      styleOverrides: {
+        root: {
+          backgroundColor: color.surface,
+          backgroundImage: "linear-gradient(180deg, #1E2123, #16181A)",
+          borderBottom: `1px solid ${color.border}`,
+        },
+      },
     },
     MuiTableContainer: { styleOverrides: { root: { backgroundColor: color.surface } } },
     MuiTableCell: {
       styleOverrides: {
-        root: { borderBottom: `1px solid ${color.border}`, padding: "8px 12px", fontSize: "0.8125rem", color: color.textSecondary },
+        root: { borderBottom: `1px solid ${palette.edgeSoft}`, padding: "9px 12px", fontSize: "0.8125rem", color: color.textSecondary },
         head: {
-          fontSize: "0.6875rem",
-          fontWeight: 600,
+          fontFamily: fontMono,
+          fontSize: "0.625rem",
+          fontWeight: 500,
           textTransform: "uppercase",
-          letterSpacing: "0.06em",
+          letterSpacing: "0.14em",
           color: color.textMuted,
-          backgroundColor: color.canvas,
+          backgroundColor: palette.slab,
+          borderBottom: `1px solid ${color.border}`,
           whiteSpace: "nowrap",
         },
         sizeSmall: { padding: "6px 12px" },
@@ -184,7 +227,7 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           transition: transition(["background-color"]),
-          "&.MuiTableRow-hover:hover": { backgroundColor: "rgba(24, 26, 32, 0.03)" },
+          "&.MuiTableRow-hover:hover": { backgroundColor: "rgba(18, 184, 134, 0.05)" },
           "&:last-child td": { borderBottom: 0 },
         },
       },
@@ -195,17 +238,19 @@ export const theme = createTheme({
         sizeSmall: { height: 22, fontSize: "0.6875rem" },
         label: { paddingLeft: 8, paddingRight: 8 },
         outlined: { borderColor: color.borderStrong },
+        filled: { backgroundColor: palette.slab2 },
       },
     },
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          backgroundColor: color.surface,
+          backgroundColor: palette.slab,
           fontSize: "0.875rem",
           transition: transition(["border-color", "box-shadow"]),
-          "& .MuiOutlinedInput-notchedOutline": { borderColor: color.borderStrong },
-          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: color.textMuted },
-          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: color.accent, borderWidth: 2 },
+          "& .MuiOutlinedInput-notchedOutline": { borderColor: color.border },
+          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: palette.steel },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: color.accent, borderWidth: 1 },
+          "&.Mui-focused": { boxShadow: "0 0 0 3px rgba(18, 184, 134, 0.18)" },
           "&.Mui-error .MuiOutlinedInput-notchedOutline": { borderColor: color.error },
         },
         input: { padding: "9px 12px" },
@@ -228,14 +273,14 @@ export const theme = createTheme({
     MuiTabs: {
       styleOverrides: {
         root: { minHeight: 40, borderBottom: `1px solid ${color.border}` },
-        indicator: { height: 2, backgroundColor: color.accent },
+        indicator: { height: 2, backgroundColor: color.accent, boxShadow: `0 0 12px ${color.accent}` },
       },
     },
     MuiTab: {
       styleOverrides: {
         root: {
           minHeight: 40,
-          padding: "8px 12px",
+          padding: "8px 14px",
           fontSize: "0.8125rem",
           fontWeight: 500,
           color: color.textSecondary,
@@ -245,18 +290,27 @@ export const theme = createTheme({
       },
     },
     MuiTooltip: {
-      styleOverrides: { tooltip: { backgroundColor: color.ink, fontSize: "0.75rem", fontWeight: 500, borderRadius: 4 } },
+      styleOverrides: {
+        tooltip: {
+          backgroundColor: palette.slab2,
+          color: color.ink,
+          border: `1px solid ${color.borderStrong}`,
+          fontSize: "0.75rem",
+          fontWeight: 500,
+          borderRadius: 2,
+        },
+      },
     },
     MuiLinearProgress: {
-      styleOverrides: { root: { borderRadius: 2, backgroundColor: color.border }, bar: { borderRadius: 2 } },
+      styleOverrides: { root: { borderRadius: 0, backgroundColor: palette.slab2 }, bar: { borderRadius: 0 } },
     },
     MuiAlert: {
       styleOverrides: {
-        root: { borderRadius: radius.control, fontSize: "0.8125rem", alignItems: "flex-start" },
-        standardSuccess: { backgroundColor: color.successSoft, color: color.success },
-        standardWarning: { backgroundColor: color.warningSoft, color: color.warning },
-        standardError: { backgroundColor: color.errorSoft, color: color.error },
-        standardInfo: { backgroundColor: color.infoSoft, color: color.info },
+        root: { borderRadius: radius.control, fontSize: "0.8125rem", alignItems: "flex-start", border: `1px solid ${color.border}` },
+        standardSuccess: { backgroundColor: color.successSoft, color: color.success, borderColor: "rgba(18, 184, 134, 0.4)" },
+        standardWarning: { backgroundColor: color.warningSoft, color: color.warning, borderColor: "rgba(224, 169, 59, 0.4)" },
+        standardError: { backgroundColor: color.errorSoft, color: color.error, borderColor: "rgba(240, 97, 79, 0.4)" },
+        standardInfo: { backgroundColor: color.infoSoft, color: color.info, borderColor: "rgba(127, 181, 214, 0.4)" },
       },
     },
     MuiDivider: { styleOverrides: { root: { borderColor: color.border } } },

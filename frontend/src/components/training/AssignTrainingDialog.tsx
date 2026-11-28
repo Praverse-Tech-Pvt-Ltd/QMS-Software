@@ -121,7 +121,7 @@ export default function AssignTrainingDialog({
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 4, p: 1 } }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2, pt: 3 }}>
-        <Box sx={{ bgcolor: alpha("#4F46E5", 0.1), color: "#4F46E5", p: 1, borderRadius: 2, display: 'flex' }}>
+        <Box sx={{ bgcolor: alpha("#12B886", 0.1), color: "#12B886", p: 1, borderRadius: 2, display: 'flex' }}>
             <PersonAddAlt1Icon />
         </Box>
         <Box>
@@ -149,7 +149,7 @@ export default function AssignTrainingDialog({
               value={selectedPlanId}
               onChange={(e) => setSelectedPlanId(Number(e.target.value))}
               disabled={!!planId}
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#f8fafc' } }}
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#1C1F21' } }}
             >
               {plans.map((plan) => (
                 <MenuItem key={plan.id} value={plan.id}>
@@ -168,7 +168,7 @@ export default function AssignTrainingDialog({
               required
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(Number(e.target.value))}
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#f8fafc' } }}
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#1C1F21' } }}
             >
               {users.map((user) => (
                 <MenuItem key={user.id} value={user.id}>
@@ -191,7 +191,7 @@ export default function AssignTrainingDialog({
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
               helperText="Trainee must certify completion before this date to remain compliant."
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#f8fafc' } }}
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#1C1F21' } }}
             />
           </Stack>
         )}
@@ -206,7 +206,7 @@ export default function AssignTrainingDialog({
           onClick={handleAssign} 
           disabled={loading || !selectedPlanId || !selectedUserId || !dueDate}
           sx={{ 
-            bgcolor: "#4F46E5", 
+            bgcolor: "#12B886", 
             fontWeight: 800, 
             px: 4,
             borderRadius: 2.5,

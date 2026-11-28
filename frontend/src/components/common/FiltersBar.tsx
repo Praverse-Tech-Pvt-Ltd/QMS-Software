@@ -38,8 +38,8 @@ export default function FiltersBar({
         p: 2.5,
         mb: 3,
         borderRadius: 3,
-        border: "1px solid #E9ECEF",
-        bgcolor: "#FFFFFF",
+        border: "1px solid #33383B",
+        bgcolor: "#141617",
       }}
     >
       <Box
@@ -60,19 +60,19 @@ export default function FiltersBar({
             minWidth: 280,
             flex: 1,
             "& .MuiOutlinedInput-root": {
-              bgcolor: "#FAFBFC",
+              bgcolor: "#1C1F21",
               "&:hover": {
-                bgcolor: "#F7F8FA",
+                bgcolor: "#1C1F21",
               },
               "&.Mui-focused": {
-                bgcolor: "#FFFFFF",
+                bgcolor: "#141617",
               },
             },
           }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchOutlinedIcon sx={{ color: "#858D96", fontSize: 20 }} />
+                <SearchOutlinedIcon sx={{ color: "#8C9398", fontSize: 20 }} />
               </InputAdornment>
             ),
           }}
@@ -88,9 +88,9 @@ export default function FiltersBar({
               onChange({ ...filters, status: e.target.value as any })
             }
             sx={{
-              bgcolor: "#FAFBFC",
+              bgcolor: "#1C1F21",
               "&:hover": {
-                bgcolor: "#F7F8FA",
+                bgcolor: "#1C1F21",
               },
             }}
           >
@@ -113,9 +113,9 @@ export default function FiltersBar({
               onChange({ ...filters, department: e.target.value as any })
             }
             sx={{
-              bgcolor: "#FAFBFC",
+              bgcolor: "#1C1F21",
               "&:hover": {
-                bgcolor: "#F7F8FA",
+                bgcolor: "#1C1F21",
               },
             }}
           >
@@ -136,10 +136,10 @@ export default function FiltersBar({
             startIcon={<FilterListOutlinedIcon />}
             onClick={onClear}
             sx={{
-              color: "#858D96",
+              color: "#8C9398",
               "&:hover": {
-                color: "#6366F1",
-                bgcolor: "#F3F4F6",
+                color: "#12B886",
+                bgcolor: "#24282A",
               },
             }}
           >

@@ -24,7 +24,7 @@ export default function SignatureLogTable({ rows }: { rows: SignatureEntry[] }) 
           sx={{ 
             p: 3, 
             textAlign: 'center', 
-            bgcolor: '#fafafa', 
+            bgcolor: '#1C1F21', 
             borderRadius: 2, 
             borderStyle: 'dashed' 
           }}
@@ -44,7 +44,7 @@ export default function SignatureLogTable({ rows }: { rows: SignatureEntry[] }) 
       
       <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
         <Table size="small">
-          <TableHead sx={{ bgcolor: '#f5f5f5' }}>
+          <TableHead sx={{ bgcolor: '#1C1F21' }}>
             <TableRow>
               <TableCell sx={{ fontWeight: 700 }}>Date / Time (Local)</TableCell>
               <TableCell sx={{ fontWeight: 700 }}>Signed By</TableCell>

@@ -53,9 +53,9 @@ export default function DarkModeToggle() {
         }}
       >
         {isDark ? (
-          <LightModeOutlinedIcon sx={{ color: "#FDB813" }} />
+          <LightModeOutlinedIcon sx={{ color: "#E0A93B" }} />
         ) : (
-          <DarkModeOutlinedIcon sx={{ color: "#5C6370" }} />
+          <DarkModeOutlinedIcon sx={{ color: "#9EA5A9" }} />
         )}
       </IconButton>
     </Tooltip>

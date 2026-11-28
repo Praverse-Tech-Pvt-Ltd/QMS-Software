@@ -56,7 +56,7 @@ export default function IntegrationsStatus() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <IntegrationInstructionsIcon sx={{ fontSize: 32, color: "#f59e0b" }} />
+        <IntegrationInstructionsIcon sx={{ fontSize: 32, color: "#E0A93B" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Integrations Status
@@ -83,9 +83,9 @@ export default function IntegrationsStatus() {
                   {integration.name}
                 </Typography>
                 {integration.connected ? (
-                  <CheckCircleIcon sx={{ color: "#10b981" }} />
+                  <CheckCircleIcon sx={{ color: "#12B886" }} />
                 ) : (
-                  <CancelIcon sx={{ color: "#ef4444" }} />
+                  <CancelIcon sx={{ color: "#F0614F" }} />
                 )}
               </Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -95,8 +95,8 @@ export default function IntegrationsStatus() {
                 label={integration.status}
                 size="small"
                 sx={{
-                  bgcolor: integration.connected ? "#d1fae5" : "#fee2e2",
-                  color: integration.connected ? "#065f46" : "#991b1b",
+                  bgcolor: integration.connected ? "rgba(18, 184, 134, 0.16)" : "rgba(240, 97, 79, 0.16)",
+                  color: integration.connected ? "#7FF0C8" : "#F0614F",
                   fontWeight: 600,
                 }}
               />

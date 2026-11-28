@@ -36,7 +36,7 @@ export default function NotificationPreferences() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <NotificationsIcon sx={{ fontSize: 32, color: "#6366f1" }} />
+        <NotificationsIcon sx={{ fontSize: 32, color: "#12B886" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Notification Preferences
@@ -56,7 +56,7 @@ export default function NotificationPreferences() {
       <Divider sx={{ my: 3 }} />
 
       <Stack spacing={3}>
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: '#fafbfc' }}>
+        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: '#1C1F21' }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
             Email Notifications
           </Typography>
@@ -76,7 +76,7 @@ export default function NotificationPreferences() {
           </FormGroup>
         </Paper>
 
-        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: '#fafbfc' }}>
+        <Paper variant="outlined" sx={{ p: 3, borderRadius: 3, bgcolor: '#1C1F21' }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2, color: 'primary.main' }}>
             In-App Notifications
           </Typography>
@@ -103,12 +103,12 @@ export default function NotificationPreferences() {
             variant="contained"
             startIcon={<SaveIcon />}
             sx={{ 
-              bgcolor: "#6366f1", 
+              bgcolor: "#12B886", 
               fontWeight: 700,
               textTransform: 'none',
               px: 4,
               borderRadius: 2,
-              "&:hover": { bgcolor: "#4f46e5" } 
+              "&:hover": { bgcolor: "#12B886" } 
             }}
           >
             Save Preferences

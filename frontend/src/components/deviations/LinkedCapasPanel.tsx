@@ -32,8 +32,8 @@ export default function LinkedCapasPanel({
         p: 3, 
         mt: 3, 
         borderRadius: 4, 
-        border: "1px solid #e2e8f0",
-        bgcolor: "#ffffff" 
+        border: "1px solid #33383B",
+        bgcolor: "#141617" 
       }}
     >
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -60,12 +60,12 @@ export default function LinkedCapasPanel({
           <Box sx={{ mt: 2, overflowX: 'auto' }}>
             <Table size="small">
                <TableHead>
-                   <TableRow sx={{ bgcolor: '#f8fafc' }}>
-                       <TableCell sx={{ fontWeight: 800, color: '#64748b', fontSize: '0.75rem' }}>CAPA ID</TableCell>
-                       <TableCell sx={{ fontWeight: 800, color: '#64748b', fontSize: '0.75rem' }}>TITLE</TableCell>
-                       <TableCell sx={{ fontWeight: 800, color: '#64748b', fontSize: '0.75rem' }}>TYPE</TableCell>
-                       <TableCell sx={{ fontWeight: 800, color: '#64748b', fontSize: '0.75rem' }}>STATUS</TableCell>
-                       <TableCell align="right" sx={{ fontWeight: 800, color: '#64748b', fontSize: '0.75rem' }}>ACTION</TableCell>
+                   <TableRow sx={{ bgcolor: '#1C1F21' }}>
+                       <TableCell sx={{ fontWeight: 800, color: '#9EA5A9', fontSize: '0.75rem' }}>CAPA ID</TableCell>
+                       <TableCell sx={{ fontWeight: 800, color: '#9EA5A9', fontSize: '0.75rem' }}>TITLE</TableCell>
+                       <TableCell sx={{ fontWeight: 800, color: '#9EA5A9', fontSize: '0.75rem' }}>TYPE</TableCell>
+                       <TableCell sx={{ fontWeight: 800, color: '#9EA5A9', fontSize: '0.75rem' }}>STATUS</TableCell>
+                       <TableCell align="right" sx={{ fontWeight: 800, color: '#9EA5A9', fontSize: '0.75rem' }}>ACTION</TableCell>
                    </TableRow>
                </TableHead>
                <TableBody>
@@ -89,8 +89,8 @@ export default function LinkedCapasPanel({
                                  sx={{ 
                                    fontWeight: 800, 
                                    fontSize: '0.65rem',
-                                   bgcolor: row.status === 'VERIFIED' || row.status === 'CLOSED' ? '#dcfce7' : '#fef9c3',
-                                   color: row.status === 'VERIFIED' || row.status === 'CLOSED' ? '#15803d' : '#854d0e',
+                                   bgcolor: row.status === 'VERIFIED' || row.status === 'CLOSED' ? 'rgba(18, 184, 134, 0.16)' : 'rgba(224, 169, 59, 0.16)',
+                                   color: row.status === 'VERIFIED' || row.status === 'CLOSED' ? '#12B886' : '#E0A93B',
                                    border: 'none'
                                  }}
                                />
@@ -116,9 +116,9 @@ export default function LinkedCapasPanel({
             <Box sx={{ 
               py: 4, 
               textAlign: 'center', 
-              bgcolor: '#f8fafc', 
+              bgcolor: '#1C1F21', 
               borderRadius: 3, 
-              border: '1px dashed #e2e8f0',
+              border: '1px dashed #33383B',
               mt: 2
             }}>
                 <Typography variant="body2" color="text.secondary" fontWeight={500}>

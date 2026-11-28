@@ -74,7 +74,7 @@ export default function ValidatedInput({
                 {hasSuccess && (
                   <CheckCircleOutlineIcon
                     sx={{
-                      color: "#10B981",
+                      color: "#12B886",
                       fontSize: 20,
                     }}
                   />
@@ -82,7 +82,7 @@ export default function ValidatedInput({
                 {hasError && (
                   <ErrorOutlineIcon
                     sx={{
-                      color: "#DC2626",
+                      color: "#F0614F",
                       fontSize: 20,
                     }}
                   />
@@ -96,34 +96,34 @@ export default function ValidatedInput({
             transition: transitions.input.focus,
             ...(hasSuccess && {
               "& fieldset": {
-                borderColor: "#10B981",
+                borderColor: "#12B886",
               },
               "&:hover fieldset": {
-                borderColor: "#10B981",
+                borderColor: "#12B886",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "#10B981",
+                borderColor: "#12B886",
                 borderWidth: 2,
               },
             }),
             ...(hasError && {
               "& fieldset": {
-                borderColor: "#DC2626",
+                borderColor: "#F0614F",
               },
               "&:hover fieldset": {
-                borderColor: "#DC2626",
+                borderColor: "#F0614F",
               },
               "&.Mui-focused fieldset": {
-                borderColor: "#DC2626",
+                borderColor: "#F0614F",
                 borderWidth: 2,
               },
             }),
           },
           "& .MuiInputLabel-root": {
             ...(hasSuccess && {
-              color: "#10B981",
+              color: "#12B886",
               "&.Mui-focused": {
-                color: "#10B981",
+                color: "#12B886",
               },
             }),
           },
@@ -138,7 +138,7 @@ export default function ValidatedInput({
             display: "block",
             mt: 0.5,
             ml: 1.5,
-            color: hasError ? "#DC2626" : "#858D96",
+            color: hasError ? "#F0614F" : "#8C9398",
             animation: "slideDown 0.2s ease",
             "@keyframes slideDown": {
               from: { opacity: 0, transform: "translateY(-4px)" },
@@ -173,10 +173,10 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
     if (/\d/.test(password)) score++;
     if (/[^a-zA-Z0-9]/.test(password)) score++;
 
-    if (score <= 2) return { level: 1, label: "Weak", color: "#DC2626" };
-    if (score <= 3) return { level: 2, label: "Fair", color: "#F59E0B" };
-    if (score <= 4) return { level: 3, label: "Good", color: "#10B981" };
-    return { level: 4, label: "Strong", color: "#059669" };
+    if (score <= 2) return { level: 1, label: "Weak", color: "#F0614F" };
+    if (score <= 3) return { level: 2, label: "Fair", color: "#E0A93B" };
+    if (score <= 4) return { level: 3, label: "Good", color: "#12B886" };
+    return { level: 4, label: "Strong", color: "#7FF0C8" };
   };
 
   const strength = getStrength();
@@ -193,7 +193,7 @@ export function PasswordStrength({ password }: PasswordStrengthProps) {
               flex: 1,
               height: 4,
               borderRadius: 1,
-              bgcolor: level <= strength.level ? strength.color : "#E9ECEF",
+              bgcolor: level <= strength.level ? strength.color : "#9EA5A9",
               transition: "all 0.3s ease",
             }}
           />

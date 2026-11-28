@@ -14,9 +14,9 @@ import ESignatureDialog from "../../components/common/ESignatureDialog";
 import AIRemarkField from "../../components/common/AIRemarkField";
 
 const CONDITION_COLORS: Record<string, { bg: string; color: string }> = {
-  normal: { bg: "#D1FAE5", color: "#065F46" },
-  abnormal: { bg: "#FEF3C7", color: "#92400E" },
-  out_of_service: { bg: "#FEE2E2", color: "#991B1B" },
+  normal: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
+  abnormal: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  out_of_service: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
 };
 
 const EMPTY_ENTRY_FORM = {
@@ -99,13 +99,13 @@ export default function LogbookDetailPage() {
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<AddIcon />} onClick={openAddDialog}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
           Add Entry
         </Button>
       </Box>
 
       {advisoryEntry && (
-        <Card sx={{ borderRadius: 3, mb: 3, border: "1px solid #FEF3C7" }}>
+        <Card sx={{ borderRadius: 3, mb: 3, border: "1px solid rgba(224, 169, 59, 0.16)" }}>
           <CardContent>
             <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
               Advisory: {advisoryEntry.condition_display} condition recorded
@@ -124,7 +124,7 @@ export default function LogbookDetailPage() {
               <Button
                 size="small"
                 variant="contained"
-                sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}
+                sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}
                 onClick={async () => {
                   await logbooksService.updateEntryRemarkDraft(advisoryEntry.id, advisoryDraft);
                   await load();
@@ -144,7 +144,7 @@ export default function LogbookDetailPage() {
         ) : (
           <Table>
             <TableHead>
-              <TableRow sx={{ bgcolor: "#f8fafc" }}>
+              <TableRow sx={{ bgcolor: "#1C1F21" }}>
                 <TableCell sx={{ fontWeight: 700 }}>Date / Time</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Activity</TableCell>
                 <TableCell sx={{ fontWeight: 700 }}>Performed By</TableCell>
@@ -201,7 +201,7 @@ export default function LogbookDetailPage() {
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setAddOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={proceedToSign} disabled={!entryForm.activity.trim()}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
             Continue to Sign
           </Button>
         </DialogActions>

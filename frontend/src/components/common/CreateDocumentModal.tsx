@@ -122,7 +122,7 @@ const DocumentCard = React.memo(({
           variant="h6"
           sx={{
             fontWeight: 700,
-            color: "#1a1d21",
+            color: "#ECE9E1",
             mb: 0.75,
             fontSize: "16px",
           }}
@@ -132,7 +132,7 @@ const DocumentCard = React.memo(({
         <Typography
           variant="body2"
           sx={{
-            color: "#64748b",
+            color: "#9EA5A9",
             lineHeight: 1.5,
             fontSize: "13px",
           }}
@@ -159,35 +159,35 @@ function CreateDocumentModal({
       subtitle: "Create comprehensive SOP documentation",
       icon: <DescriptionOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/dms/new",
-      accentColor: "#667eea",
+      accentColor: "#12B886",
     },
     {
       title: "Deviation Report",
       subtitle: "Document quality deviations and incidents",
       icon: <ReportProblemOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/deviations/new",
-      accentColor: "#ef4444",
+      accentColor: "#F0614F",
     },
     {
       title: "Training Record",
       subtitle: "Register employee training and certification",
       icon: <SchoolOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/training/new",
-      accentColor: "#10b981",
+      accentColor: "#12B886",
     },
     {
       title: "CAPA",
       subtitle: "Initiate corrective and preventive action",
       icon: <FactCheckOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/capa/new",
-      accentColor: "#f59e0b",
+      accentColor: "#E0A93B",
     },
     {
       title: "Change Control",
       subtitle: "Request and manage process changes",
       icon: <ChangeCircleOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/change-control/new",
-      accentColor: "#8b5cf6",
+      accentColor: "#12B886",
     },
   ], []);
 
@@ -242,7 +242,7 @@ function CreateDocumentModal({
             variant="h5"
             sx={{
               fontWeight: 700,
-              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+              background: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               mb: 0.5,
@@ -250,7 +250,7 @@ function CreateDocumentModal({
           >
             Create New Record
           </Typography>
-          <Typography variant="body2" sx={{ color: "#64748b" }}>
+          <Typography variant="body2" sx={{ color: "#9EA5A9" }}>
             Select a document type to begin
           </Typography>
         </Box>
@@ -258,11 +258,11 @@ function CreateDocumentModal({
           onClick={onClose}
           size="small"
           sx={{
-            color: "#64748b",
+            color: "#9EA5A9",
             transition: "all 0.2s ease",
             "&:hover": {
               bgcolor: "rgba(102, 126, 234, 0.1)",
-              color: "#667eea",
+              color: "#12B886",
               transform: "rotate(90deg)",
             },
           }}

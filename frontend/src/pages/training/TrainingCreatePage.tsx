@@ -139,24 +139,24 @@ export default function TrainingCreatePage() {
           maxWidth: 1200,
           mx: "auto",
           borderRadius: 3,
-          border: "1px solid #bbf7d0",
-          bgcolor: "#f0fdf4",
+          border: "1px solid rgba(18, 184, 134, 0.16)",
+          bgcolor: "rgba(18, 184, 134, 0.16)",
           display: "flex",
           alignItems: "flex-start",
           gap: 2,
         }}
       >
-        <InfoOutlinedIcon sx={{ color: "#10b981", mt: 0.5 }} />
+        <InfoOutlinedIcon sx={{ color: "#12B886", mt: 0.5 }} />
         <Box>
           <Typography
             variant="body2"
-            sx={{ fontWeight: 600, color: "#0f172a", mb: 0.5 }}
+            sx={{ fontWeight: 600, color: "#ECE9E1", mb: 0.5 }}
           >
             Training Management
           </Typography>
           <Typography
             variant="body2"
-            sx={{ color: "#64748b", fontSize: "14px" }}
+            sx={{ color: "#9EA5A9", fontSize: "14px" }}
           >
             Define the training requirements, select assessment methods, and
             assign completion deadlines.
@@ -170,11 +170,11 @@ export default function TrainingCreatePage() {
           mt: 3,
           p: 4,
           borderRadius: 3,
-          border: "1px solid #e2e8f0",
+          border: "1px solid #33383B",
           boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
           maxWidth: 1200,
           mx: "auto",
-          bgcolor: "#ffffff",
+          bgcolor: "#141617",
         }}
       >
         <Box sx={{ mb: 4 }}>
@@ -184,22 +184,22 @@ export default function TrainingCreatePage() {
                 width: 40,
                 height: 40,
                 borderRadius: 2,
-                bgcolor: "#DBEAFE",
+                bgcolor: "rgba(127, 181, 214, 0.16)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <SchoolOutlinedIcon sx={{ color: "#2563EB", fontSize: 22 }} />
+              <SchoolOutlinedIcon sx={{ color: "#7FB5D6", fontSize: 22 }} />
             </Box>
             <Box>
               <Typography
                 variant="h6"
-                sx={{ fontWeight: 800, color: "#0f172a" }}
+                sx={{ fontWeight: 800, color: "#ECE9E1" }}
               >
                 Plan Configuration
               </Typography>
-              <Typography variant="caption" sx={{ color: "#64748b" }}>
+              <Typography variant="caption" sx={{ color: "#9EA5A9" }}>
                 Required fields are marked with *
               </Typography>
             </Box>
@@ -221,13 +221,13 @@ export default function TrainingCreatePage() {
                 InputProps={{
                   startAdornment: (
                     <SchoolOutlinedIcon
-                      sx={{ color: "#94a3b8", mr: 1, fontSize: 20 }}
+                      sx={{ color: "#8C9398", mr: 1, fontSize: 20 }}
                     />
                   ),
                 }}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#FFFFFF",
+                    bgcolor: "#141617",
                     transition: transitions.fast,
                     "&.Mui-focused": { boxShadow: shadows.subtle },
                   },
@@ -249,7 +249,7 @@ export default function TrainingCreatePage() {
                     InputProps={{
                       startAdornment: (
                         <BusinessOutlinedIcon
-                          sx={{ color: "#94a3b8", mr: 1, fontSize: 20 }}
+                          sx={{ color: "#8C9398", mr: 1, fontSize: 20 }}
                         />
                       ),
                     }}
@@ -322,7 +322,7 @@ export default function TrainingCreatePage() {
                 InputProps={{
                   startAdornment: (
                     <AccessTimeIcon
-                      sx={{ color: "#94a3b8", mr: 1, fontSize: 20 }}
+                      sx={{ color: "#8C9398", mr: 1, fontSize: 20 }}
                     />
                   ),
                 }}
@@ -348,7 +348,7 @@ export default function TrainingCreatePage() {
                 InputProps={{
                   startAdornment: (
                     <PersonOutlinedIcon
-                      sx={{ color: "#94a3b8", mr: 1, fontSize: 20 }}
+                      sx={{ color: "#8C9398", mr: 1, fontSize: 20 }}
                     />
                   ),
                 }}
@@ -367,7 +367,7 @@ export default function TrainingCreatePage() {
                 InputProps={{
                   startAdornment: (
                     <CalendarTodayOutlinedIcon
-                      sx={{ color: "#94a3b8", mr: 1, fontSize: 20 }}
+                      sx={{ color: "#8C9398", mr: 1, fontSize: 20 }}
                     />
                   ),
                 }}

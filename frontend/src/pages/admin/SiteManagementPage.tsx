@@ -18,7 +18,7 @@ const COLUMNS: ColumnDef<Site>[] = [
     width: 120,
     renderCell: (row) => (
       <Chip label={row.is_active ? "Active" : "Inactive"} size="small"
-        sx={row.is_active ? { bgcolor: "#D1FAE5", color: "#065F46" } : { bgcolor: "#F3F4F6", color: "#6B7280" }} />
+        sx={row.is_active ? { bgcolor: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" } : { bgcolor: "#24282A", color: "#9EA5A9" }} />
     ),
   },
 ];
@@ -66,7 +66,7 @@ export default function SiteManagementPage() {
         <Typography variant="h5" fontWeight={700}>Site Management</Typography>
         {isAdmin && (
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
             New Site
           </Button>
         )}
@@ -89,7 +89,7 @@ export default function SiteManagementPage() {
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleCreate} disabled={saving || !form.name.trim() || !form.code.trim()}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
             Create
           </Button>
         </DialogActions>

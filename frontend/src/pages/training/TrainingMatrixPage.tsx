@@ -61,7 +61,7 @@ export default function TrainingMatrixPage() {
             sx={{
               borderRadius: 2,
               fontWeight: 700,
-              bgcolor: alpha("#ed6c02", 0.05),
+              bgcolor: alpha("#E0A93B", 0.05),
             }}
           >
             Retraining Impact Analysis

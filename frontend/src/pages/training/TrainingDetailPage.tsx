@@ -297,7 +297,7 @@ export default function TrainingDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#f8fafc",
+                      bgcolor: "#1C1F21",
                       borderRadius: 3,
                     },
                   }}
@@ -316,7 +316,7 @@ export default function TrainingDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#f8fafc",
+                      bgcolor: "#1C1F21",
                       borderRadius: 3,
                     },
                   }}
@@ -331,7 +331,7 @@ export default function TrainingDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#f8fafc",
+                      bgcolor: "#1C1F21",
                       borderRadius: 3,
                     },
                   }}
@@ -347,7 +347,7 @@ export default function TrainingDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#f8fafc",
+                      bgcolor: "#1C1F21",
                       borderRadius: 3,
                     },
                   }}

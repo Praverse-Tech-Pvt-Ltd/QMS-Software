@@ -13,9 +13,9 @@ const quickActions = [
     description: "Draft a new SOP or policy",
     icon: <DescriptionOutlinedIcon />,
     path: "/dms/new",
-    gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-    color: "#667eea",
-    bgColor: "#EEF2FF",
+    gradient: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
+    color: "#12B886",
+    bgColor: "rgba(18, 184, 134, 0.16)",
   },
   {
     id: "deviation",
@@ -23,9 +23,9 @@ const quickActions = [
     description: "Log quality incident",
     icon: <ReportProblemOutlinedIcon />,
     path: "/deviations/new",
-    gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-    color: "#f5576c",
-    bgColor: "#FFF5F7",
+    gradient: "linear-gradient(135deg, #12B886 0%, #12B886 100%)",
+    color: "#12B886",
+    bgColor: "rgba(240, 97, 79, 0.16)",
   },
   {
     id: "capa",
@@ -33,9 +33,9 @@ const quickActions = [
     description: "Initiate corrective action",
     icon: <FactCheckOutlinedIcon />,
     path: "/capa/new",
-    gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-    color: "#4facfe",
-    bgColor: "#EFF9FF",
+    gradient: "linear-gradient(135deg, #12B886 0%, #12B886 100%)",
+    color: "#12B886",
+    bgColor: "rgba(127, 181, 214, 0.16)",
   },
   {
     id: "change",
@@ -43,9 +43,9 @@ const quickActions = [
     description: "Start change control",
     icon: <ChangeCircleOutlinedIcon />,
     path: "/change-control/new",
-    gradient: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
-    color: "#fa709a",
-    bgColor: "#FFF8F0",
+    gradient: "linear-gradient(135deg, #12B886 0%, #0B7A59 100%)",
+    color: "#12B886",
+    bgColor: "rgba(224, 169, 59, 0.16)",
   },
 ];
 
@@ -66,7 +66,7 @@ export default function QuickActions() {
           variant="h6"
           sx={{
             fontWeight: 700,
-            color: "#1a1d1f",
+            color: "#ECE9E1",
             fontSize: "1.25rem",
             letterSpacing: "-0.02em",
           }}
@@ -76,7 +76,7 @@ export default function QuickActions() {
         <Typography
           variant="caption"
           sx={{
-            color: "#858D96",
+            color: "#8C9398",
             fontWeight: 500,
           }}
         >
@@ -98,7 +98,7 @@ export default function QuickActions() {
                 cursor: "pointer",
                 position: "relative",
                 overflow: "hidden",
-                background: "#ffffff",
+                background: "#141617",
                 transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                 "&::before": {
                   content: '""',
@@ -123,7 +123,7 @@ export default function QuickActions() {
                     background: action.gradient,
                     transform: "scale(1.1) rotate(5deg)",
                     "& svg": {
-                      color: "#ffffff",
+                      color: "#06261C",
                     },
                   },
                   "& .arrow-icon": {
@@ -185,7 +185,7 @@ export default function QuickActions() {
                   <Typography
                     variant="subtitle1"
                     sx={{
-                      color: "#1a1d1f",
+                      color: "#ECE9E1",
                       fontWeight: 700,
                       fontSize: "1rem",
                       letterSpacing: "-0.01em",
@@ -208,7 +208,7 @@ export default function QuickActions() {
                 <Typography
                   variant="body2"
                   sx={{
-                    color: "#6C737F",
+                    color: "#9EA5A9",
                     fontSize: "0.875rem",
                     lineHeight: 1.5,
                   }}

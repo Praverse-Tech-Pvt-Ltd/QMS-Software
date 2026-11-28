@@ -20,7 +20,7 @@ export default function CCFPreviewDialog({ open, ccId, filledCcf, onConfirm }: P
   return (
     <Dialog open={open} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
       <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-        <DescriptionOutlinedIcon sx={{ color: "#667eea" }} />
+        <DescriptionOutlinedIcon sx={{ color: "#12B886" }} />
         Change Control Form Preview — {ccId}
       </DialogTitle>
       <DialogContent>
@@ -44,7 +44,7 @@ export default function CCFPreviewDialog({ open, ccId, filledCcf, onConfirm }: P
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2 }}>
         <Button variant="contained" onClick={onConfirm}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
           Confirm & Continue
         </Button>
       </DialogActions>

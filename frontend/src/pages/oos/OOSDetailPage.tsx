@@ -20,10 +20,10 @@ const PHASE_STEPS = [
 ];
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  phase1: { bg: "#EEF2FF", color: "#667eea" },
-  phase2: { bg: "#FEF3C7", color: "#92400E" },
-  invalidated: { bg: "#D1FAE5", color: "#065F46" },
-  confirmed_oos: { bg: "#FEE2E2", color: "#991B1B" },
+  phase1: { bg: "rgba(18, 184, 134, 0.16)", color: "#12B886" },
+  phase2: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  invalidated: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
+  confirmed_oos: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
 };
 
 export default function OOSDetailPage() {
@@ -67,7 +67,7 @@ export default function OOSDetailPage() {
   if (!record) return null;
 
   const phase = record.phase || "phase1";
-  const phaseStyle = STATUS_COLORS[phase] || { bg: "#F3F4F6", color: "#374151" };
+  const phaseStyle = STATUS_COLORS[phase] || { bg: "#24282A", color: "#ECE9E1" };
   const activeStep = PHASE_STEPS.findIndex((s) => s.key === phase);
   const isPhase1 = phase === "phase1";
 
@@ -98,8 +98,8 @@ export default function OOSDetailPage() {
         {available.map((a) => (
           <Button key={a.action} variant={a.action.includes("invalidat") || a.action === "confirmed_oos" ? "contained" : "outlined"}
             onClick={() => handleTransition(a.action)} disabled={transitioning}
-            sx={a.action === "confirmed_oos" ? { bgcolor: "#EF4444", "&:hover": { bgcolor: "#DC2626" } }
-              : a.action === "phase2" ? { bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } } : {}}>
+            sx={a.action === "confirmed_oos" ? { bgcolor: "#F0614F", "&:hover": { bgcolor: "#F0614F" } }
+              : a.action === "phase2" ? { bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } } : {}}>
             {a.label}
           </Button>
         ))}
@@ -115,16 +115,16 @@ export default function OOSDetailPage() {
                 <StepLabel
                   StepIconComponent={() =>
                     i < activeStep ? (
-                      <CheckCircleIcon sx={{ color: "#10B981", fontSize: 22 }} />
+                      <CheckCircleIcon sx={{ color: "#12B886", fontSize: 22 }} />
                     ) : i === activeStep ? (
-                      <RadioButtonUncheckedIcon sx={{ color: "#667eea", fontSize: 22 }} />
+                      <RadioButtonUncheckedIcon sx={{ color: "#12B886", fontSize: 22 }} />
                     ) : (
-                      <RadioButtonUncheckedIcon sx={{ color: "#D1D5DB", fontSize: 22 }} />
+                      <RadioButtonUncheckedIcon sx={{ color: "#9EA5A9", fontSize: 22 }} />
                     )
                   }
                 >
                   <Typography variant="body2" fontWeight={i === activeStep ? 700 : 500}
-                    color={i === activeStep ? "#667eea" : i < activeStep ? "#10B981" : "#9CA3AF"}>
+                    color={i === activeStep ? "#12B886" : i < activeStep ? "#12B886" : "#8C9398"}>
                     {step.label}
                   </Typography>
                 </StepLabel>
@@ -137,7 +137,7 @@ export default function OOSDetailPage() {
         </CardContent>
       </Card>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #e2e8f0" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #33383B" }}>
         <Tab label="Summary" />
         {isPhase1 && <Tab label="Phase I Checklist" />}
       </Tabs>
@@ -172,8 +172,8 @@ export default function OOSDetailPage() {
                 <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2 }}>Key Facts</Typography>
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
                   <Chip label={`Current Phase: ${phase}`} sx={{ bgcolor: phaseStyle.bg, color: phaseStyle.color }} />
-                  {record.lab_error_confirmed && <Chip label="Lab Error Confirmed" sx={{ bgcolor: "#D1FAE5", color: "#065F46" }} />}
-                  {record.phase2_initiated && <Chip label="Phase II Initiated" sx={{ bgcolor: "#FEF3C7", color: "#92400E" }} />}
+                  {record.lab_error_confirmed && <Chip label="Lab Error Confirmed" sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" }} />}
+                  {record.phase2_initiated && <Chip label="Phase II Initiated" sx={{ bgcolor: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" }} />}
                 </Box>
               </CardContent>
             </Card>

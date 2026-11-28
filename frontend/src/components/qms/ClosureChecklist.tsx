@@ -9,7 +9,7 @@ const CHECKS = [
 
 export default function ClosureChecklist() {
   return (
-    <Paper variant="outlined" sx={{ p: 3, mt: 3, bgcolor: '#fcfcfc' }}>
+    <Paper variant="outlined" sx={{ p: 3, mt: 3, bgcolor: '#1C1F21' }}>
         <Typography variant="h6" fontWeight={800} gutterBottom>
             Closure Verification
         </Typography>

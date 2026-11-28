@@ -18,10 +18,10 @@ import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material
 const STATUS_ORDER = ["issued", "in_progress", "completed", "released"];
 const STATUS_LABELS: Record<string, string> = { issued: "Issued", in_progress: "In Progress", completed: "Completed", released: "Released" };
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  issued: { bg: "#EEF2FF", color: "#667eea" },
-  in_progress: { bg: "#FEF3C7", color: "#92400E" },
-  completed: { bg: "#DBEAFE", color: "#1E40AF" },
-  released: { bg: "#D1FAE5", color: "#065F46" },
+  issued: { bg: "rgba(18, 184, 134, 0.16)", color: "#12B886" },
+  in_progress: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
+  completed: { bg: "rgba(127, 181, 214, 0.16)", color: "#7FB5D6" },
+  released: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
 };
 
 function buildSteps(record: BatchProductionRecord): WorkflowStep[] {
@@ -74,7 +74,7 @@ export default function BPRDetailPage() {
   if (error) return <Alert severity="error" sx={{ m: 3 }}>{error}</Alert>;
   if (!record) return null;
 
-  const statusStyle = STATUS_COLORS[record.status] || { bg: "#F3F4F6", color: "#374151" };
+  const statusStyle = STATUS_COLORS[record.status] || { bg: "#24282A", color: "#ECE9E1" };
   const steps: BPRStep[] = record.steps || [];
   const deviationCount = steps.filter((s) => s.deviation_triggered).length;
 
@@ -88,7 +88,7 @@ export default function BPRDetailPage() {
             {deviationCount > 0 && (
               <Chip label={`${deviationCount} Deviation(s)`} size="small"
                 icon={<WarningAmberIcon sx={{ fontSize: 14 }} />}
-                sx={{ bgcolor: "#FEF3C7", color: "#92400E", fontWeight: 700 }} />
+                sx={{ bgcolor: "rgba(224, 169, 59, 0.16)", color: "#E0A93B", fontWeight: 700 }} />
             )}
           </Box>
           <Typography variant="body2" color="text.secondary">
@@ -99,7 +99,7 @@ export default function BPRDetailPage() {
         <Tooltip title="Audit Trail"><IconButton onClick={() => setDrawerOpen(true)}><HistoryIcon /></IconButton></Tooltip>
         {record.status === "completed" && (
           <Button variant="contained" onClick={handleStartRelease} disabled={transitioning}
-            sx={{ bgcolor: "#10B981", "&:hover": { bgcolor: "#059669" } }}>
+            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#12B886" } }}>
             Release Batch
           </Button>
         )}
@@ -107,10 +107,10 @@ export default function BPRDetailPage() {
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {[
-          { label: "Steps Total", value: steps.length, color: "#667eea" },
-          { label: "Completed", value: steps.filter((s) => s.performed_at).length, color: "#10B981" },
-          { label: "Deviations", value: deviationCount, color: "#EF4444" },
-          { label: "Yield", value: record.yield_percentage ? `${record.yield_percentage}%` : "—", color: "#F59E0B" },
+          { label: "Steps Total", value: steps.length, color: "#12B886" },
+          { label: "Completed", value: steps.filter((s) => s.performed_at).length, color: "#12B886" },
+          { label: "Deviations", value: deviationCount, color: "#F0614F" },
+          { label: "Yield", value: record.yield_percentage ? `${record.yield_percentage}%` : "—", color: "#E0A93B" },
         ].map((k) => (
           <Grid size={{ xs: 6, sm: 3 }} key={k.label}>
             <Card sx={{ borderRadius: 2, border: `1px solid ${k.color}20`, textAlign: "center" }}>
@@ -123,7 +123,7 @@ export default function BPRDetailPage() {
         ))}
       </Grid>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #e2e8f0" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #33383B" }}>
         <Tab label="Summary" />
         <Tab label={`Steps (${steps.length})`} />
         <Tab label="Workflow" />
@@ -168,7 +168,7 @@ export default function BPRDetailPage() {
       {tab === 1 && (
         <Card sx={{ borderRadius: 3 }}>
           {deviationCount > 0 && (
-            <CardContent sx={{ borderBottom: "1px solid #e2e8f0" }}>
+            <CardContent sx={{ borderBottom: "1px solid #33383B" }}>
               <Alert severity="warning" sx={{ mb: 2 }}>
                 {deviationCount} step value(s) recorded outside the expected range. A deviation
                 has been created automatically for each. AI has drafted an initial remark below —
@@ -190,7 +190,7 @@ export default function BPRDetailPage() {
           ) : (
             <Table>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f8fafc" }}>
+                <TableRow sx={{ bgcolor: "#1C1F21" }}>
                   <TableCell sx={{ fontWeight: 700 }}>Step</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Actual Value</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>In Range</TableCell>
@@ -202,13 +202,13 @@ export default function BPRDetailPage() {
               <TableBody>
                 {steps.map((step, idx) => (
                   <TableRow key={step.id || idx} hover
-                    sx={{ bgcolor: step.deviation_triggered ? "#FFF5F5" : "inherit" }}>
+                    sx={{ bgcolor: step.deviation_triggered ? "rgba(240, 97, 79, 0.16)" : "inherit" }}>
                     <TableCell>{idx + 1}</TableCell>
                     <TableCell>{step.actual_value || "—"}</TableCell>
                     <TableCell>
                       {step.in_range === undefined ? "—" : (
                         <Chip label={step.in_range ? "Yes" : "No"} size="small"
-                          sx={{ bgcolor: step.in_range ? "#D1FAE5" : "#FEE2E2", color: step.in_range ? "#065F46" : "#991B1B" }} />
+                          sx={{ bgcolor: step.in_range ? "rgba(18, 184, 134, 0.16)" : "rgba(240, 97, 79, 0.16)", color: step.in_range ? "#7FF0C8" : "#F0614F" }} />
                       )}
                     </TableCell>
                     <TableCell>{step.performed_by || "—"}</TableCell>
@@ -217,7 +217,7 @@ export default function BPRDetailPage() {
                       {step.deviation_triggered && (
                         <Chip label="DEV Created" size="small"
                           icon={<WarningAmberIcon sx={{ fontSize: 14 }} />}
-                          sx={{ bgcolor: "#FEF3C7", color: "#92400E", fontWeight: 700 }} />
+                          sx={{ bgcolor: "rgba(224, 169, 59, 0.16)", color: "#E0A93B", fontWeight: 700 }} />
                       )}
                     </TableCell>
                   </TableRow>

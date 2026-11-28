@@ -209,10 +209,10 @@ function QuizModal({ open, onClose, title, assignmentId, onPass, isSubmitting }:
           <Box sx={{ textAlign: "center", py: 1 }}>
             <Box
               sx={{
-                bgcolor: alpha("#ed6c02", 0.1),
+                bgcolor: alpha("#E0A93B", 0.1),
                 p: 2,
                 borderRadius: 2,
-                border: `1px solid ${alpha("#ed6c02", 0.2)}`,
+                border: `1px solid ${alpha("#E0A93B", 0.2)}`,
                 mb: 3,
               }}
             >
@@ -406,15 +406,15 @@ export default function EmployeeTrainingProfilePage() {
           <Paper
             sx={{
               borderRadius: 4,
-              border: "1px solid #e2e8f0",
+              border: "1px solid #33383B",
               overflow: "hidden",
             }}
           >
             <Box
               sx={{
                 p: 2,
-                bgcolor: "#f8fafc",
-                borderBottom: "1px solid #e2e8f0",
+                bgcolor: "#1C1F21",
+                borderBottom: "1px solid #33383B",
               }}
             >
               <Typography variant="h6" sx={{ fontWeight: 800 }}>
@@ -478,15 +478,15 @@ export default function EmployeeTrainingProfilePage() {
           <Paper
             sx={{
               borderRadius: 4,
-              border: "1px solid #e2e8f0",
+              border: "1px solid #33383B",
               overflow: "hidden",
             }}
           >
             <Box
               sx={{
                 p: 2,
-                bgcolor: "#f8fafc",
-                borderBottom: "1px solid #e2e8f0",
+                bgcolor: "#1C1F21",
+                borderBottom: "1px solid #33383B",
                 display: "flex",
                 alignItems: "center",
                 gap: 1,

@@ -82,10 +82,10 @@ export default function AiAssistant() {
           position: "fixed",
           bottom: 24,
           right: 24,
-          bgcolor: "#6366F1",
+          bgcolor: "#12B886",
           boxShadow: "0 8px 16px rgba(31, 111, 235, 0.3)",
           "&:hover": {
-            bgcolor: "#4F46E5",
+            bgcolor: "#12B886",
             boxShadow: "0 12px 24px rgba(31, 111, 235, 0.4)",
           },
         }}
@@ -101,7 +101,7 @@ export default function AiAssistant() {
         PaperProps={{
           sx: {
             width: { xs: "100%", sm: 400 },
-            borderLeft: "1px solid #E9ECEF",
+            borderLeft: "1px solid #33383B",
           },
         }}
       >
@@ -110,15 +110,15 @@ export default function AiAssistant() {
             height: "100%",
             display: "flex",
             flexDirection: "column",
-            bgcolor: "#F7F8FA",
+            bgcolor: "#1C1F21",
           }}
         >
           {/* Header */}
           <Box
             sx={{
               p: 3,
-              bgcolor: "#FFFFFF",
-              borderBottom: "1px solid #E9ECEF",
+              bgcolor: "#141617",
+              borderBottom: "1px solid #33383B",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -130,22 +130,22 @@ export default function AiAssistant() {
                   width: 40,
                   height: 40,
                   borderRadius: 2,
-                  bgcolor: "#EEF2FF",
+                  bgcolor: "rgba(18, 184, 134, 0.16)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <AutoAwesomeOutlinedIcon sx={{ color: "#6366F1", fontSize: 20 }} />
+                <AutoAwesomeOutlinedIcon sx={{ color: "#12B886", fontSize: 20 }} />
               </Box>
               <Box>
                 <Typography
                   variant="subtitle1"
-                  sx={{ fontWeight: 600, color: "#2D3339" }}
+                  sx={{ fontWeight: 600, color: "#ECE9E1" }}
                 >
                   QMS AI Assistant
                 </Typography>
-                <Typography variant="caption" sx={{ color: "#858D96" }}>
+                <Typography variant="caption" sx={{ color: "#8C9398" }}>
                   Powered by AI
                 </Typography>
               </Box>
@@ -182,8 +182,8 @@ export default function AiAssistant() {
                     width: 32,
                     height: 32,
                     bgcolor:
-                      message.role === "assistant" ? "#EEF2FF" : "#F3F4F6",
-                    color: message.role === "assistant" ? "#6366F1" : "#5C6370",
+                      message.role === "assistant" ? "rgba(18, 184, 134, 0.16)" : "#24282A",
+                    color: message.role === "assistant" ? "#12B886" : "#8C9398",
                     fontSize: "0.875rem",
                   }}
                 >
@@ -202,14 +202,14 @@ export default function AiAssistant() {
                     maxWidth: "75%",
                     borderRadius: 2,
                     bgcolor:
-                      message.role === "assistant" ? "#FFFFFF" : "#EEF2FF",
-                    border: "1px solid #E9ECEF",
+                      message.role === "assistant" ? "#141617" : "rgba(18, 184, 134, 0.16)",
+                    border: "1px solid #33383B",
                   }}
                 >
                   <Typography
                     variant="body2"
                     sx={{
-                      color: "#2D3339",
+                      color: "#ECE9E1",
                       lineHeight: 1.6,
                       fontSize: "0.875rem",
                     }}
@@ -219,7 +219,7 @@ export default function AiAssistant() {
                   <Typography
                     variant="caption"
                     sx={{
-                      color: "#858D96",
+                      color: "#8C9398",
                       display: "block",
                       mt: 0.5,
                     }}
@@ -240,8 +240,8 @@ export default function AiAssistant() {
                   sx={{
                     width: 32,
                     height: 32,
-                    bgcolor: "#EEF2FF",
-                    color: "#6366F1",
+                    bgcolor: "rgba(18, 184, 134, 0.16)",
+                    color: "#12B886",
                   }}
                 >
                   <SmartToyOutlinedIcon fontSize="small" />
@@ -251,8 +251,8 @@ export default function AiAssistant() {
                   sx={{
                     p: 2,
                     borderRadius: 2,
-                    bgcolor: "#FFFFFF",
-                    border: "1px solid #E9ECEF",
+                    bgcolor: "#141617",
+                    border: "1px solid #33383B",
                   }}
                 >
                   <CircularProgress size={16} thickness={4} />
@@ -265,8 +265,8 @@ export default function AiAssistant() {
           <Box
             sx={{
               p: 2,
-              bgcolor: "#FFFFFF",
-              borderTop: "1px solid #E9ECEF",
+              bgcolor: "#141617",
+              borderTop: "1px solid #33383B",
             }}
           >
             <Box sx={{ display: "flex", gap: 1 }}>
@@ -282,7 +282,7 @@ export default function AiAssistant() {
                 sx={{
                   "& .MuiOutlinedInput-root": {
                     borderRadius: 2,
-                    bgcolor: "#FAFBFC",
+                    bgcolor: "#1C1F21",
                   },
                 }}
               />
@@ -291,14 +291,14 @@ export default function AiAssistant() {
                 onClick={handleSend}
                 disabled={!input.trim() || isTyping}
                 sx={{
-                  bgcolor: "#6366F1",
-                  color: "#FFFFFF",
+                  bgcolor: "#12B886",
+                  color: "#06261C",
                   "&:hover": {
-                    bgcolor: "#4F46E5",
+                    bgcolor: "#12B886",
                   },
                   "&.Mui-disabled": {
-                    bgcolor: "#E9ECEF",
-                    color: "#858D96",
+                    bgcolor: "#24282A",
+                    color: "#8C9398",
                   },
                 }}
               >
@@ -315,17 +315,17 @@ export default function AiAssistant() {
                   px: 1.5,
                   py: 0.75,
                   borderRadius: 2,
-                  border: "1px solid #E9ECEF",
+                  border: "1px solid #33383B",
                   cursor: "pointer",
                   "&:hover": {
-                    bgcolor: "#F3F4F6",
-                    borderColor: "#6366F1",
+                    bgcolor: "#24282A",
+                    borderColor: "#12B886",
                   },
                 }}
               >
                 <Typography
                   variant="caption"
-                  sx={{ color: "#5C6370", fontWeight: 500 }}
+                  sx={{ color: "#9EA5A9", fontWeight: 500 }}
                 >
                   📋 Documents to review
                 </Typography>
@@ -337,17 +337,17 @@ export default function AiAssistant() {
                   px: 1.5,
                   py: 0.75,
                   borderRadius: 2,
-                  border: "1px solid #E9ECEF",
+                  border: "1px solid #33383B",
                   cursor: "pointer",
                   "&:hover": {
-                    bgcolor: "#F3F4F6",
-                    borderColor: "#6366F1",
+                    bgcolor: "#24282A",
+                    borderColor: "#12B886",
                   },
                 }}
               >
                 <Typography
                   variant="caption"
-                  sx={{ color: "#5C6370", fontWeight: 500 }}
+                  sx={{ color: "#9EA5A9", fontWeight: 500 }}
                 >
                   ✅ My tasks
                 </Typography>

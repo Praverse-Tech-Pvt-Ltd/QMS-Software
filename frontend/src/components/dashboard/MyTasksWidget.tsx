@@ -53,7 +53,7 @@ export default function MyTasksWidget() {
       sx={{
         p: 2.5,
         borderRadius: 4,
-        border: "1px solid #e2e8f0",
+        border: "1px solid #33383B",
         boxShadow: "none",
       }}
     >
@@ -98,10 +98,10 @@ export default function MyTasksWidget() {
                 gap: 2,
                 p: 1.5,
                 borderRadius: 2,
-                bgcolor: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                bgcolor: "#1C1F21",
+                border: "1px solid #33383B",
                 transition: "all 0.2s",
-                "&:hover": { bgcolor: "#f1f5f9", transform: "translateX(4px)" },
+                "&:hover": { bgcolor: "#24282A", transform: "translateX(4px)" },
               }}
             >
               <Box sx={{ overflow: "hidden" }}>

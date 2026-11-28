@@ -42,7 +42,7 @@ export default function PermissionDeniedDialog({
         sx: {
           borderRadius: 5,
           overflow: "visible",
-          background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)",
+          background: "linear-gradient(135deg, #141617 0%, #1C1F21 100%)",
           boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
           position: "relative",
         },
@@ -122,7 +122,7 @@ export default function PermissionDeniedDialog({
             width: 100,
             height: 100,
             borderRadius: "50%",
-            background: "linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)",
+            background: "linear-gradient(135deg, rgba(240, 97, 79, 0.16) 0%, rgba(240, 97, 79, 0.16) 100%)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -143,7 +143,7 @@ export default function PermissionDeniedDialog({
           <LockPersonIcon
             sx={{
               fontSize: 56,
-              color: "#dc2626",
+              color: "#F0614F",
               animation: `shake 0.5s ease-in-out`,
               "@keyframes shake": {
                 "0%, 100%": { transform: "rotate(0deg)" },
@@ -161,7 +161,7 @@ export default function PermissionDeniedDialog({
           textAlign: "center",
           fontWeight: 900,
           fontSize: "1.75rem",
-          background: "linear-gradient(135deg, #dc2626 0%, #ef4444 100%)",
+          background: "linear-gradient(135deg, #F0614F 0%, #F0614F 100%)",
           backgroundClip: "text",
           WebkitBackgroundClip: "text",
           WebkitTextFillColor: "transparent",
@@ -178,7 +178,7 @@ export default function PermissionDeniedDialog({
         <Typography
           variant="body1"
           sx={{
-            color: "#475569",
+            color: "#9EA5A9",
             lineHeight: 1.7,
             fontSize: "1rem",
             fontWeight: 500,
@@ -193,8 +193,8 @@ export default function PermissionDeniedDialog({
             mt: 3,
             p: 2.5,
             borderRadius: 3,
-            bgcolor: "#f1f5f9",
-            border: "2px dashed #cbd5e1",
+            bgcolor: "#24282A",
+            border: "2px dashed #33383B",
             position: "relative",
             overflow: "hidden",
           }}
@@ -202,7 +202,7 @@ export default function PermissionDeniedDialog({
           <Typography
             variant="body2"
             sx={{
-              color: "#64748b",
+              color: "#9EA5A9",
               fontSize: "0.875rem",
               fontWeight: 600,
               display: "flex",
@@ -229,7 +229,7 @@ export default function PermissionDeniedDialog({
           onClick={onClose}
           variant="contained"
           sx={{
-            background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
+            background: "linear-gradient(135deg, #F0614F 0%, #F0614F 100%)",
             color: "white",
             fontWeight: 700,
             textTransform: "none",
@@ -240,7 +240,7 @@ export default function PermissionDeniedDialog({
             boxShadow: "0 10px 25px rgba(220, 38, 38, 0.3)",
             transition: "all 0.3s ease",
             "&:hover": {
-              background: "linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)",
+              background: "linear-gradient(135deg, #F0614F 0%, #F0614F 100%)",
               transform: "translateY(-2px)",
               boxShadow: "0 15px 30px rgba(220, 38, 38, 0.4)",
             },
