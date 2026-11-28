@@ -17,7 +17,10 @@ Usage in a view:
 import hashlib
 from django.core.exceptions import ValidationError
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
+from django.utils import timezone
 from core.models import AuditLog
+from shared.models import ESignature
 
 
 def verify_esignature(user, password: str) -> None:
@@ -59,27 +62,60 @@ def transition(record, action: str, user, reason: str = '', esig_password: str |
         )
 
     # Guard: e-signature if required
-    if action in esig_required:
+    signed = action in esig_required
+    if signed:
         verify_esignature(user, esig_password or '')
 
     old_status = current_status
-    record.status = action
-    record.modified_by = user
-    record.save()
-
-    # Write to centralised AuditLog
     content_type = ContentType.objects.get_for_model(record.__class__)
-    AuditLog.objects.create(
+
+    # One transaction: the signature, the new status and the audit entry all exist or none do.
+    with transaction.atomic():
+        esig = None
+        if signed:
+            esig = _record_esignature(record, action, user, old_status)
+        record.status = action
+        record.modified_by = user
+        record.save()
+
+        changes = {'status': {'old': old_status, 'new': action}}
+        if esig is not None:
+            changes['esignature_id'] = esig.pk
+        # Write to centralised AuditLog
+        AuditLog.objects.create(
+            user=user,
+            user_email=user.email,
+            action='APPROVE' if action in ('approved', 'closed', 'effective') else 'UPDATE',
+            reason=reason,
+            content_type=content_type,
+            object_id=str(record.pk),
+            changes=changes,
+        )
+
+
+def record_esignature(user, record_type, record_id, action, meaning, manifest_extra=''):
+    """
+    Store a durable e-signature record (21 CFR Part 11) for a signing act the caller has ALREADY verified
+    with verify_esignature(). The password itself is never stored, nor anything derived from it:
+    password_hash is a digest of the signature manifestation (who, what, when) so tampering is detectable.
+    """
+    signed_at = timezone.now()
+    manifest = f'{user.pk}|{record_type}|{record_id}|{action}|{manifest_extra}|{signed_at.isoformat()}'
+    return ESignature.objects.create(
         user=user,
-        user_email=user.email,
-        action='APPROVE' if action in ('approved', 'closed', 'effective') else 'UPDATE',
-        reason=reason,
-        content_type=content_type,
-        object_id=str(record.pk),
-        changes={
-            'status': {
-                'old': old_status,
-                'new': action,
-            }
-        },
+        signed_at=signed_at,
+        password_hash=hashlib.sha256(manifest.encode()).hexdigest(),
+        record_type=record_type,
+        record_id=str(record_id),
+        action=action,
+        meaning=meaning,
     )
+
+
+def _record_esignature(record, action, user, old_status):
+    """The signature for a status transition made through transition()."""
+    record_type = record.__class__.__name__
+    return record_esignature(
+        user, record_type, record.pk, action,
+        meaning=f'I {action} {record_type} {record} (status {old_status} -> {action}).',
+        manifest_extra=f'{old_status}->{action}')

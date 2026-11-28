@@ -100,8 +100,35 @@ RULES = [
 ]
 
 
+def _fact_keys():
+    keys = {}
+    for rule in RULES:
+        for k, v in rule['when'].items():
+            keys[k] = str if isinstance(v, str) else bool
+    return keys
+
+
+# Facts the ruleset actually looks at, and the type each must have.
+KNOWN_FACTS = _fact_keys()
+
+
+def validate_facts(facts):
+    """Return a list of problems. Rules match exact values, so the string "true" would silently never match."""
+    problems = []
+    for k, v in (facts or {}).items():
+        if k in KNOWN_FACTS and v is not None and not isinstance(v, KNOWN_FACTS[k]):
+            want = 'true/false' if KNOWN_FACTS[k] is bool else 'a string'
+            problems.append(f'"{k}" must be {want}.')
+    return problems
+
+
 def evaluate(facts):
-    """Return {'status': RULESET_STATUS, 'triggers': [...], 'confirm_with': 'Regulatory Affairs'}."""
+    """
+    Return {'status', 'triggers', 'basis', 'confirm_with'}.
+
+    'basis' says what was evaluated: an empty 'triggers' list only means no rule matched the facts
+    that were supplied - it is NOT a statement that no filing is needed ("not held" is not zero).
+    """
     facts = facts or {}
     hits = []
     for rule in RULES:
@@ -113,4 +140,20 @@ def evaluate(facts):
             })
     order = {'high': 0, 'medium': 1, 'low': 2}
     hits.sort(key=lambda h: order[h['risk']])
-    return {'status': RULESET_STATUS, 'triggers': hits, 'confirm_with': 'Regulatory Affairs'}
+    supplied = sorted(k for k in KNOWN_FACTS if facts.get(k) is not None)
+    note = ''
+    if not hits:
+        note = ('No rule matched the supplied facts. This is not confirmation that no filing is required; '
+                'facts not supplied were not assessed.')
+    return {
+        'status': RULESET_STATUS,
+        'triggers': hits,
+        'basis': {
+            'rules_evaluated': len(RULES),
+            'facts_supplied': supplied,
+            'facts_not_supplied': sorted(set(KNOWN_FACTS) - set(supplied)),
+            'facts_ignored': sorted(k for k in facts if k not in KNOWN_FACTS),
+            'note': note,
+        },
+        'confirm_with': 'Regulatory Affairs',
+    }
