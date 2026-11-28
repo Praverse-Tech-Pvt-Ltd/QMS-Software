@@ -70,6 +70,9 @@ urlpatterns = [
     path('api/v1/stability/', include('stability.urls')),
     path('api/v1/environmental/', include('environmental.urls')),
     path('api/v1/recall/', include('recall.urls')),
+
+    # WP2 AI governance
+    path('api/v1/aigov/', include('aigov.urls')),
 ]
 
 if settings.DEBUG:
