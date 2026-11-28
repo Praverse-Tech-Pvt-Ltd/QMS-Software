@@ -30,3 +30,7 @@ matplotlib>=3.8.0
 # Phase 6 — local AI model infrastructure
 sentence-transformers>=2.7.0
 torch>=2.1.0
+
+# WP0 - API docs and linting
+drf-spectacular>=0.30.0
+flake8>=7.0.0
