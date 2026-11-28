@@ -7,12 +7,13 @@ import {
   laboratoryService, instrumentsService, type Sample, type TestRequest, type Instrument,
 } from "../../services/laboratory.service";
 import InstrumentCalibrationDialog from "../../components/laboratory/InstrumentCalibrationDialog";
+import { color as T } from "../../theme/tokens";
 
 const INSTRUMENT_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  active: { bg: "#D1FAE5", color: "#065F46" },
-  due: { bg: "#FEF3C7", color: "#92400E" },
-  overdue: { bg: "#FEE2E2", color: "#991B1B" },
-  out_of_service: { bg: "#F3F4F6", color: "#374151" },
+  active: { bg: T.successSoft, color: T.success },
+  due: { bg: T.warningSoft, color: T.warning },
+  overdue: { bg: T.errorSoft, color: T.error },
+  out_of_service: { bg: T.canvas, color: T.textSecondary },
 };
 
 const INSTRUMENT_COLUMNS: ColumnDef<Instrument>[] = [
@@ -34,27 +35,27 @@ const INSTRUMENT_COLUMNS: ColumnDef<Instrument>[] = [
 
 const SAMPLE_COLUMNS: ColumnDef<Sample>[] = [
   { field: "sample_number", headerName: "Sample #", width: 140 },
-  { field: "product_name", headerName: "Product", width: 220 },
-  { field: "sample_type", headerName: "Type", width: 120 },
-  { field: "batch_number", headerName: "Batch", width: 130 },
+  { field: "product", headerName: "Product", width: 220 },
+  { field: "sample_type_display", headerName: "Type", width: 150 },
+  { field: "batch_lot", headerName: "Batch/Lot", width: 130 },
   { field: "received_date", headerName: "Received", width: 130 },
   {
-    field: "status",
+    field: "status_display",
     headerName: "Status",
     width: 120,
-    renderCell: (row) => <Chip label={row.status} size="small" sx={{ textTransform: "capitalize" }} />,
+    renderCell: (row) => <Chip label={row.status_display} size="small" />,
   },
 ];
 
 const TEST_COLUMNS: ColumnDef<TestRequest>[] = [
-  { field: "request_number", headerName: "Request #", width: 140 },
   { field: "test_name", headerName: "Test", width: 260 },
-  { field: "due_date", headerName: "Due Date", width: 130 },
+  { field: "method", headerName: "Method", width: 180, renderCell: (row) => row.method || "—" },
+  { field: "due_date", headerName: "Due Date", width: 130, renderCell: (row) => row.due_date ?? "—" },
   {
-    field: "status",
+    field: "status_display",
     headerName: "Status",
     width: 130,
-    renderCell: (row) => <Chip label={row.status} size="small" sx={{ textTransform: "capitalize" }} />,
+    renderCell: (row) => <Chip label={row.status_display} size="small" />,
   },
 ];
 
@@ -77,21 +78,21 @@ export default function LaboratoryListPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const newButtonLabel = tab === 0 ? "New Sample" : tab === 1 ? "New Test Request" : null;
+  const newButtonLabel = tab === 0 ? "Create Sample" : tab === 1 ? "New Test Request" : null;
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-        <Typography variant="h5" fontWeight={700}>Laboratory</Typography>
+        <Typography variant="h5" fontWeight={600}>Laboratory</Typography>
         {newButtonLabel && (
           <Button variant="contained" startIcon={<AddIcon />}
             onClick={() => navigate(tab === 0 ? "/laboratory/samples/new" : "/laboratory/tests/new")}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: T.accent, "&:hover": { bgcolor: T.accentHover } }}>
             {newButtonLabel}
           </Button>
         )}
       </Box>
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #E9ECEF" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: `1px solid ${T.border}` }}>
         <Tab label="Samples" />
         <Tab label="Test Requests" />
         <Tab label="Instruments" />

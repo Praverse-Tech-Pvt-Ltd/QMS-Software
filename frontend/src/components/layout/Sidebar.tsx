@@ -100,6 +100,7 @@ const NAV: NavGroup[] = [
       { label: "Risk Register", path: "/risks", icon: <WarningAmberOutlinedIcon />, module: "risks" },
       { label: "Suppliers", path: "/suppliers", icon: <LocalShippingOutlinedIcon />, module: "suppliers" },
       { label: "Management Review", path: "/management-review", icon: <InsightsOutlinedIcon />, module: "reports" },
+      { label: "APQR", path: "/reports/apqr", icon: <AssessmentOutlinedIcon />, module: "reports" },
       { label: "Reports", path: "/reports", icon: <AssessmentOutlinedIcon />, module: "reports" },
     ],
   },

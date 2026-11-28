@@ -8,6 +8,8 @@ from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import generics
+from rest_framework.exceptions import ValidationError
+from rest_framework.negotiation import DefaultContentNegotiation
 
 from .models import APQRReport
 from .serializers import APQRReportSerializer
@@ -219,18 +221,59 @@ def generate_apqr_pdf(report: APQRReport) -> io.BytesIO:
     return buffer
 
 
+class _NoFormatOverride:
+    URL_FORMAT_OVERRIDE = None
+
+
+class _IgnoreFormatQueryParam(DefaultContentNegotiation):
+    """
+    DRF treats `?format=<x>` as a renderer override and 404s on unknown values.
+    This endpoint uses `?format=pdf` as a plain download switch (the view builds
+    the HttpResponse itself), so the query param must not take part in negotiation.
+    """
+    settings = _NoFormatOverride
+
+
 class ManagementReviewView(APIView):
+    """
+    GET /api/v1/reports/management-review/?period_start=&period_end=[&format=pdf]
+
+    JSON response:
+      kpis                legacy flat block (current-state counts; read by the PDF)
+      period_start/_end   ISO dates (default: Jan 1 of this year -> today)
+      deviations | capas | audits | complaints | risks | training | suppliers
+                          nested sections. `total` counts records created/received
+                          in the period; open/overdue/critical/... are current-state
+                          snapshots as of today.
+    """
     permission_classes = [IsAuthenticated]
+    content_negotiation_class = _IgnoreFormatQueryParam
+
+    @staticmethod
+    def _parse_period(params):
+        today = date.today()
+        try:
+            start = date.fromisoformat(params['period_start']) if params.get('period_start') else date(today.year, 1, 1)
+            end = date.fromisoformat(params['period_end']) if params.get('period_end') else today
+        except ValueError:
+            raise ValidationError({'detail': 'period_start and period_end must be ISO dates (YYYY-MM-DD).'})
+        if start > end:
+            raise ValidationError({'detail': 'period_start must not be after period_end.'})
+        return start, end
 
     def get(self, request):
         from quality.models import Capa, Deviation, OOSInvestigation
         from complaints.models import Complaint
-        from audits.models import Finding
+        from audits.models import Audit, Finding
         from suppliers.models import Supplier
         from nonconformance.models import NCReport
-        from datetime import date, timedelta
+        from risk.models import Risk
+        from training.models import TrainingAssignment
 
         today = date.today()
+        start, end = self._parse_period(request.query_params)
+        in_period = {'created_at__date__gte': start, 'created_at__date__lte': end}
+        expiring_cutoff = today + timedelta(days=30)
 
         data = {
             'kpis': {
@@ -243,10 +286,66 @@ class ManagementReviewView(APIView):
                 'expiring_suppliers': Supplier.objects.filter(
                     is_active=True,
                     status='qualified',
-                    expiry_date__lte=today + timedelta(days=30),
+                    expiry_date__lte=expiring_cutoff,
                 ).count(),
                 'open_ncs': NCReport.objects.filter(status='open', is_active=True).count(),
-            }
+            },
+            'period_start': start.isoformat(),
+            'period_end': end.isoformat(),
+        }
+
+        # Deviation has no due date, so "overdue" cannot be computed -> null, not a made-up 0.
+        data['deviations'] = {
+            'total': Deviation.objects.filter(**in_period).count(),
+            'open': Deviation.objects.exclude(status='CLOSED').count(),
+            'overdue': None,
+        }
+
+        open_capas = Capa.objects.exclude(status='VERIFIED')
+        data['capas'] = {
+            'total': Capa.objects.filter(**in_period).count(),
+            'open': open_capas.count(),
+            'overdue': open_capas.filter(due_date__lt=today).count(),
+        }
+
+        open_findings = Finding.objects.filter(is_active=True).exclude(status='closed')
+        data['audits'] = {
+            'total': Audit.objects.filter(is_active=True, **in_period).count(),
+            'open_findings': open_findings.count(),
+            'critical_findings': open_findings.filter(severity='critical').count(),
+        }
+
+        complaints = Complaint.objects.filter(is_active=True)
+        open_complaints = complaints.exclude(status='closed')
+        data['complaints'] = {
+            'total': complaints.filter(received_date__gte=start, received_date__lte=end).count(),
+            'critical': open_complaints.filter(severity='critical').count(),
+            'overdue': open_complaints.filter(response_deadline__lt=today).count(),
+        }
+
+        # risk_level is a Python property derived from RPN, so classify in Python.
+        open_risks = list(Risk.objects.filter(is_active=True).exclude(status='closed'))
+        data['risks'] = {
+            'total': Risk.objects.filter(is_active=True, **in_period).count(),
+            'critical': sum(1 for r in open_risks if r.risk_level == 'Critical'),
+            'high': sum(1 for r in open_risks if r.risk_level == 'High'),
+        }
+
+        assignments = TrainingAssignment.objects.filter(due_date__gte=start, due_date__lte=end)
+        total_assignments = assignments.count()
+        completed = assignments.filter(status='COMPLETED').count()
+        data['training'] = {
+            'total_assignments': total_assignments,
+            'overdue': TrainingAssignment.objects.filter(
+                status__in=['PENDING', 'OVERDUE'], due_date__lt=today
+            ).count(),
+            'compliance_rate': round(completed / total_assignments * 100, 1) if total_assignments else None,
+        }
+
+        suppliers = Supplier.objects.filter(is_active=True)
+        data['suppliers'] = {
+            'total': suppliers.count(),
+            'expiring_soon': suppliers.filter(status='qualified', expiry_date__lte=expiring_cutoff).count(),
         }
 
         if request.query_params.get('format') == 'pdf':
