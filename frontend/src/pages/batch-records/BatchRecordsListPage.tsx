@@ -5,32 +5,28 @@ import { useNavigate } from "react-router-dom";
 import ModuleTable, { type ColumnDef } from "../../components/common/ModuleTable";
 import { batchRecordsService, type MasterBatchRecord, type BatchProductionRecord } from "../../services/batchRecords.service";
 
+const statusChip = (status?: string, display?: string) => (
+  <Chip label={display || status} size="small" sx={{ textTransform: "capitalize" }} />
+);
+
+// Columns follow the Django serializers (MasterBatchRecordSerializer / BatchProductionRecordSerializer).
 const MBR_COLUMNS: ColumnDef<MasterBatchRecord>[] = [
-  { field: "mbr_number", headerName: "MBR #", width: 140 },
-  { field: "product_name", headerName: "Product", width: 240 },
-  { field: "product_code", headerName: "Code", width: 120 },
-  { field: "version", headerName: "Version", width: 100 },
-  { field: "batch_size", headerName: "Batch Size", width: 120 },
+  { field: "product", headerName: "Product", width: 260 },
+  { field: "version", headerName: "Version", width: 90 },
+  { field: "variant", headerName: "Variant", width: 110, renderCell: (row) => row.variant || "—" },
+  { field: "status", headerName: "Status", width: 130, renderCell: (row) => statusChip(row.status, row.status_display) },
   {
-    field: "status",
-    headerName: "Status",
-    width: 120,
-    renderCell: (row) => <Chip label={row.status} size="small" sx={{ textTransform: "capitalize" }} />,
+    field: "effective_at", headerName: "Effective from", width: 150,
+    renderCell: (row) => (row.effective_at ? new Date(row.effective_at).toLocaleDateString() : "—"),
   },
+  { field: "theoretical_yield", headerName: "Theoretical yield", width: 150, renderCell: (row) => row.theoretical_yield ?? "—" },
 ];
 
 const BPR_COLUMNS: ColumnDef<BatchProductionRecord>[] = [
-  { field: "bpr_number", headerName: "BPR #", width: 140 },
-  { field: "batch_number", headerName: "Batch #", width: 140 },
-  { field: "manufacturing_date", headerName: "Mfg Date", width: 130 },
-  { field: "expiry_date", headerName: "Expiry", width: 120 },
-  { field: "yield_percentage", headerName: "Yield %", width: 100 },
-  {
-    field: "status",
-    headerName: "Status",
-    width: 130,
-    renderCell: (row) => <Chip label={row.status} size="small" sx={{ textTransform: "capitalize" }} />,
-  },
+  { field: "batch_number", headerName: "Batch #", width: 160 },
+  { field: "manufacture_date", headerName: "Mfg Date", width: 130, renderCell: (row) => row.manufacture_date ?? "—" },
+  { field: "status", headerName: "Status", width: 140, renderCell: (row) => statusChip(row.status, row.status_display) },
+  { field: "actual_yield", headerName: "Actual yield", width: 130, renderCell: (row) => row.actual_yield ?? "—" },
 ];
 
 export default function BatchRecordsListPage() {
