@@ -59,7 +59,7 @@ export default function AuditTrailDrawer({
       const params: Record<string, string> = { format };
       if (module) params.module = module;
       if (recordId) params.record_id = recordId;
-      const response = await api.get("/audit-trail/", { params, responseType: "blob" });
+      const response = await api.get("/v1/audit-trail/", { params, responseType: "blob" });
       const blob = new Blob([response.data], {
         type: format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });

@@ -1,50 +1,102 @@
 import api from "./api";
 
-export interface Sample {
+export type SampleType = "raw_material" | "in_process" | "finished" | "stability" | "environmental";
+/** Mirrors Sample.TYPES in backend/laboratory/models.py. */
+export const SAMPLE_TYPE_OPTIONS: { value: SampleType; label: string }[] = [
+  { value: "raw_material", label: "Raw Material" },
+  { value: "in_process", label: "In-Process" },
+  { value: "finished", label: "Finished Product" },
+  { value: "stability", label: "Stability" },
+  { value: "environmental", label: "Environmental" },
+];
+
+export type SampleStatus = "received" | "testing" | "completed" | "released" | "rejected";
+
+/** Decimal fields are strings (DRF DecimalField) — keep them as-is to preserve precision. */
+export interface TestResult {
   id: string;
-  sample_number: string;
-  sample_type: string;
-  product_name: string;
-  batch_number?: string;
-  status: string;
-  received_date: string;
-  expiry_date?: string;
-  created_at: string;
+  test_request: string;
+  /** Name of the owning test request, supplied by the backend. */
+  parameter: string;
+  result_value: string;
+  unit: string;
+  specification_lower: string | null;
+  specification_upper: string | null;
+  pass_fail: "pass" | "fail";
+  entered_by: number;
+  entered_at: string;
 }
 
 export interface TestRequest {
   id: string;
-  request_number: string;
   sample: string;
-  sample_detail?: Pick<Sample, "sample_number" | "product_name">;
   test_name: string;
-  status: string;
-  status_display?: string;
-  assigned_to?: string;
-  due_date?: string;
-  results?: TestResult[];
-  /** Real backend field (TestRequestSerializer.result) — null until a result is entered. */
-  result?: TestResult | null;
+  method: string;
+  assigned_analyst: number | null;
+  due_date: string | null;
+  status: "pending" | "in_progress" | "completed";
+  status_display: string;
+  /** One-to-one; null until a result is entered. */
+  result: TestResult | null;
 }
 
-export interface TestResult {
+export interface Sample {
   id: string;
-  test_request: string;
-  parameter: string;
-  specification?: string;
-  result_value: string;
-  unit?: string;
-  pass_fail: "pass" | "fail" | "inconclusive";
-  oos_triggered?: boolean;
-  specification_lower?: string | null;
-  specification_upper?: string | null;
+  sample_number: string;
+  product: string;
+  batch_lot: string;
+  sample_type: SampleType;
+  sample_type_display: string;
+  received_date: string;
+  received_by: number;
+  status: SampleStatus;
+  status_display: string;
+  created_at: string;
+  updated_at: string;
+  test_requests: TestRequest[];
 }
 
+/** POST /v1/laboratory/samples/ — received_by defaults to the logged-in user. */
+export interface NewSample {
+  product: string;
+  batch_lot: string;
+  sample_type: SampleType;
+  received_date: string;
+}
+
+export interface NewTestRequest {
+  sample: string;
+  test_name: string;
+  method?: string;
+  assigned_analyst?: number | null;
+  due_date?: string | null;
+}
+
+/** Enter-result payload; specification limits are optional decimal strings. */
+export interface EnterResultRequest {
+  test_request_id: string;
+  result_value: string;
+  unit: string;
+  specification_lower?: string;
+  specification_upper?: string;
+}
+
+/** `oos_triggered` / `oos_id` live on this response only, not on TestResult. */
 export interface EnterResultResponse {
   result: TestResult;
   pass_fail: "pass" | "fail";
   oos_triggered: boolean;
   oos_id: string | null;
+}
+
+/** "95.0000 – 105.0000 %", "≥ 95.0000 %", "≤ 105.0000 %", or null when no limits. */
+export function formatSpecification(r: Pick<TestResult, "specification_lower" | "specification_upper" | "unit">): string | null {
+  const { specification_lower: lo, specification_upper: hi, unit } = r;
+  const u = unit ? ` ${unit}` : "";
+  if (lo != null && hi != null) return `${lo} – ${hi}${u}`;
+  if (lo != null) return `≥ ${lo}${u}`;
+  if (hi != null) return `≤ ${hi}${u}`;
+  return null;
 }
 
 export interface Instrument {
@@ -89,10 +141,6 @@ export interface NewCalibrationRecord {
   esig_password: string;
 }
 
-// Note: instrument endpoints use the /v1/ prefix — the real backend mount point
-// (config/urls.py registers laboratory.urls under api/v1/laboratory/). The
-// sample/test-request calls above omit it; that's a pre-existing mismatch,
-// out of scope for the Phase 6 Instrument Calibration addition.
 export const instrumentsService = {
   async list(): Promise<Instrument[]> {
     const response = await api.get<Instrument[]>("/v1/laboratory/instruments/");
@@ -129,11 +177,7 @@ export const instrumentsService = {
 };
 
 export const laboratoryService = {
-  // Note: these calls now use the /v1/ prefix — the real backend mount point
-  // (config/urls.py registers laboratory.urls under api/v1/laboratory/). They
-  // were previously missing it (a pre-existing bug making every call on this
-  // page 404), fixed here since Block 12's result-entry flow depends on the
-  // sample/test-request reads actually working.
+  // Mounted at api/v1/laboratory/ (config/urls.py). Lists are plain arrays (no pagination).
   async listSamples(params?: Record<string, string>): Promise<Sample[]> {
     const response = await api.get<Sample[]>("/v1/laboratory/samples/", { params });
     return response.data;
@@ -144,7 +188,7 @@ export const laboratoryService = {
     return response.data;
   },
 
-  async createSample(data: Partial<Sample>): Promise<Sample> {
+  async createSample(data: NewSample): Promise<Sample> {
     const response = await api.post<Sample>("/v1/laboratory/samples/", data);
     return response.data;
   },
@@ -159,7 +203,7 @@ export const laboratoryService = {
     return response.data;
   },
 
-  async createTestRequest(data: Partial<TestRequest>): Promise<TestRequest> {
+  async createTestRequest(data: NewTestRequest): Promise<TestRequest> {
     const response = await api.post<TestRequest>("/v1/laboratory/test-requests/", data);
     return response.data;
   },
@@ -167,12 +211,11 @@ export const laboratoryService = {
   /**
    * Enter a result for a pending test request (Phase 6 Block 12).
    * Real backend contract: POST /v1/laboratory/samples/:sampleId/results/
-   * with {test_request_id, result_value, unit}, via SampleViewSet.add_result —
-   * there is no standalone /laboratory/results/ endpoint.
+   * via SampleViewSet.add_result — there is no standalone /laboratory/results/ endpoint.
    */
   async enterResult(
     sampleId: string,
-    data: { test_request_id: string; result_value: string; unit: string }
+    data: EnterResultRequest
   ): Promise<EnterResultResponse> {
     const response = await api.post<EnterResultResponse>(
       `/v1/laboratory/samples/${sampleId}/results/`,

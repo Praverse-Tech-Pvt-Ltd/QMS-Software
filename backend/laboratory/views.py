@@ -145,7 +145,10 @@ class SampleViewSet(SiteScopedQuerysetMixin, viewsets.ModelViewSet):
         return self.scope_by_site(qs)
 
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user, modified_by=self.request.user)
+        extra = {}
+        if not serializer.validated_data.get('received_by'):
+            extra['received_by'] = self.request.user
+        serializer.save(created_by=self.request.user, modified_by=self.request.user, **extra)
 
     def perform_update(self, serializer):
         serializer.save(modified_by=self.request.user)
@@ -176,6 +179,7 @@ class SampleViewSet(SiteScopedQuerysetMixin, viewsets.ModelViewSet):
         if serializer.is_valid():
             result = serializer.save(
                 test_request=test_request,
+                entered_by=request.user,
                 created_by=request.user,
                 modified_by=request.user,
             )
