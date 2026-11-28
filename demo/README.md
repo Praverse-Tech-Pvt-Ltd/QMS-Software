@@ -1,4 +1,4 @@
-# iPharma AI — company AI demo (frontend only)
+# NexGen QMS — company AI demo (frontend only)
 
 A click-through demo of the product idea: a company AI that reads the site's own SOPs, answers with citations,
 guides people through quality events, and shows every day what an inspector would find.

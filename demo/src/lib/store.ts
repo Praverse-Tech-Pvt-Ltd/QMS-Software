@@ -26,7 +26,7 @@ export interface State {
   chats: Record<string, ChatMsg[]>
 }
 
-const KEY = 'ipharma-demo-v1'
+const KEY = 'nexgen-qms-demo-v1'
 
 const fresh = (): State => ({
   userId: null, view: 'home', askDraft: '',

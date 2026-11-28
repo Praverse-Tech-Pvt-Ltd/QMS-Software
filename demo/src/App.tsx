@@ -16,7 +16,7 @@ function Login() {
   return (
     <main className="login">
       <section className="login-left">
-        <div className="brandmark">iPharma<span>AI</span></div>
+        <div className="brandmark">NexGen<span>QMS</span></div>
         <h1>The company AI that reads your SOPs the way an inspector would.</h1>
         <p className="lede">
           Add your procedures. Ask questions and get answers cited to the section. Raise an event and be guided
@@ -69,7 +69,7 @@ export default function App() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="brandmark small">iPharma<span>AI</span></div>
+        <div className="brandmark small">NexGen<span>QMS</span></div>
         <div className="side-site">{COMPANY.name}<br /><span>{COMPANY.site}</span></div>
         <nav aria-label="Main">
           {nav.map(n => (
