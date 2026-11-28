@@ -17,10 +17,10 @@ const STATUS_ORDER = ["open", "mitigated", "accepted", "closed"];
 const STATUS_LABELS: Record<string, string> = { open: "Open", mitigated: "Mitigated", accepted: "Accepted", closed: "Closed" };
 
 const RISK_LEVEL_COLORS: Record<string, { bg: string; color: string }> = {
-  Low: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
-  Medium: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
-  High: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
-  Critical: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
+  Low: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  Medium: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  High: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  Critical: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
 };
 
 function buildSteps(record: RiskRecord): WorkflowStep[] {
@@ -71,7 +71,7 @@ export default function RiskDetailPage() {
   if (!record) return null;
 
   const lvl = record.risk_level || "Low";
-  const lvlColor = RISK_LEVEL_COLORS[lvl] || { bg: "#24282A", color: "#ECE9E1" };
+  const lvlColor = RISK_LEVEL_COLORS[lvl] || { bg: "var(--q-slab2)", color: "var(--q-ink)" };
   const nextActions: Record<string, string[]> = {
     open: ["mitigated", "accepted"], mitigated: ["closed", "open"], accepted: ["closed"],
   };
@@ -93,7 +93,7 @@ export default function RiskDetailPage() {
         {available.map((action) => (
           <Button key={action} variant={action === "closed" ? "contained" : "outlined"}
             onClick={() => handleTransition(action)} disabled={transitioning}
-            sx={action === "closed" ? { bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } } : {}}>
+            sx={action === "closed" ? { bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } } : {}}>
             {action.charAt(0).toUpperCase() + action.slice(1)}
           </Button>
         ))}
@@ -102,9 +102,9 @@ export default function RiskDetailPage() {
       {/* FMEA score strip */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {[
-          { label: "Severity (S)", value: record.severity, color: "#F0614F" },
-          { label: "Occurrence (O)", value: record.occurrence, color: "#E0A93B" },
-          { label: "Detection (D)", value: record.detectability, color: "#7FB5D6" },
+          { label: "Severity (S)", value: record.severity, color: "var(--q-red)" },
+          { label: "Occurrence (O)", value: record.occurrence, color: "var(--q-amber)" },
+          { label: "Detection (D)", value: record.detectability, color: "var(--q-info)" },
           { label: "RPN (S×O×D)", value: actualRpn, color: lvlColor.color },
         ].map((k) => (
           <Grid size={{ xs: 6, sm: 3 }} key={k.label}>
@@ -118,7 +118,7 @@ export default function RiskDetailPage() {
         ))}
       </Grid>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #33383B" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Summary" />
         <Tab label={`Mitigations (${record.mitigations?.length || 0})`} />
         <Tab label="Workflow" />
@@ -155,7 +155,7 @@ export default function RiskDetailPage() {
                       <Chip label={`O: ${record.residual.residual_occurrence}`} size="small" />
                       <Chip label={`D: ${record.residual.residual_detectability}`} size="small" />
                       <Chip label={`RPN: ${record.residual.residual_rpn}`} size="small"
-                        sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#12B886", fontWeight: 700 }} />
+                        sx={{ bgcolor: "var(--q-em-soft)", color: "var(--q-em)", fontWeight: 700 }} />
                     </Box>
                   </>
                 )}
@@ -180,7 +180,7 @@ export default function RiskDetailPage() {
           ) : (
             <Table>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#1C1F21" }}>
+                <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
                   <TableCell sx={{ fontWeight: 700 }}>Description</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Owner</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Due Date</TableCell>

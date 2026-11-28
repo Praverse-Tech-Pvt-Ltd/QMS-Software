@@ -22,7 +22,7 @@ const COLUMNS: ColumnDef<NCRecord>[] = [
     headerName: "Repeat",
     width: 90,
     renderCell: (row) => row.is_repeat ? (
-      <WarningAmberIcon sx={{ color: "#F0614F", fontSize: 18 }} titleAccess="Repeat NC" />
+      <WarningAmberIcon sx={{ color: "var(--q-red)", fontSize: 18 }} titleAccess="Repeat NC" />
     ) : null,
   },
   {
@@ -51,7 +51,7 @@ export default function NCListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Non-Conformance</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate("/nonconformance/new")}
-          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           Report NC
         </Button>
       </Box>

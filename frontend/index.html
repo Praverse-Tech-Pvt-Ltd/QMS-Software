@@ -4,8 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0B0C0D" />
+    <script>
+      // Apply the saved colour mode before first paint so there is no flash of the wrong theme.
+      try {
+        var m = localStorage.getItem("qms-theme-mode");
+        if (m === "light" || m === "dark") document.documentElement.dataset.theme = m;
+      } catch (e) {}
+    </script>
     <title>NexGen QMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

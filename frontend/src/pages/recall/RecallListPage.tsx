@@ -15,16 +15,16 @@ const RECALL_CLASSES = [
 ];
 
 const CLASS_COLORS: Record<string, { bg: string; color: string }> = {
-  I: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
-  II: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
-  III: { bg: "#24282A", color: "#ECE9E1" },
+  I: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
+  II: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  III: { bg: "var(--q-slab2)", color: "var(--q-ink)" },
 };
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  initiated: { bg: "#24282A", color: "#ECE9E1" },
-  active: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
-  completed: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
-  closed: { bg: "rgba(18, 184, 134, 0.16)", color: "#12B886" },
+  initiated: { bg: "var(--q-slab2)", color: "var(--q-ink)" },
+  active: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
+  completed: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  closed: { bg: "var(--q-em-soft)", color: "var(--q-em)" },
 };
 
 const COLUMNS: ColumnDef<RecallRecord>[] = [
@@ -46,7 +46,7 @@ const COLUMNS: ColumnDef<RecallRecord>[] = [
     width: 150,
     renderCell: (row) => (
       <Chip label={row.regulatory_notified ? "Yes" : "No"} size="small"
-        sx={row.regulatory_notified ? { bgcolor: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" } : { bgcolor: "#24282A", color: "#9EA5A9" }} />
+        sx={row.regulatory_notified ? { bgcolor: "var(--q-em-soft)", color: "var(--q-em-l)" } : { bgcolor: "var(--q-slab2)", color: "var(--q-mute)" }} />
     ),
   },
   {
@@ -105,7 +105,7 @@ export default function RecallListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Recall Management</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}
-          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           New Recall
         </Button>
       </Box>
@@ -132,7 +132,7 @@ export default function RecallListPage() {
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleCreate} disabled={saving || !form.product.trim() || !form.reason.trim()}
-            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             Create
           </Button>
         </DialogActions>

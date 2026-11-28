@@ -50,11 +50,11 @@ export default function BatchRecordsListPage() {
         <Typography variant="h5" fontWeight={700}>Batch Records</Typography>
         <Button variant="contained" startIcon={<AddIcon />}
           onClick={() => navigate(tab === 0 ? "/batch-records/mbr/new" : "/batch-records/bpr/new")}
-          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           {tab === 0 ? "New MBR" : "New BPR"}
         </Button>
       </Box>
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #33383B" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Master Batch Records" />
         <Tab label="Batch Production Records" />
       </Tabs>

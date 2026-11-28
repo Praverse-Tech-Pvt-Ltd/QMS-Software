@@ -105,7 +105,7 @@ export default function ComplaintDetailPage() {
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Typography variant="h5" fontWeight={700}>{record.complaint_number}</Typography>
             {isOverdue && <Chip label="OVERDUE" size="small" icon={<WarningAmberIcon sx={{ fontSize: 14 }} />}
-              sx={{ bgcolor: "rgba(240, 97, 79, 0.16)", color: "#F0614F", fontWeight: 700 }} />}
+              sx={{ bgcolor: "var(--q-red-soft)", color: "var(--q-red)", fontWeight: 700 }} />}
           </Box>
           <Typography variant="body2" color="text.secondary">{record.description?.substring(0, 120)}</Typography>
         </Box>
@@ -113,13 +113,13 @@ export default function ComplaintDetailPage() {
         <Tooltip title="Audit Trail"><IconButton onClick={() => setDrawerOpen(true)}><HistoryIcon /></IconButton></Tooltip>
         {nextAction && (
           <Button variant="contained" onClick={() => handleTransition(nextAction)} disabled={transitioning}
-            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             {transitioning ? <CircularProgress size={18} /> : nextActionLabels[nextAction]}
           </Button>
         )}
       </Box>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #33383B" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Summary" />
         <Tab label="Workflow" />
         <Tab label="Actions" />

@@ -123,10 +123,10 @@ const itemSx = {
   transition: transition(),
   "& .MuiListItemIcon-root": { minWidth: 28, color: color.textMuted, "& svg": { fontSize: 18 } },
   position: "relative",
-  "&:hover": { backgroundColor: "rgba(236, 233, 225, 0.05)", color: color.ink },
+  "&:hover": { backgroundColor: "var(--q-wash)", color: color.ink },
   // Active item: lit emerald edge on the left, like the Design 3 active tab.
   "&.Mui-selected, &.Mui-selected:hover": {
-    backgroundColor: "rgba(18, 184, 134, 0.10)",
+    backgroundColor: "var(--q-em-soft)",
     color: color.ink,
     "&::before": {
       content: '""',

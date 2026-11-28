@@ -41,7 +41,7 @@ export default function GlobalSearch({ open, onClose }: { open: boolean, onClose
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" PaperProps={{ sx: { position: 'fixed', top: 50, borderRadius: 3 } }}>
-        <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 2, borderBottom: '1px solid #33383B' }}>
+        <Box sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 2, borderBottom: '1px solid var(--q-edge)' }}>
             <SearchIcon color="action" />
             <InputBase 
                 placeholder="Search everything (ID, Title, Keyword)..." 

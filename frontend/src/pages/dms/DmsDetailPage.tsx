@@ -1,17 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
-import {
-  Box,
-  Typography,
-  Divider,
-  Button,
-  TextField,
-  CircularProgress,
-  Alert,
-   Grid,
-  Stack,
-  alpha,
-} from "@mui/material";
+import { Box, Typography, Divider, Button, TextField, CircularProgress, Alert, Grid, Stack } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 
 import SaveIcon from "@mui/icons-material/Save";
 import PrintIcon from "@mui/icons-material/Print";
@@ -253,7 +243,7 @@ export default function DmsDetailPage() {
                   }
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#1C1F21",
+                      bgcolor: "var(--q-slab)",
                       borderRadius: 3,
                     },
                   }}
@@ -267,7 +257,7 @@ export default function DmsDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#1C1F21",
+                      bgcolor: "var(--q-slab)",
                       borderRadius: 3,
                     },
                   }}
@@ -282,7 +272,7 @@ export default function DmsDetailPage() {
                   disabled={!canEdit}
                   sx={{
                     "& .MuiOutlinedInput-root": {
-                      bgcolor: "#1C1F21",
+                      bgcolor: "var(--q-slab)",
                       borderRadius: 3,
                     },
                   }}
@@ -303,7 +293,7 @@ export default function DmsDetailPage() {
               <Stack direction="row" spacing={1.5} alignItems="center">
                 <Box
                   sx={{
-                    bgcolor: alpha("#12B886", 0.1),
+                    bgcolor: alpha("var(--q-em)", 0.1),
                     p: 1,
                     borderRadius: 2,
                     display: "flex",

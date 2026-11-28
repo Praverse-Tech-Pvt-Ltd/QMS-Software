@@ -59,7 +59,7 @@ export default function AttachmentsUploader({
 
       {/* File List */}
       <Paper variant="outlined" sx={{ borderRadius: 2 }}>
-        <Box sx={{ p: 2, borderBottom: '1px solid #33383B', bgcolor: '#1C1F21' }}>
+        <Box sx={{ p: 2, borderBottom: '1px solid var(--q-edge)', bgcolor: 'var(--q-slab)' }}>
            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
              Attached Files ({files.length})
            </Typography>

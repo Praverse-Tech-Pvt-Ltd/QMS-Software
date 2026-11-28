@@ -22,7 +22,7 @@ export default function AuthLayout({ title, subtitle, children, footer }: { titl
           p: 5,
           bgcolor: color.sidebar,
           // Hero: emerald light pooling from the upper right, as in the Design 3 hero.
-          backgroundImage: "radial-gradient(420px 320px at 80% 30%, rgba(18, 184, 134, 0.22), transparent 70%), linear-gradient(180deg, #121415 0%, #0B0C0D 100%)",
+          backgroundImage: "radial-gradient(420px 320px at 80% 30%, var(--q-em-soft), transparent 70%), radial-gradient(360px 300px at 10% 100%, var(--q-glow-2), transparent 70%), linear-gradient(180deg, var(--q-hdr-from) 0%, var(--q-void) 100%)",
           borderRight: `1px solid ${color.border}`,
         }}
       >

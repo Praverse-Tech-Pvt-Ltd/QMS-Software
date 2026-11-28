@@ -5,29 +5,29 @@ import { transitions } from "../../theme/motion";
 const getStatusStyle = (status: QmsStatus) => {
   const styles: Record<QmsStatus, { bgcolor: string; color: string; borderColor: string }> = {
     Draft: {
-      bgcolor: "#24282A",
-      color: "#9EA5A9",
-      borderColor: "#33383B",
+      bgcolor: "var(--q-slab2)",
+      color: "var(--q-mute)",
+      borderColor: "var(--q-edge)",
     },
     "In Review": {
-      bgcolor: "rgba(224, 169, 59, 0.16)",
-      color: "#E0A93B",
-      borderColor: "rgba(224, 169, 59, 0.16)",
+      bgcolor: "var(--q-amber-soft)",
+      color: "var(--q-amber)",
+      borderColor: "var(--q-amber-soft)",
     },
     Approved: {
-      bgcolor: "rgba(18, 184, 134, 0.16)",
-      color: "#7FF0C8",
-      borderColor: "#12B886",
+      bgcolor: "var(--q-em-soft)",
+      color: "var(--q-em-l)",
+      borderColor: "var(--q-em)",
     },
     Effective: {
-      bgcolor: "rgba(18, 184, 134, 0.16)",
-      color: "#7FF0C8",
-      borderColor: "#12B886",
+      bgcolor: "var(--q-em-soft)",
+      color: "var(--q-em-l)",
+      borderColor: "var(--q-em)",
     },
     Closed: {
-      bgcolor: "#24282A",
-      color: "#ECE9E1",
-      borderColor: "#33383B",
+      bgcolor: "var(--q-slab2)",
+      color: "var(--q-ink)",
+      borderColor: "var(--q-edge)",
     },
   };
   return styles[status] || styles.Draft;

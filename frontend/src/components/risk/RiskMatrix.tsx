@@ -8,17 +8,17 @@ interface RiskMatrixProps {
 }
 
 function getCellColor(rpn: number): string {
-  if (rpn <= 4) return "rgba(18, 184, 134, 0.16)";
-  if (rpn <= 9) return "rgba(224, 169, 59, 0.16)";
-  if (rpn <= 14) return "rgba(224, 169, 59, 0.16)";
-  return "rgba(240, 97, 79, 0.16)";
+  if (rpn <= 4) return "var(--q-em-soft)";
+  if (rpn <= 9) return "var(--q-amber-soft)";
+  if (rpn <= 14) return "var(--q-amber-soft)";
+  return "var(--q-red-soft)";
 }
 
 function getCellTextColor(rpn: number): string {
-  if (rpn <= 4) return "#12B886";
-  if (rpn <= 9) return "#E0A93B";
-  if (rpn <= 14) return "#E0A93B";
-  return "#F0614F";
+  if (rpn <= 4) return "var(--q-em)";
+  if (rpn <= 9) return "var(--q-amber)";
+  if (rpn <= 14) return "var(--q-amber)";
+  return "var(--q-red)";
 }
 
 const AXIS_LABELS = ["1", "2", "3", "4", "5"];
@@ -113,10 +113,10 @@ export default function RiskMatrix({ data, onCellClick, selectedCell }: RiskMatr
       {/* Legend */}
       <Box sx={{ display: "flex", gap: 2, mt: 2, flexWrap: "wrap" }}>
         {[
-          { label: "Low (RPN 1–4)", color: "#7FF0C8" },
-          { label: "Medium (5–9)", color: "#E0A93B" },
-          { label: "High (10–14)", color: "#E0A93B" },
-          { label: "Critical (15–25)", color: "#F0614F" },
+          { label: "Low (RPN 1–4)", color: "var(--q-em-l)" },
+          { label: "Medium (5–9)", color: "var(--q-amber)" },
+          { label: "High (10–14)", color: "var(--q-amber)" },
+          { label: "Critical (15–25)", color: "var(--q-red)" },
         ].map(({ label, color }) => (
           <Box key={label} sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
             <Box sx={{ width: 14, height: 14, bgcolor: color, borderRadius: "3px", border: "1px solid rgba(0,0,0,0.1)" }} />

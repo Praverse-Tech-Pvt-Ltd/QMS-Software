@@ -82,10 +82,10 @@ export default function AiAssistant() {
           position: "fixed",
           bottom: 24,
           right: 24,
-          bgcolor: "#12B886",
+          bgcolor: "var(--q-em)",
           boxShadow: "0 8px 16px rgba(31, 111, 235, 0.3)",
           "&:hover": {
-            bgcolor: "#12B886",
+            bgcolor: "var(--q-em)",
             boxShadow: "0 12px 24px rgba(31, 111, 235, 0.4)",
           },
         }}
@@ -101,7 +101,7 @@ export default function AiAssistant() {
         PaperProps={{
           sx: {
             width: { xs: "100%", sm: 400 },
-            borderLeft: "1px solid #33383B",
+            borderLeft: "1px solid var(--q-edge)",
           },
         }}
       >
@@ -110,15 +110,15 @@ export default function AiAssistant() {
             height: "100%",
             display: "flex",
             flexDirection: "column",
-            bgcolor: "#1C1F21",
+            bgcolor: "var(--q-slab)",
           }}
         >
           {/* Header */}
           <Box
             sx={{
               p: 3,
-              bgcolor: "#141617",
-              borderBottom: "1px solid #33383B",
+              bgcolor: "var(--q-surface)",
+              borderBottom: "1px solid var(--q-edge)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -130,22 +130,22 @@ export default function AiAssistant() {
                   width: 40,
                   height: 40,
                   borderRadius: 2,
-                  bgcolor: "rgba(18, 184, 134, 0.16)",
+                  bgcolor: "var(--q-em-soft)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
               >
-                <AutoAwesomeOutlinedIcon sx={{ color: "#12B886", fontSize: 20 }} />
+                <AutoAwesomeOutlinedIcon sx={{ color: "var(--q-em)", fontSize: 20 }} />
               </Box>
               <Box>
                 <Typography
                   variant="subtitle1"
-                  sx={{ fontWeight: 600, color: "#ECE9E1" }}
+                  sx={{ fontWeight: 600, color: "var(--q-ink)" }}
                 >
                   QMS AI Assistant
                 </Typography>
-                <Typography variant="caption" sx={{ color: "#8C9398" }}>
+                <Typography variant="caption" sx={{ color: "var(--q-steel)" }}>
                   Powered by AI
                 </Typography>
               </Box>
@@ -182,8 +182,8 @@ export default function AiAssistant() {
                     width: 32,
                     height: 32,
                     bgcolor:
-                      message.role === "assistant" ? "rgba(18, 184, 134, 0.16)" : "#24282A",
-                    color: message.role === "assistant" ? "#12B886" : "#8C9398",
+                      message.role === "assistant" ? "var(--q-em-soft)" : "var(--q-slab2)",
+                    color: message.role === "assistant" ? "var(--q-em)" : "var(--q-steel)",
                     fontSize: "0.875rem",
                   }}
                 >
@@ -202,14 +202,14 @@ export default function AiAssistant() {
                     maxWidth: "75%",
                     borderRadius: 2,
                     bgcolor:
-                      message.role === "assistant" ? "#141617" : "rgba(18, 184, 134, 0.16)",
-                    border: "1px solid #33383B",
+                      message.role === "assistant" ? "var(--q-surface)" : "var(--q-em-soft)",
+                    border: "1px solid var(--q-edge)",
                   }}
                 >
                   <Typography
                     variant="body2"
                     sx={{
-                      color: "#ECE9E1",
+                      color: "var(--q-ink)",
                       lineHeight: 1.6,
                       fontSize: "0.875rem",
                     }}
@@ -219,7 +219,7 @@ export default function AiAssistant() {
                   <Typography
                     variant="caption"
                     sx={{
-                      color: "#8C9398",
+                      color: "var(--q-steel)",
                       display: "block",
                       mt: 0.5,
                     }}
@@ -240,8 +240,8 @@ export default function AiAssistant() {
                   sx={{
                     width: 32,
                     height: 32,
-                    bgcolor: "rgba(18, 184, 134, 0.16)",
-                    color: "#12B886",
+                    bgcolor: "var(--q-em-soft)",
+                    color: "var(--q-em)",
                   }}
                 >
                   <SmartToyOutlinedIcon fontSize="small" />
@@ -251,8 +251,8 @@ export default function AiAssistant() {
                   sx={{
                     p: 2,
                     borderRadius: 2,
-                    bgcolor: "#141617",
-                    border: "1px solid #33383B",
+                    bgcolor: "var(--q-surface)",
+                    border: "1px solid var(--q-edge)",
                   }}
                 >
                   <CircularProgress size={16} thickness={4} />
@@ -265,8 +265,8 @@ export default function AiAssistant() {
           <Box
             sx={{
               p: 2,
-              bgcolor: "#141617",
-              borderTop: "1px solid #33383B",
+              bgcolor: "var(--q-surface)",
+              borderTop: "1px solid var(--q-edge)",
             }}
           >
             <Box sx={{ display: "flex", gap: 1 }}>
@@ -282,7 +282,7 @@ export default function AiAssistant() {
                 sx={{
                   "& .MuiOutlinedInput-root": {
                     borderRadius: 2,
-                    bgcolor: "#1C1F21",
+                    bgcolor: "var(--q-slab)",
                   },
                 }}
               />
@@ -291,14 +291,14 @@ export default function AiAssistant() {
                 onClick={handleSend}
                 disabled={!input.trim() || isTyping}
                 sx={{
-                  bgcolor: "#12B886",
-                  color: "#06261C",
+                  bgcolor: "var(--q-em)",
+                  color: "var(--q-on-accent)",
                   "&:hover": {
-                    bgcolor: "#12B886",
+                    bgcolor: "var(--q-em)",
                   },
                   "&.Mui-disabled": {
-                    bgcolor: "#24282A",
-                    color: "#8C9398",
+                    bgcolor: "var(--q-slab2)",
+                    color: "var(--q-steel)",
                   },
                 }}
               >
@@ -315,17 +315,17 @@ export default function AiAssistant() {
                   px: 1.5,
                   py: 0.75,
                   borderRadius: 2,
-                  border: "1px solid #33383B",
+                  border: "1px solid var(--q-edge)",
                   cursor: "pointer",
                   "&:hover": {
-                    bgcolor: "#24282A",
-                    borderColor: "#12B886",
+                    bgcolor: "var(--q-slab2)",
+                    borderColor: "var(--q-em)",
                   },
                 }}
               >
                 <Typography
                   variant="caption"
-                  sx={{ color: "#9EA5A9", fontWeight: 500 }}
+                  sx={{ color: "var(--q-mute)", fontWeight: 500 }}
                 >
                   📋 Documents to review
                 </Typography>
@@ -337,17 +337,17 @@ export default function AiAssistant() {
                   px: 1.5,
                   py: 0.75,
                   borderRadius: 2,
-                  border: "1px solid #33383B",
+                  border: "1px solid var(--q-edge)",
                   cursor: "pointer",
                   "&:hover": {
-                    bgcolor: "#24282A",
-                    borderColor: "#12B886",
+                    bgcolor: "var(--q-slab2)",
+                    borderColor: "var(--q-em)",
                   },
                 }}
               >
                 <Typography
                   variant="caption"
-                  sx={{ color: "#9EA5A9", fontWeight: 500 }}
+                  sx={{ color: "var(--q-mute)", fontWeight: 500 }}
                 >
                   ✅ My tasks
                 </Typography>

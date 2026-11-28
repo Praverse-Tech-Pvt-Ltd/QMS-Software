@@ -66,7 +66,7 @@ export default function RisksListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Risk Register</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate("/risks/new")}
-          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           New Risk
         </Button>
       </Box>
@@ -97,7 +97,7 @@ export default function RisksListPage() {
             label={`Filtered: Severity ${selectedCell.severity} × Occurrence ${selectedCell.occurrence} — Clear filter`}
             size="small"
             onDelete={() => setSelectedCell(null)}
-            sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#12B886", fontWeight: 600 }}
+            sx={{ bgcolor: "var(--q-em-soft)", color: "var(--q-em)", fontWeight: 600 }}
           />
         )}
       </Box>

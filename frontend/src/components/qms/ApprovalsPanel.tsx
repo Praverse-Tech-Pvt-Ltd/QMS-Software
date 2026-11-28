@@ -72,8 +72,8 @@ export default function ApprovalsPanel({
       sx={{
         p: 2.5,
         borderRadius: 4,
-        border: "1px solid #33383B",
-        bgcolor: '#141617'
+        border: "1px solid var(--q-edge)",
+        bgcolor: 'var(--q-surface)'
       }}
     >
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -105,7 +105,7 @@ export default function ApprovalsPanel({
 
             return (
               <Box key={req.id}>
-                {index > 0 && <Divider component="li" sx={{ my: 1, borderColor: '#33383B' }} />}
+                {index > 0 && <Divider component="li" sx={{ my: 1, borderColor: 'var(--q-edge)' }} />}
                 <ListItem 
                   alignItems="flex-start"
                   secondaryAction={
@@ -118,9 +118,9 @@ export default function ApprovalsPanel({
                   <ListItemAvatar>
                     {/* ✅ Visual feedback based on status */}
                     <Avatar sx={{ 
-                        bgcolor: req.status === 'APPROVED' ? 'rgba(18, 184, 134, 0.16)' : 'rgba(224, 169, 59, 0.16)', 
-                        color: req.status === 'APPROVED' ? '#12B886' : '#E0A93B',
-                        border: req.status === 'APPROVED' ? '1px solid rgba(18, 184, 134, 0.16)' : '1px solid rgba(224, 169, 59, 0.16)'
+                        bgcolor: req.status === 'APPROVED' ? 'var(--q-em-soft)' : 'var(--q-amber-soft)', 
+                        color: req.status === 'APPROVED' ? 'var(--q-em)' : 'var(--q-amber)',
+                        border: req.status === 'APPROVED' ? '1px solid var(--q-em-soft)' : '1px solid var(--q-amber-soft)'
                     }}>
                        {req.status === 'APPROVED' ? <CheckCircleIcon /> : <PersonIcon />}
                     </Avatar>

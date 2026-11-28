@@ -141,7 +141,7 @@ export default function TrainingExecutionPage() {
 
   return (
     <Box sx={{ maxWidth: 1000, mx: "auto", p: 3 }}>
-      <Paper sx={{ p: 4, borderRadius: 4, border: "1px solid #33383B" }}>
+      <Paper sx={{ p: 4, borderRadius: 4, border: "1px solid var(--q-edge)" }}>
         {/* Header Section */}
         <Stack
           direction="row"
@@ -181,7 +181,7 @@ export default function TrainingExecutionPage() {
         <Paper
           variant="outlined"
           sx={{
-            bgcolor: "#1C1F21",
+            bgcolor: "var(--q-slab)",
             p: 4,
             borderRadius: 3,
             minHeight: 500,

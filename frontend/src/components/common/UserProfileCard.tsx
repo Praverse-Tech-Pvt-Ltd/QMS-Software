@@ -31,7 +31,7 @@ const Wave = styled(Box)({
   top: 0,
   marginLeft: '-50%',
   marginTop: '-70%',
-  background: 'linear-gradient(744deg, #12B886, #12B886 60%, #12B886)',
+  background: 'linear-gradient(744deg, var(--q-em), var(--q-em) 60%, var(--q-em))',
   borderRadius: '40%',
   animation: `${waveAnimation} 55s infinite linear`,
   '&:nth-of-type(2)': {
@@ -85,7 +85,7 @@ const UserProfileCard: React.FC<UserProfileCardProps> = ({
         borderRadius: '16px',
         overflow: 'hidden',
         position: 'relative',
-        background: '#1C1F21', // Fallback color
+        background: 'var(--q-slab)', // Fallback color
         boxShadow: '0px 8px 28px -9px rgba(0,0,0,0.45)',
       }}
     >

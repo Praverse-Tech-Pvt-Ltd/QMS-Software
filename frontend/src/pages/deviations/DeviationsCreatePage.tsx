@@ -126,19 +126,19 @@ export default function DeviationsCreatePage() {
           maxWidth: 1200,
           mx: "auto",
           borderRadius: 3,
-          border: "1px solid rgba(240, 97, 79, 0.16)",
-          bgcolor: "rgba(240, 97, 79, 0.16)",
+          border: "1px solid var(--q-red-soft)",
+          bgcolor: "var(--q-red-soft)",
           display: "flex",
           alignItems: "flex-start",
           gap: 2,
         }}
       >
-        <WarningAmberIcon sx={{ color: "#F0614F", mt: 0.5 }} />
+        <WarningAmberIcon sx={{ color: "var(--q-red)", mt: 0.5 }} />
         <Box>
-          <Typography variant="body2" sx={{ fontWeight: 600, color: "#ECE9E1", mb: 0.5 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: "var(--q-ink)", mb: 0.5 }}>
             Report Quality Events Promptly
           </Typography>
-          <Typography variant="body2" sx={{ color: "#9EA5A9", fontSize: "14px" }}>
+          <Typography variant="body2" sx={{ color: "var(--q-mute)", fontSize: "14px" }}>
             All deviations must be reported within 24 hours of discovery. Complete all required fields accurately.
           </Typography>
         </Box>
@@ -150,11 +150,11 @@ export default function DeviationsCreatePage() {
           mt: 3,
           p: 4,
           borderRadius: 3,
-          border: "1px solid #33383B",
+          border: "1px solid var(--q-edge)",
           boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
           maxWidth: 1200,
           mx: "auto",
-          bgcolor: "#141617",
+          bgcolor: "var(--q-surface)",
         }}
       >
         <Box sx={{ mb: 4 }}>
@@ -164,19 +164,19 @@ export default function DeviationsCreatePage() {
                 width: 40,
                 height: 40,
                 borderRadius: 2,
-                bgcolor: "rgba(240, 97, 79, 0.16)",
+                bgcolor: "var(--q-red-soft)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <ReportProblemOutlinedIcon sx={{ color: "#F0614F", fontSize: 22 }} />
+              <ReportProblemOutlinedIcon sx={{ color: "var(--q-red)", fontSize: 22 }} />
             </Box>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: "#ECE9E1" }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: "var(--q-ink)" }}>
                 Event Report
               </Typography>
-              <Typography variant="caption" sx={{ color: "#9EA5A9" }}>
+              <Typography variant="caption" sx={{ color: "var(--q-mute)" }}>
                 Required fields are marked with *
               </Typography>
             </Box>
@@ -201,13 +201,13 @@ export default function DeviationsCreatePage() {
                 slotProps={{
                   input: {
                     startAdornment: (
-                      <PersonOutlinedIcon sx={{ color: "#8C9398", mr: 1, fontSize: 20 }} />
+                      <PersonOutlinedIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 20 }} />
                     ),
                   }
                 }}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#141617",
+                    bgcolor: "var(--q-surface)",
                     transition: transitions.fast,
                     "&.Mui-focused": {
                       boxShadow: shadows.subtle,
@@ -231,13 +231,13 @@ export default function DeviationsCreatePage() {
                     slotProps={{
                         input: {
                             startAdornment: (
-                                <BusinessOutlinedIcon sx={{ color: "#8C9398", mr: 1, fontSize: 20 }} />
+                                <BusinessOutlinedIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 20 }} />
                             ),
                         }
                     }}
                     sx={{
                       "& .MuiOutlinedInput-root": {
-                        bgcolor: "#141617",
+                        bgcolor: "var(--q-surface)",
                         transition: transitions.fast,
                         "&.Mui-focused": {
                           boxShadow: shadows.subtle,
@@ -264,7 +264,7 @@ export default function DeviationsCreatePage() {
                     inputLabel: { shrink: true },
                     input: {
                         startAdornment: (
-                            <CalendarTodayOutlinedIcon sx={{ color: "#8C9398", mr: 1, fontSize: 18 }} />
+                            <CalendarTodayOutlinedIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 18 }} />
                         ),
                     }
                 }}
@@ -273,7 +273,7 @@ export default function DeviationsCreatePage() {
                 helperText={errors.incidentDate?.message}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#141617",
+                    bgcolor: "var(--q-surface)",
                     transition: transitions.fast,
                     "&.Mui-focused": {
                       boxShadow: shadows.subtle,

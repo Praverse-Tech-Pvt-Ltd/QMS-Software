@@ -31,7 +31,7 @@ export default function VersionCompareModal({
           display: "flex",
           alignItems: "center",
           gap: 1,
-          borderBottom: "1px solid #33383B",
+          borderBottom: "1px solid var(--q-edge)",
         }}
       >
         <DifferenceIcon color="primary" />
@@ -43,7 +43,7 @@ export default function VersionCompareModal({
           {/* Left: Old Version */}
           <Grid
             size={{ xs: 6 }}
-            sx={{ borderRight: "1px solid #33383B", p: 3, bgcolor: "rgba(240, 97, 79, 0.16)" }}
+            sx={{ borderRight: "1px solid var(--q-edge)", p: 3, bgcolor: "var(--q-red-soft)" }}
           >
             <Box
               sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}
@@ -62,7 +62,7 @@ export default function VersionCompareModal({
               The purpose of this procedure is to define the{" "}
               <span
                 style={{
-                  backgroundColor: "rgba(240, 97, 79, 0.16)",
+                  backgroundColor: "var(--q-red-soft)",
                   textDecoration: "line-through",
                 }}
               >
@@ -76,7 +76,7 @@ export default function VersionCompareModal({
               This applies to{" "}
               <span
                 style={{
-                  backgroundColor: "rgba(240, 97, 79, 0.16)",
+                  backgroundColor: "var(--q-red-soft)",
                   textDecoration: "line-through",
                 }}
               >
@@ -87,7 +87,7 @@ export default function VersionCompareModal({
           </Grid>
 
           {/* Right: New Version */}
-          <Grid size={{ xs: 6 }} sx={{ p: 3, bgcolor: "rgba(18, 184, 134, 0.16)" }}>
+          <Grid size={{ xs: 6 }} sx={{ p: 3, bgcolor: "var(--q-em-soft)" }}>
             <Box
               sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}
             >
@@ -111,7 +111,7 @@ export default function VersionCompareModal({
               1.0 PURPOSE
               <br />
               The purpose of this procedure is to define the{" "}
-              <span style={{ backgroundColor: "rgba(18, 184, 134, 0.16)" }}>
+              <span style={{ backgroundColor: "var(--q-em-soft)" }}>
                 enhanced sterilization and cleaning
               </span>{" "}
               requirements for Zone A.
@@ -120,7 +120,7 @@ export default function VersionCompareModal({
               2.0 SCOPE
               <br />
               This applies to{" "}
-              <span style={{ backgroundColor: "rgba(18, 184, 134, 0.16)" }}>
+              <span style={{ backgroundColor: "var(--q-em-soft)" }}>
                 all manufacturing and packaging personnel
               </span>
               .

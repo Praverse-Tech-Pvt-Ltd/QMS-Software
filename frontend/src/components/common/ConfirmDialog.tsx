@@ -49,8 +49,8 @@ export default function ConfirmDialog({
         sx={{
           px: 3,
           py: 3,
-          bgcolor: isDestructive ? "rgba(240, 97, 79, 0.16)" : "#1C1F21",
-          borderBottom: `2px solid ${isDestructive ? "#F0614F" : "#24282A"}`,
+          bgcolor: isDestructive ? "var(--q-red-soft)" : "var(--q-slab)",
+          borderBottom: `2px solid ${isDestructive ? "var(--q-red)" : "var(--q-slab2)"}`,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
@@ -59,16 +59,16 @@ export default function ConfirmDialog({
               width: 40,
               height: 40,
               borderRadius: 2,
-              bgcolor: isDestructive ? "rgba(240, 97, 79, 0.16)" : "rgba(18, 184, 134, 0.16)",
+              bgcolor: isDestructive ? "var(--q-red-soft)" : "var(--q-em-soft)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
             {isDestructive ? (
-              <WarningAmberRoundedIcon sx={{ color: "#F0614F", fontSize: 20 }} />
+              <WarningAmberRoundedIcon sx={{ color: "var(--q-red)", fontSize: 20 }} />
             ) : (
-              <InfoOutlinedIcon sx={{ color: "#12B886", fontSize: 20 }} />
+              <InfoOutlinedIcon sx={{ color: "var(--q-em)", fontSize: 20 }} />
             )}
           </Box>
           <Box>
@@ -77,7 +77,7 @@ export default function ConfirmDialog({
                 p: 0,
                 fontWeight: 600,
                 fontSize: "1.125rem",
-                color: "#ECE9E1",
+                color: "var(--q-ink)",
               }}
             >
               {title}
@@ -90,7 +90,7 @@ export default function ConfirmDialog({
       <DialogContent sx={{ px: 3, py: 3 }}>
         <DialogContentText
           sx={{
-            color: "#9EA5A9",
+            color: "var(--q-mute)",
             lineHeight: 1.6,
             fontSize: "0.875rem",
           }}
@@ -104,8 +104,8 @@ export default function ConfirmDialog({
         sx={{
           px: 3,
           py: 2.5,
-          bgcolor: "#1C1F21",
-          borderTop: "1px solid #33383B",
+          bgcolor: "var(--q-slab)",
+          borderTop: "1px solid var(--q-edge)",
           gap: 1.5,
         }}
       >
@@ -113,9 +113,9 @@ export default function ConfirmDialog({
           variant="text"
           onClick={onClose}
           sx={{
-            color: "#9EA5A9",
+            color: "var(--q-mute)",
             "&:hover": {
-              bgcolor: "#24282A",
+              bgcolor: "var(--q-slab2)",
             },
           }}
         >
@@ -130,9 +130,9 @@ export default function ConfirmDialog({
           color={isDestructive ? "error" : "primary"}
           autoFocus
           sx={{
-            bgcolor: isDestructive ? "#F0614F" : "#12B886",
+            bgcolor: isDestructive ? "var(--q-red)" : "var(--q-em)",
             "&:hover": {
-              bgcolor: isDestructive ? "#F0614F" : "#12B886",
+              bgcolor: isDestructive ? "var(--q-red)" : "var(--q-em)",
             },
           }}
         >

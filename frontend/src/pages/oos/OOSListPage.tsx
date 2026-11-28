@@ -17,7 +17,7 @@ const COLUMNS: ColumnDef<OOSRecord>[] = [
     width: 110,
     renderCell: (row) => row.phase ? (
       <Chip label={row.phase.replace("phase", "Phase ")} size="small"
-        sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#12B886", fontWeight: 600 }} />
+        sx={{ bgcolor: "var(--q-em-soft)", color: "var(--q-em)", fontWeight: 600 }} />
     ) : null,
   },
   {
@@ -47,17 +47,17 @@ export default function OOSListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>OOS Investigations</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate("/oos/new")}
-          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           New OOS
         </Button>
       </Box>
       {stats && (
         <Grid container spacing={2} sx={{ mb: 3 }}>
           {[
-            { label: "Total", value: stats.total, color: "#12B886" },
-            { label: "Open", value: stats.open, color: "#E0A93B" },
-            { label: "Phase 1 Pending", value: stats.phase1_pending, color: "#7FB5D6" },
-            { label: "Phase 2 Pending", value: stats.phase2_pending, color: "#F0614F" },
+            { label: "Total", value: stats.total, color: "var(--q-em)" },
+            { label: "Open", value: stats.open, color: "var(--q-amber)" },
+            { label: "Phase 1 Pending", value: stats.phase1_pending, color: "var(--q-info)" },
+            { label: "Phase 2 Pending", value: stats.phase2_pending, color: "var(--q-red)" },
           ].map((s) => (
             <Grid size={{ xs: 6, sm: 3 }} key={s.label}>
               <Box sx={{ p: 2, borderRadius: 2, border: `2px solid ${s.color}20`, bgcolor: `${s.color}08`, textAlign: "center" }}>

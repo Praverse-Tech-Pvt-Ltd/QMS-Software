@@ -18,10 +18,10 @@ const STATUS_LABELS: Record<string, string> = { draft: "Draft", approved: "Appro
 const NEXT_ACTIONS: Record<string, string[]> = { draft: ["approved"], approved: ["closed"], closed: [] };
 
 const PULL_POINT_ICON: Record<string, React.ReactNode> = {
-  completed: <CheckCircleIcon sx={{ color: "#12B886", fontSize: 22 }} />,
-  pulled: <CheckCircleIcon sx={{ color: "#12B886", fontSize: 22 }} />,
-  overdue: <WarningAmberIcon sx={{ color: "#F0614F", fontSize: 22 }} />,
-  pending: <RadioButtonUncheckedIcon sx={{ color: "#9EA5A9", fontSize: 22 }} />,
+  completed: <CheckCircleIcon sx={{ color: "var(--q-em)", fontSize: 22 }} />,
+  pulled: <CheckCircleIcon sx={{ color: "var(--q-em)", fontSize: 22 }} />,
+  overdue: <WarningAmberIcon sx={{ color: "var(--q-red)", fontSize: 22 }} />,
+  pending: <RadioButtonUncheckedIcon sx={{ color: "var(--q-mute)", fontSize: 22 }} />,
 };
 
 export default function StabilityDetailPage() {
@@ -88,7 +88,7 @@ export default function StabilityDetailPage() {
         <Chip label={STATUS_LABELS[record.status]} sx={{ fontWeight: 700 }} />
         {available.map((action) => (
           <Button key={action} variant="contained" onClick={() => handleTransition(action)}
-            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             {action.charAt(0).toUpperCase() + action.slice(1)}
           </Button>
         ))}
@@ -110,7 +110,7 @@ export default function StabilityDetailPage() {
                   <Box onClick={() => setSelectedPointId(p.id)} sx={{ cursor: "pointer" }}>
                     <Typography variant="body2" fontWeight={p.id === selectedPointId ? 700 : 500}>{p.time_point}</Typography>
                     <Typography variant="caption" color="text.secondary">{p.scheduled_date}</Typography>
-                    {p.oot_flag && <Chip label="OOT" size="small" sx={{ ml: 0.5, height: 16, bgcolor: "rgba(240, 97, 79, 0.16)", color: "#F0614F" }} />}
+                    {p.oot_flag && <Chip label="OOT" size="small" sx={{ ml: 0.5, height: 16, bgcolor: "var(--q-red-soft)", color: "var(--q-red)" }} />}
                   </Box>
                 </StepLabel>
               </Step>
@@ -149,7 +149,7 @@ export default function StabilityDetailPage() {
                 </Button>
               )}
               {selectedPoint.status === "pulled" && (
-                <Button size="small" variant="contained" sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}
+                <Button size="small" variant="contained" sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}
                   onClick={() => updatePullPoint(selectedPoint.id, { status: "completed" })}>
                   Mark Completed
                 </Button>
@@ -170,7 +170,7 @@ export default function StabilityDetailPage() {
             />
 
             {selectedPoint.oot_flag && (
-              <Box sx={{ mt: 2, p: 2, borderRadius: 2, border: "1px solid rgba(240, 97, 79, 0.16)" }}>
+              <Box sx={{ mt: 2, p: 2, borderRadius: 2, border: "1px solid var(--q-red-soft)" }}>
                 <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1 }}>
                   Advisory: OOT result — AI-drafted remark
                 </Typography>
@@ -187,7 +187,7 @@ export default function StabilityDetailPage() {
                   <Button
                     size="small"
                     variant="contained"
-                    sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}
+                    sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}
                     onClick={() => updatePullPoint(selectedPoint.id, { ai_remark_draft: advisoryDraft })}
                   >
                     Save Draft

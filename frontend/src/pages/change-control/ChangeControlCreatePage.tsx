@@ -123,7 +123,7 @@ export default function ChangeControlCreatePage() {
           mt: 3,
           p: 4,
           borderRadius: 4,
-          border: "1px solid #33383B",
+          border: "1px solid var(--q-edge)",
           maxWidth: 1000,
           mx: "auto",
         }}

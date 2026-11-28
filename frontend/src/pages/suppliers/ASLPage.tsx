@@ -8,11 +8,11 @@ import VerifiedIcon from "@mui/icons-material/Verified";
 import { suppliersService, type SupplierRecord } from "../../services/suppliers.service";
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  qualified: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
-  conditional: { bg: "rgba(18, 184, 134, 0.16)", color: "#12B886" },
-  pending: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
-  suspended: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
-  disqualified: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
+  qualified: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  conditional: { bg: "var(--q-em-soft)", color: "var(--q-em)" },
+  pending: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  suspended: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  disqualified: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
 };
 
 export default function ASLPage() {
@@ -52,9 +52,9 @@ export default function ASLPage() {
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
         <Box sx={{ flex: 1 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <VerifiedIcon sx={{ color: "#12B886", fontSize: 28 }} />
+            <VerifiedIcon sx={{ color: "var(--q-em)", fontSize: 28 }} />
             <Typography variant="h5" fontWeight={700}>Approved Supplier List</Typography>
-            <Chip label="CURRENT" size="small" sx={{ bgcolor: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8", fontWeight: 700 }} />
+            <Chip label="CURRENT" size="small" sx={{ bgcolor: "var(--q-em-soft)", color: "var(--q-em-l)", fontWeight: 700 }} />
           </Box>
           <Typography variant="body2" color="text.secondary">
             Effective Date: {today} · Showing currently qualified suppliers only
@@ -78,7 +78,7 @@ export default function ASLPage() {
           ) : (
             <Table>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#1C1F21" }}>
+                <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
                   <TableCell sx={{ fontWeight: 700 }}>Supplier Code</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Supplier Name</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Category</TableCell>
@@ -89,11 +89,11 @@ export default function ASLPage() {
               </TableHead>
               <TableBody>
                 {suppliers.map((s) => {
-                  const sc = STATUS_COLORS[s.status] || { bg: "#24282A", color: "#ECE9E1" };
+                  const sc = STATUS_COLORS[s.status] || { bg: "var(--q-slab2)", color: "var(--q-ink)" };
                   return (
                     <TableRow key={s.id} hover>
                       <TableCell>
-                        <Typography variant="body2" fontWeight={700} color="#12B886">{s.supplier_code}</Typography>
+                        <Typography variant="body2" fontWeight={700} color="var(--q-em)">{s.supplier_code}</Typography>
                       </TableCell>
                       <TableCell>
                         <Typography variant="body2" fontWeight={500}>{s.name}</Typography>
@@ -110,12 +110,12 @@ export default function ASLPage() {
                         {s.expiry_status ? (
                           <Chip label={s.expiry_status.replace(/_/g, " ")} size="small"
                             sx={{
-                              bgcolor: s.expiry_status === "valid" ? "rgba(18, 184, 134, 0.16)"
-                                : s.expiry_status === "expiring_soon" ? "rgba(224, 169, 59, 0.16)"
-                                : "rgba(240, 97, 79, 0.16)",
-                              color: s.expiry_status === "valid" ? "#7FF0C8"
-                                : s.expiry_status === "expiring_soon" ? "#E0A93B"
-                                : "#F0614F",
+                              bgcolor: s.expiry_status === "valid" ? "var(--q-em-soft)"
+                                : s.expiry_status === "expiring_soon" ? "var(--q-amber-soft)"
+                                : "var(--q-red-soft)",
+                              color: s.expiry_status === "valid" ? "var(--q-em-l)"
+                                : s.expiry_status === "expiring_soon" ? "var(--q-amber)"
+                                : "var(--q-red)",
                               textTransform: "capitalize",
                             }} />
                         ) : "—"}

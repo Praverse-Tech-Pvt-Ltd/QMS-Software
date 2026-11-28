@@ -23,7 +23,7 @@ const BarChartPlaceholder = ({ data }: any) => (
       height: 200,
       gap: 2,
       pb: 4,
-      borderBottom: "1px solid #33383B",
+      borderBottom: "1px solid var(--q-edge)",
     }}
   >
     {data.map((item: any) => (
@@ -87,10 +87,10 @@ export default function ReportsPage() {
             </Typography>
             <BarChartPlaceholder
               data={[
-                { label: "Human Error", val: 80, color: "#7FB5D6" },
-                { label: "Equipment", val: 50, color: "#7FB5D6" },
-                { label: "Material", val: 30, color: "#7FB5D6" },
-                { label: "Method", val: 15, color: "#7FB5D6" },
+                { label: "Human Error", val: 80, color: "var(--q-info)" },
+                { label: "Equipment", val: 50, color: "var(--q-info)" },
+                { label: "Material", val: 30, color: "var(--q-info)" },
+                { label: "Method", val: 15, color: "var(--q-info)" },
               ]}
             />
             <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>

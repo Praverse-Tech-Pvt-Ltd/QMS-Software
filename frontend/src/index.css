@@ -1,3 +1,5 @@
+/* Colour variables (--q-*) are injected per mode by ThemeModeProvider.
+   The values below only cover the first paint, before React mounts. */
 :root {
   font-family: "Inter Tight", "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.5;
@@ -13,6 +15,12 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  color: #1e2124;
+  background: #f3eddf;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -21,7 +29,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #0b0c0d;
+  background: inherit;
   overflow-x: hidden;
 }
 

@@ -42,7 +42,7 @@ export default function CommentThread({ comments, onAddComment, readOnly = false
         )}
         
         {comments.map((c) => (
-          <Paper key={c.id} variant="outlined" sx={{ p: 2, borderRadius: 2, bgcolor: '#1C1F21' }}>
+          <Paper key={c.id} variant="outlined" sx={{ p: 2, borderRadius: 2, bgcolor: 'var(--q-slab)' }}>
             <Box sx={{ display: 'flex', gap: 1.5, mb: 1 }}>
                <Avatar sx={{ width: 32, height: 32, bgcolor: 'secondary.main', fontSize: 14 }}>
                    {c.avatar || c.author.charAt(0)}

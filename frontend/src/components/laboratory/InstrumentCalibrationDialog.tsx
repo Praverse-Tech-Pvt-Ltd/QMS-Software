@@ -9,9 +9,9 @@ import {
 import ESignatureDialog from "../common/ESignatureDialog";
 
 const RESULT_COLORS: Record<string, { bg: string; color: string }> = {
-  pass: { bg: "rgba(18, 184, 134, 0.16)", color: "#7FF0C8" },
-  adjusted: { bg: "rgba(224, 169, 59, 0.16)", color: "#E0A93B" },
-  fail: { bg: "rgba(240, 97, 79, 0.16)", color: "#F0614F" },
+  pass: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  adjusted: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  fail: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
 };
 
 const EMPTY_FORM: Omit<NewCalibrationRecord, "esig_password"> = {
@@ -77,7 +77,7 @@ export default function InstrumentCalibrationDialog({ instrument, open, onClose,
               <Typography variant="caption" color="text.secondary">{instrument.instrument_id}</Typography>
             </Box>
             <Button variant="contained" onClick={openRecordForm}
-              sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+              sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
               Record Calibration
             </Button>
           </Box>
@@ -149,7 +149,7 @@ export default function InstrumentCalibrationDialog({ instrument, open, onClose,
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setFormOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={proceedToSign} disabled={!form.next_due_date}
-            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             Continue to Sign
           </Button>
         </DialogActions>

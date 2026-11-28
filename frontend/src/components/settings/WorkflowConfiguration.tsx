@@ -22,7 +22,7 @@ export default function WorkflowConfiguration() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <AccountTreeIcon sx={{ fontSize: 32, color: "#12B886" }} />
+        <AccountTreeIcon sx={{ fontSize: 32, color: "var(--q-em)" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Workflow Configuration
@@ -42,13 +42,13 @@ export default function WorkflowConfiguration() {
         if (!workflow) return null;
 
         return (
-          <Paper key={moduleKey} sx={{ p: 3, mb: 3, border: "1px solid #33383B", borderRadius: 3, boxShadow: 'none' }}>
+          <Paper key={moduleKey} sx={{ p: 3, mb: 3, border: "1px solid var(--q-edge)", borderRadius: 3, boxShadow: 'none' }}>
             <Typography variant="h6" sx={{ fontWeight: 800, mb: 2, textTransform: "uppercase", color: 'primary.main', fontSize: '0.85rem' }}>
               {moduleKey} Module
             </Typography>
 
             <Box sx={{ mb: 4 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: "#9EA5A9" }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: "var(--q-mute)" }}>
                 Configured States:
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
@@ -60,8 +60,8 @@ export default function WorkflowConfiguration() {
                     size="small"
                     sx={{
                       fontWeight: 700,
-                      bgcolor: step.status === "CLOSED" || step.status === "EFFECTIVE" ? "rgba(18, 184, 134, 0.16)" : "#24282A",
-                      color: step.status === "CLOSED" || step.status === "EFFECTIVE" ? "#12B886" : "#24282A",
+                      bgcolor: step.status === "CLOSED" || step.status === "EFFECTIVE" ? "var(--q-em-soft)" : "var(--q-slab2)",
+                      color: step.status === "CLOSED" || step.status === "EFFECTIVE" ? "var(--q-em)" : "var(--q-slab2)",
                       borderRadius: 1
                     }}
                   />
@@ -69,13 +69,13 @@ export default function WorkflowConfiguration() {
               </Box>
             </Box>
 
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: "#9EA5A9" }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: "var(--q-mute)" }}>
               Transition Rules:
             </Typography>
-            <TableContainer sx={{ border: '1px solid #33383B', borderRadius: 2 }}>
+            <TableContainer sx={{ border: '1px solid var(--q-edge)', borderRadius: 2 }}>
               <Table size="small">
                 <TableHead>
-                  <TableRow sx={{ bgcolor: "#1C1F21" }}>
+                  <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
                     <TableCell sx={{ fontWeight: 800, fontSize: '0.7rem' }}>FROM</TableCell>
                     <TableCell sx={{ fontWeight: 800, fontSize: '0.7rem' }}>ACTION</TableCell>
                     <TableCell sx={{ fontWeight: 800, fontSize: '0.7rem' }}>TO</TableCell>

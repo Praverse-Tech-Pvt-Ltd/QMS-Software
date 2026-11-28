@@ -93,10 +93,10 @@ export default function MyTasksPage() {
 
   return (
     <Box sx={{ p: 3 }}>
-      <Typography variant="h5" fontWeight={900} sx={{ mb: 3, color: '#ECE9E1' }}>My Inbox</Typography>
+      <Typography variant="h5" fontWeight={900} sx={{ mb: 3, color: 'var(--q-ink)' }}>My Inbox</Typography>
 
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid #33383B' }}>
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ borderBottom: 1, borderColor: 'divider', px: 2, bgcolor: '#1C1F21' }}>
+      <Paper sx={{ borderRadius: 3, overflow: 'hidden', border: '1px solid var(--q-edge)' }}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ borderBottom: 1, borderColor: 'divider', px: 2, bgcolor: 'var(--q-slab)' }}>
             <Tab label={`Approvals (${filteredTasks.approvals.length})`} />
             <Tab label={`Training (${filteredTasks.training.length})`} />
             <Tab label={`Actions (${filteredTasks.actions.length})`} />
@@ -107,16 +107,16 @@ export default function MyTasksPage() {
                 <div key={task.display_id}>
                     <ListItem 
                         component="div"
-                        sx={{ p: 2.5, cursor: 'pointer', '&:hover': { bgcolor: '#24282A' } }}
+                        sx={{ p: 2.5, cursor: 'pointer', '&:hover': { bgcolor: 'var(--q-slab2)' } }}
                         // ✅ Pass string ID to handler
                         onClick={() => handleTaskClick(task.display_id, task.type)}
                     >
                         <ListItemText 
-                            primary={<Typography fontWeight={600} color="#ECE9E1">{task.title}</Typography>}
+                            primary={<Typography fontWeight={600} color="var(--q-ink)">{task.title}</Typography>}
                             secondaryTypographyProps={{ component: "div" }}
                             secondary={
                                 <Box sx={{ display: 'flex', gap: 2, mt: 0.5 }}>
-                                    <Typography variant="caption" sx={{ fontWeight: 700, color: '#9EA5A9' }}>
+                                    <Typography variant="caption" sx={{ fontWeight: 700, color: 'var(--q-mute)' }}>
                                         {task.display_id} {/* Shows: CAPA-2026-001 */}
                                     </Typography>
                                     <Typography variant="caption" color="text.secondary">• {task.type}</Typography>

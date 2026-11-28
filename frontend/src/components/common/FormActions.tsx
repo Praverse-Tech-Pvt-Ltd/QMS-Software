@@ -30,7 +30,7 @@ export default function FormActions({
         justifyContent: "flex-end",
         pt: 3,
         mt: 3,
-        borderTop: "1px solid #33383B",
+        borderTop: "1px solid var(--q-edge)",
       }}
     >
       {/* Cancel Button */}
@@ -43,9 +43,9 @@ export default function FormActions({
           disabled={isSubmitting}
           sx={{
             px: 3,
-            color: "#9EA5A9",
+            color: "var(--q-mute)",
             transition: transitions.button.default,
-            "&:hover": { bgcolor: "#24282A", transform: "translateY(-1px)" },
+            "&:hover": { bgcolor: "var(--q-slab2)", transform: "translateY(-1px)" },
             "&:active": { transform: "translateY(0)", transition: transitions.button.press },
           }}
         >
@@ -64,12 +64,12 @@ export default function FormActions({
           startIcon={<SaveOutlinedIcon />}
           sx={{
             px: 3,
-            borderColor: "#33383B",
-            color: "#ECE9E1",
+            borderColor: "var(--q-edge)",
+            color: "var(--q-ink)",
             transition: transitions.button.default,
             "&:hover": {
-              borderColor: "#8C9398",
-              bgcolor: "#1C1F21",
+              borderColor: "var(--q-steel)",
+              bgcolor: "var(--q-slab)",
               transform: "translateY(-1px)",
               boxShadow: shadows.subtle,
             },
@@ -97,16 +97,16 @@ export default function FormActions({
         }
         sx={{
           px: 3,
-          bgcolor: "#12B886",
+          bgcolor: "var(--q-em)",
           boxShadow: shadows.subtle,
           transition: transitions.button.default,
           "&:hover": {
-            bgcolor: "#12B886",
+            bgcolor: "var(--q-em)",
             boxShadow: shadows.card,
             transform: "translateY(-1px)",
           },
           "&:active": { transform: "translateY(0)", transition: transitions.button.press },
-          "&:disabled": { bgcolor: "#24282A" },
+          "&:disabled": { bgcolor: "var(--q-slab2)" },
         }}
       >
         {isSubmitting ? "Processing..." : labels.submit}

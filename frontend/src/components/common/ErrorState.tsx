@@ -26,7 +26,7 @@ export default function ErrorState({
           width: 80,
           height: 80,
           borderRadius: 4,
-          bgcolor: "rgba(240, 97, 79, 0.16)",
+          bgcolor: "var(--q-red-soft)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -34,7 +34,7 @@ export default function ErrorState({
           mb: 3,
         }}
       >
-        <ErrorOutlineIcon sx={{ fontSize: 40, color: "#F0614F" }} />
+        <ErrorOutlineIcon sx={{ fontSize: 40, color: "var(--q-red)" }} />
       </Box>
 
       {/* Error Title */}
@@ -42,7 +42,7 @@ export default function ErrorState({
         variant="h6"
         sx={{
           fontWeight: 600,
-          color: "#ECE9E1",
+          color: "var(--q-ink)",
           mb: 1,
         }}
       >
@@ -53,7 +53,7 @@ export default function ErrorState({
       <Typography
         variant="body2"
         sx={{
-          color: "#9EA5A9",
+          color: "var(--q-mute)",
           maxWidth: 480,
           mx: "auto",
           mb: 3,
@@ -69,9 +69,9 @@ export default function ErrorState({
           variant="contained"
           onClick={onRetry}
           sx={{
-            bgcolor: "#12B886",
+            bgcolor: "var(--q-em)",
             "&:hover": {
-              bgcolor: "#12B886",
+              bgcolor: "var(--q-em)",
             },
           }}
         >

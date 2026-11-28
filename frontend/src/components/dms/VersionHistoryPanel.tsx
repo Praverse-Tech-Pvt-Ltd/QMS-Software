@@ -37,7 +37,7 @@ export default function VersionHistoryPanel({
         Version History
       </Typography>
       <Table size="small">
-        <TableHead sx={{ bgcolor: '#1C1F21' }}>
+        <TableHead sx={{ bgcolor: 'var(--q-slab)' }}>
           <TableRow>
             <TableCell sx={{ fontWeight: 700 }}>Version</TableCell>
             <TableCell sx={{ fontWeight: 700 }}>Changes</TableCell>

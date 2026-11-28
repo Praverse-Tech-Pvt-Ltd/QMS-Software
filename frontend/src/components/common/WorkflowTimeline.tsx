@@ -39,11 +39,11 @@ export default function WorkflowTimeline({
             <StepLabel
               StepIconComponent={() =>
                 step.completed ? (
-                  <CheckCircleIcon sx={{ color: "#12B886", fontSize: 22 }} />
+                  <CheckCircleIcon sx={{ color: "var(--q-em)", fontSize: 22 }} />
                 ) : step.current ? (
-                  <RadioButtonUncheckedIcon sx={{ color: "#12B886", fontSize: 22 }} />
+                  <RadioButtonUncheckedIcon sx={{ color: "var(--q-em)", fontSize: 22 }} />
                 ) : (
-                  <RadioButtonUncheckedIcon sx={{ color: "#9EA5A9", fontSize: 22 }} />
+                  <RadioButtonUncheckedIcon sx={{ color: "var(--q-mute)", fontSize: 22 }} />
                 )
               }
             >
@@ -51,7 +51,7 @@ export default function WorkflowTimeline({
                 <Typography
                   variant="body2"
                   fontWeight={step.current ? 700 : 500}
-                  color={step.current ? "#12B886" : step.completed ? "#12B886" : "#8C9398"}
+                  color={step.current ? "var(--q-em)" : step.completed ? "var(--q-em)" : "var(--q-steel)"}
                 >
                   {step.label}
                 </Typography>
@@ -61,8 +61,8 @@ export default function WorkflowTimeline({
                     size="small"
                     sx={{
                       height: 18,
-                      bgcolor: "rgba(18, 184, 134, 0.16)",
-                      color: "#12B886",
+                      bgcolor: "var(--q-em-soft)",
+                      color: "var(--q-em)",
                       fontSize: "0.65rem",
                       fontWeight: 700,
                     }}
@@ -91,7 +91,7 @@ export default function WorkflowTimeline({
                       sx={{
                         mt: 0.5,
                         fontStyle: "italic",
-                        borderLeft: "2px solid #33383B",
+                        borderLeft: "2px solid var(--q-edge)",
                         pl: 1,
                       }}
                     >

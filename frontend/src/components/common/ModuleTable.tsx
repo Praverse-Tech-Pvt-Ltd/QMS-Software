@@ -68,21 +68,21 @@ export default function ModuleTable({
       component={Paper} 
       elevation={0} 
       sx={{ 
-        border: "1px solid #33383B", 
+        border: "1px solid var(--q-edge)", 
         borderRadius: 3, 
         overflow: "hidden",
         boxShadow: shadows.card,
       }}
     >
       <Table sx={{ minWidth: 650 }}>
-        <TableHead sx={{ bgcolor: "#1C1F21" }}>
+        <TableHead sx={{ bgcolor: "var(--q-slab)" }}>
           <TableRow>
             {columns.map((col) => (
               <TableCell 
                 key={String(col.field)} 
                 sx={{ 
                     fontWeight: 700, 
-                    color: "#9EA5A9", 
+                    color: "var(--q-mute)", 
                     fontSize: "0.75rem", 
                     textTransform: "uppercase",
                     py: 2
@@ -95,7 +95,7 @@ export default function ModuleTable({
             ))}
             {/* Actions Column - Only show if onView is provided */}
             {onView && (
-              <TableCell align="right" sx={{ fontWeight: 700, color: "#9EA5A9", fontSize: "0.75rem", textTransform: "uppercase" }}>
+              <TableCell align="right" sx={{ fontWeight: 700, color: "var(--q-mute)", fontSize: "0.75rem", textTransform: "uppercase" }}>
                 ACTIONS
               </TableCell>
             )}
@@ -118,7 +118,7 @@ export default function ModuleTable({
                   cursor: "pointer",
                   transition: transitions.tableRow.hover,
                   "&:hover": {
-                    backgroundColor: "#1C1F21",
+                    backgroundColor: "var(--q-slab)",
                   },
                 }}
               >
@@ -144,7 +144,7 @@ export default function ModuleTable({
                       />
                     ) : (
                     /* 3. Default Text */
-                      <Typography variant="body2" sx={{ color: "#ECE9E1" }}>
+                      <Typography variant="body2" sx={{ color: "var(--q-ink)" }}>
                         {row[col.field]}
                       </Typography>
                     )}
@@ -159,12 +159,12 @@ export default function ModuleTable({
                         size="small" 
                         onClick={() => onView(row.id)} 
                         sx={{ 
-                          color: "#8C9398",
+                          color: "var(--q-steel)",
                           transition: transitions.fast,
                           "&:hover": {
-                            color: "#12B886",
+                            color: "var(--q-em)",
                             transform: `translateY(-${motion.distance.micro}px)`,
-                            backgroundColor: "rgba(18, 184, 134, 0.16)",
+                            backgroundColor: "var(--q-em-soft)",
                           },
                         }}
                       >

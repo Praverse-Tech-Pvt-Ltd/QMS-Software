@@ -1,14 +1,6 @@
-import {
-  Box,
-  Paper,
-  TextField,
-  MenuItem,
-  Typography,
-   Grid, // ✅ Standardized Grid2
-  Stack,
-  alpha,
-  Button,
-} from "@mui/material";
+import { Box, Paper, TextField, MenuItem, Typography, Grid, // ✅ Standardized Grid2
+  Stack, Button } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 
 import PageHeader from "../../components/common/PageHeader";
 import { useForm, Controller } from "react-hook-form";
@@ -34,7 +26,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const Divider = ({ sx }: { sx?: any }) => (
-  <Box sx={{ width: "100%", height: "1px", bgcolor: "#33383B", ...sx }} />
+  <Box sx={{ width: "100%", height: "1px", bgcolor: "var(--q-edge)", ...sx }} />
 );
 
 export default function DmsCreatePage() {
@@ -103,19 +95,19 @@ export default function DmsCreatePage() {
           mx: "auto",
           borderRadius: 4,
           border: "1px solid",
-          borderColor: alpha("#12B886", 0.2),
-          bgcolor: alpha("#12B886", 0.02),
+          borderColor: alpha("var(--q-em)", 0.2),
+          bgcolor: alpha("var(--q-em)", 0.02),
           display: "flex",
           alignItems: "flex-start",
           gap: 2,
         }}
       >
-        <InfoOutlinedIcon sx={{ color: "#12B886", mt: 0.5 }} />
+        <InfoOutlinedIcon sx={{ color: "var(--q-em)", mt: 0.5 }} />
         <Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#ECE9E1", mb: 0.5 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "var(--q-ink)", mb: 0.5 }}>
             Regulatory Compliance Reminder
           </Typography>
-          <Typography variant="body2" sx={{ color: "#9EA5A9", lineHeight: 1.6 }}>
+          <Typography variant="body2" sx={{ color: "var(--q-mute)", lineHeight: 1.6 }}>
             All documents must adhere to <b>21 CFR Part 11</b>. Submitting a document initiates 
             a formal audit trail. Ensure all metadata is accurate before routing for review.
           </Typography>
@@ -128,10 +120,10 @@ export default function DmsCreatePage() {
           mt: 3,
           p: { xs: 3, md: 5 },
           borderRadius: 4,
-          border: "1px solid #33383B",
+          border: "1px solid var(--q-edge)",
           maxWidth: 1200,
           mx: "auto",
-          bgcolor: "#141617",
+          bgcolor: "var(--q-surface)",
           boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
         }}
       >
@@ -141,20 +133,20 @@ export default function DmsCreatePage() {
               width: 48,
               height: 48,
               borderRadius: 2.5,
-              bgcolor: alpha("#12B886", 0.1),
+              bgcolor: alpha("var(--q-em)", 0.1),
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#12B886",
+              color: "var(--q-em)",
             }}
           >
             <DescriptionOutlinedIcon />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: "#ECE9E1" }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "var(--q-ink)" }}>
               Metadata Configuration
             </Typography>
-            <Typography variant="body2" sx={{ color: "#9EA5A9", fontWeight: 500 }}>
+            <Typography variant="body2" sx={{ color: "var(--q-mute)", fontWeight: 500 }}>
               Primary identification details for the controlled document
             </Typography>
           </Box>
@@ -173,10 +165,10 @@ export default function DmsCreatePage() {
                 helperText={errors.title?.message}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#1C1F21",
+                    bgcolor: "var(--q-slab)",
                     borderRadius: 3,
                     transition: transitions.fast,
-                    "&:hover": { bgcolor: "#141617" },
+                    "&:hover": { bgcolor: "var(--q-surface)" },
                   },
                 }}
               />
@@ -193,7 +185,7 @@ export default function DmsCreatePage() {
                 helperText={errors.document_id?.message}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#1C1F21",
+                    bgcolor: "var(--q-slab)",
                     borderRadius: 3,
                   },
                 }}
@@ -213,7 +205,7 @@ export default function DmsCreatePage() {
                     fullWidth
                     error={!!errors.doc_type}
                     helperText={errors.doc_type?.message}
-                    sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#1C1F21", borderRadius: 3 } }}
+                    sx={{ "& .MuiOutlinedInput-root": { bgcolor: "var(--q-slab)", borderRadius: 3 } }}
                   >
                     <MenuItem value="SOP">SOP - Standard Operating Procedure</MenuItem>
                     <MenuItem value="WI">WI - Work Instruction</MenuItem>
@@ -237,7 +229,7 @@ export default function DmsCreatePage() {
                     fullWidth
                     error={!!errors.department}
                     helperText={errors.department?.message}
-                    sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#1C1F21", borderRadius: 3 } }}
+                    sx={{ "& .MuiOutlinedInput-root": { bgcolor: "var(--q-slab)", borderRadius: 3 } }}
                   >
                     <MenuItem value="QA">Quality Assurance</MenuItem>
                     <MenuItem value="QC">Quality Control</MenuItem>
@@ -258,7 +250,7 @@ export default function DmsCreatePage() {
                   startIcon={<SaveOutlinedIcon />}
                   onClick={handleSubmit((data) => handleCreate(data, "Draft"))}
                   disabled={isSubmitting}
-                  sx={{ borderRadius: 2.5, px: 3, fontWeight: 700, color: "#9EA5A9", borderColor: "#33383B" }}
+                  sx={{ borderRadius: 2.5, px: 3, fontWeight: 700, color: "var(--q-mute)", borderColor: "var(--q-edge)" }}
                 >
                   Save as Draft
                 </Button>
@@ -271,7 +263,7 @@ export default function DmsCreatePage() {
                     borderRadius: 2.5, 
                     px: 4, 
                     fontWeight: 700, 
-                    bgcolor: "#12B886",
+                    bgcolor: "var(--q-em)",
                     boxShadow: "0 4px 14px 0 rgba(79, 70, 229, 0.3)" 
                   }}
                 >

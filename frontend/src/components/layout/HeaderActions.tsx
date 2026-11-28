@@ -14,6 +14,7 @@ import { permissionService, type UserRole } from "../../services/permission.serv
 import { authService } from "../../services/auth.service";
 import CreateDocumentModal from "../common/CreateDocumentModal";
 import UserProfileCard from "../common/UserProfileCard";
+import DarkModeToggle from "../common/DarkModeToggle";
 import { chamfer, color, transition } from "../../theme/tokens";
 
 const ROLES = ["Admin", "QA", "QC", "Production", "Warehouse", "Viewer"] as const;
@@ -63,7 +64,7 @@ function HeaderActions({ menuButton }: { menuButton?: ReactNode }) {
         gap: 1,
         borderBottom: `1px solid ${color.border}`,
         bgcolor: color.surface,
-        backgroundImage: "linear-gradient(180deg, #1E2123, #16181A)",
+        backgroundImage: "linear-gradient(180deg, var(--q-hdr-from), var(--q-hdr-to))",
         position: "sticky",
         top: 0,
         zIndex: 1100,
@@ -163,6 +164,8 @@ function HeaderActions({ menuButton }: { menuButton?: ReactNode }) {
           </Select>
         </Box>
 
+        <DarkModeToggle />
+
         <Tooltip title="Notifications">
           <IconButton aria-label="Notifications" onClick={(e) => setNotifyAnchorEl(e.currentTarget)} sx={notifyOpen ? { bgcolor: color.accentSoft, color: color.accent } : undefined}>
             <Badge variant="dot" color="error" overlap="circular">
@@ -206,7 +209,7 @@ function HeaderActions({ menuButton }: { menuButton?: ReactNode }) {
             sx={{
               width: 28,
               height: 28,
-              bgcolor: "#24282A",
+              bgcolor: "var(--q-slab2)",
               color: color.ink,
               fontSize: "0.6875rem",
               fontWeight: 600,

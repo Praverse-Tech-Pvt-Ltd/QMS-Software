@@ -29,10 +29,10 @@ export default function PageHeader({
                 onClick={() => navigate(crumb.path!)}
                 sx={{
                   fontSize: "0.813rem",
-                  color: "#8C9398",
+                  color: "var(--q-steel)",
                   textDecoration: "none",
                   cursor: "pointer",
-                  "&:hover": { color: "#12B886" },
+                  "&:hover": { color: "var(--q-em)" },
                 }}
               >
                 {crumb.label}
@@ -42,7 +42,7 @@ export default function PageHeader({
                 key={index}
                 sx={{
                   fontSize: "0.813rem",
-                  color: "#ECE9E1",
+                  color: "var(--q-ink)",
                   fontWeight: 500,
                 }}
               >
@@ -73,10 +73,10 @@ export default function PageHeader({
                 sx={{
                   minWidth: "auto",
                   px: 1,
-                  color: "#9EA5A9",
+                  color: "var(--q-mute)",
                   "&:hover": {
-                    bgcolor: "#24282A",
-                    color: "#12B886",
+                    bgcolor: "var(--q-slab2)",
+                    color: "var(--q-em)",
                   },
                 }}
               >
@@ -88,7 +88,7 @@ export default function PageHeader({
               variant="h4"
               sx={{
                 fontWeight: 400,
-                color: "#ECE9E1",
+                color: "var(--q-ink)",
               }}
             >
               {title}
@@ -99,7 +99,7 @@ export default function PageHeader({
             <Typography
               variant="body2"
               sx={{
-                color: "#8C9398",
+                color: "var(--q-steel)",
                 mt: 1,
                 maxWidth: "800px",
               }}

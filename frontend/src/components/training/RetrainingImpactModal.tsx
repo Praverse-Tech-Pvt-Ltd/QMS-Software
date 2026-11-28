@@ -1,22 +1,5 @@
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  Box,
-  Avatar,
-  AvatarGroup,
-  List,
-  ListItem,
-  ListItemText,
-  Checkbox,
-  ListItemIcon,
-  TextField,
-  Stack,
-  alpha
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box, Avatar, AvatarGroup, List, ListItem, ListItemText, Checkbox, ListItemIcon, TextField, Stack } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 import UpdateIcon from "@mui/icons-material/Update";
 import AssessmentIcon from "@mui/icons-material/Assessment";
 import { useState } from "react";
@@ -80,7 +63,7 @@ export default function RetrainingImpactModal({
           gap: 1.5,
           fontWeight: 900,
           pt: 3,
-          borderBottom: '1px solid #33383B'
+          borderBottom: '1px solid var(--q-edge)'
         }}
       >
         <AssessmentIcon color="warning" />
@@ -102,17 +85,17 @@ export default function RetrainingImpactModal({
                 {sopTitle}
               </Typography>
               <Stack direction="row" spacing={1} mt={0.5}>
-                 <Typography variant="caption" sx={{ bgcolor: '#24282A', px: 1, borderRadius: 1 }}>OLD: {oldVersion}</Typography>
-                 <Typography variant="caption" sx={{ bgcolor: alpha('#E0A93B', 0.1), color: '#E0A93B', px: 1, borderRadius: 1, fontWeight: 700 }}>NEW: {newVersion}</Typography>
+                 <Typography variant="caption" sx={{ bgcolor: 'var(--q-slab2)', px: 1, borderRadius: 1 }}>OLD: {oldVersion}</Typography>
+                 <Typography variant="caption" sx={{ bgcolor: alpha('var(--q-amber)', 0.1), color: 'var(--q-amber)', px: 1, borderRadius: 1, fontWeight: 700 }}>NEW: {newVersion}</Typography>
               </Stack>
             </Box>
 
             <Box
               sx={{
-                bgcolor: alpha("#E0A93B", 0.05),
+                bgcolor: alpha("var(--q-amber)", 0.05),
                 p: 2,
                 borderRadius: 2.5,
-                border: `1px solid ${alpha("#E0A93B", 0.1)}`,
+                border: `1px solid ${alpha("var(--q-amber)", 0.1)}`,
               }}
             >
               <Typography variant="body2" color="warning.dark" sx={{ lineHeight: 1.6, fontWeight: 500 }}>
@@ -124,7 +107,7 @@ export default function RetrainingImpactModal({
               <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 800 }}>
                 Impacted Personnel Groups:
               </Typography>
-              <List dense sx={{ border: "1px solid #33383B", borderRadius: 3, bgcolor: '#1C1F21' }}>
+              <List dense sx={{ border: "1px solid var(--q-edge)", borderRadius: 3, bgcolor: 'var(--q-slab)' }}>
                 {impactedRoles.map((role) => (
                   <ListItem key={role}>
                     <ListItemIcon sx={{ minWidth: 40 }}>
@@ -147,15 +130,15 @@ export default function RetrainingImpactModal({
               rows={3}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#1C1F21' } }}
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: 'var(--q-slab)' } }}
             />
 
             <Box sx={{ display: "flex", alignItems: "center", gap: 2, pt: 1, px: 1 }}>
               <AvatarGroup max={4}>
-                <Avatar sx={{ width: 28, height: 28, bgcolor: "#12B886", fontSize: "0.65rem" }}>RK</Avatar>
-                <Avatar sx={{ width: 28, height: 28, bgcolor: "#12B886", fontSize: "0.65rem" }}>AS</Avatar>
-                <Avatar sx={{ width: 28, height: 28, bgcolor: "#12B886", fontSize: "0.65rem" }}>JP</Avatar>
-                <Avatar sx={{ width: 28, height: 28, bgcolor: "#12B886", fontSize: "0.65rem" }}>+9</Avatar>
+                <Avatar sx={{ width: 28, height: 28, bgcolor: "var(--q-em)", fontSize: "0.65rem" }}>RK</Avatar>
+                <Avatar sx={{ width: 28, height: 28, bgcolor: "var(--q-em)", fontSize: "0.65rem" }}>AS</Avatar>
+                <Avatar sx={{ width: 28, height: 28, bgcolor: "var(--q-em)", fontSize: "0.65rem" }}>JP</Avatar>
+                <Avatar sx={{ width: 28, height: 28, bgcolor: "var(--q-em)", fontSize: "0.65rem" }}>+9</Avatar>
               </AvatarGroup>
               <Typography variant="caption" color="text.secondary" fontWeight={700}>
                 <b>{impactedCount} Enrolled Staff</b> will be moved to "Pending Retraining" status.
@@ -169,7 +152,7 @@ export default function RetrainingImpactModal({
                 width: 64,
                 height: 64,
                 borderRadius: "50%",
-                bgcolor: "rgba(18, 184, 134, 0.16)",
+                bgcolor: "var(--q-em-soft)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -177,7 +160,7 @@ export default function RetrainingImpactModal({
                 mb: 3,
               }}
             >
-              <UpdateIcon sx={{ color: "#7FF0C8", fontSize: 32 }} />
+              <UpdateIcon sx={{ color: "var(--q-em-l)", fontSize: 32 }} />
             </Box>
             <Typography variant="h5" color="success.main" fontWeight={900}>
               Retraining Initiated

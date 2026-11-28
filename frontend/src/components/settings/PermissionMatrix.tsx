@@ -35,7 +35,7 @@ export default function PermissionMatrix() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <SecurityIcon sx={{ fontSize: 32, color: "#12B886" }} />
+        <SecurityIcon sx={{ fontSize: 32, color: "var(--q-em)" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Role & Permission Matrix
@@ -55,10 +55,10 @@ export default function PermissionMatrix() {
           <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, textTransform: "capitalize" }}>
             {module.replace("_", " ")}
           </Typography>
-          <TableContainer sx={{ border: "1px solid #33383B", borderRadius: 2 }}>
+          <TableContainer sx={{ border: "1px solid var(--q-edge)", borderRadius: 2 }}>
             <Table size="small">
               <TableHead>
-                <TableRow sx={{ bgcolor: "#1C1F21" }}>
+                <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
                   <TableCell sx={{ fontWeight: 700, width: "150px" }}>Role</TableCell>
                   {actions.map((action) => (
                     <TableCell key={action} align="center" sx={{ fontWeight: 700, textTransform: "capitalize" }}>
@@ -80,9 +80,9 @@ export default function PermissionMatrix() {
                         return (
                           <TableCell key={action} align="center">
                             {hasPermission ? (
-                              <CheckCircleIcon sx={{ color: "#7FF0C8", fontSize: 20 }} />
+                              <CheckCircleIcon sx={{ color: "var(--q-em-l)", fontSize: 20 }} />
                             ) : (
-                              <CancelIcon sx={{ color: "#9EA5A9", fontSize: 20 }} />
+                              <CancelIcon sx={{ color: "var(--q-mute)", fontSize: 20 }} />
                             )}
                           </TableCell>
                         );

@@ -52,13 +52,13 @@ export default function TraineeProgressTable({
       component={Paper}
       elevation={0}
       sx={{
-        border: "1px solid #33383B",
+        border: "1px solid var(--q-edge)",
         borderRadius: 4,
         overflow: "hidden",
       }}
     >
       <Table size="small">
-        <TableHead sx={{ bgcolor: "#1C1F21" }}>
+        <TableHead sx={{ bgcolor: "var(--q-slab)" }}>
           <TableRow>
             <TableCell sx={{ fontWeight: 800, py: 2 }}>Trainee Name</TableCell>
             <TableCell sx={{ fontWeight: 800 }}>Status</TableCell>
@@ -163,8 +163,8 @@ export default function TraineeProgressTable({
                           onClick={() => onRemind?.(row.id)}
                           sx={{
                             color: "primary.main",
-                            bgcolor: alpha("#12B886", 0.05),
-                            "&:hover": { bgcolor: alpha("#12B886", 0.15) },
+                            bgcolor: alpha("var(--q-em)", 0.05),
+                            "&:hover": { bgcolor: alpha("var(--q-em)", 0.15) },
                           }}
                         >
                           <NotificationsActiveIcon fontSize="inherit" />

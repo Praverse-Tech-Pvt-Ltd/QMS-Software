@@ -123,19 +123,19 @@ export default function CapaCreatePage() {
           maxWidth: 1200,
           mx: "auto",
           borderRadius: 3,
-          border: "1px solid rgba(224, 169, 59, 0.16)",
-          bgcolor: "rgba(224, 169, 59, 0.16)",
+          border: "1px solid var(--q-amber-soft)",
+          bgcolor: "var(--q-amber-soft)",
           display: "flex",
           alignItems: "flex-start",
           gap: 2,
         }}
       >
-        <InfoOutlinedIcon sx={{ color: "#E0A93B", mt: 0.5 }} />
+        <InfoOutlinedIcon sx={{ color: "var(--q-amber)", mt: 0.5 }} />
         <Box>
-          <Typography variant="body2" sx={{ fontWeight: 600, color: "#ECE9E1", mb: 0.5 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, color: "var(--q-ink)", mb: 0.5 }}>
             CAPA Investigation Process
           </Typography>
-          <Typography variant="body2" sx={{ color: "#9EA5A9", fontSize: "14px" }}>
+          <Typography variant="body2" sx={{ color: "var(--q-mute)", fontSize: "14px" }}>
             Define the problem statement, identify root causes, and establish corrective/preventive actions.
           </Typography>
         </Box>
@@ -147,11 +147,11 @@ export default function CapaCreatePage() {
           mt: 3,
           p: 4,
           borderRadius: 3,
-          border: "1px solid #33383B",
+          border: "1px solid var(--q-edge)",
           boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
           maxWidth: 1200,
           mx: "auto",
-          bgcolor: "#141617",
+          bgcolor: "var(--q-surface)",
         }}
       >
         <Box sx={{ mb: 4 }}>
@@ -161,19 +161,19 @@ export default function CapaCreatePage() {
                 width: 40,
                 height: 40,
                 borderRadius: 2,
-                bgcolor: "rgba(224, 169, 59, 0.16)",
+                bgcolor: "var(--q-amber-soft)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <FactCheckOutlinedIcon sx={{ color: "#E0A93B", fontSize: 22 }} />
+              <FactCheckOutlinedIcon sx={{ color: "var(--q-amber)", fontSize: 22 }} />
             </Box>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: "#ECE9E1" }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: "var(--q-ink)" }}>
                 CAPA Initiation Form
               </Typography>
-              <Typography variant="caption" sx={{ color: "#9EA5A9" }}>
+              <Typography variant="caption" sx={{ color: "var(--q-mute)" }}>
                 Required fields are marked with *
               </Typography>
             </Box>
@@ -198,13 +198,13 @@ export default function CapaCreatePage() {
                 slotProps={{
                   input: {
                     startAdornment: (
-                      <FactCheckOutlinedIcon sx={{ color: "#8C9398", mr: 1, fontSize: 20 }} />
+                      <FactCheckOutlinedIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 20 }} />
                     ),
                   }
                 }}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#141617",
+                    bgcolor: "var(--q-surface)",
                     transition: transitions.fast,
                     "&.Mui-focused": {
                       boxShadow: shadows.subtle,
@@ -229,13 +229,13 @@ export default function CapaCreatePage() {
                     slotProps={{
                         input: {
                             startAdornment: (
-                                <BusinessOutlinedIcon sx={{ color: "#8C9398", mr: 1, fontSize: 20 }} />
+                                <BusinessOutlinedIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 20 }} />
                             ),
                         }
                     }}
                     sx={{
                       "& .MuiOutlinedInput-root": {
-                        bgcolor: "#141617",
+                        bgcolor: "var(--q-surface)",
                         transition: transitions.fast,
                         "&.Mui-focused": {
                           boxShadow: shadows.subtle,
@@ -266,7 +266,7 @@ export default function CapaCreatePage() {
                     helperText={errors.sourceType?.message || "Origin/trigger for CAPA"}
                     sx={{
                       "& .MuiOutlinedInput-root": {
-                        bgcolor: "#141617",
+                        bgcolor: "var(--q-surface)",
                         transition: transitions.fast,
                         "&.Mui-focused": {
                           boxShadow: shadows.subtle,
@@ -304,7 +304,7 @@ export default function CapaCreatePage() {
                 helperText={errors.sourceReference?.message || "Link to originating record"}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#141617",
+                    bgcolor: "var(--q-surface)",
                     transition: transitions.fast,
                     "&.Mui-focused": {
                       boxShadow: shadows.subtle,
@@ -329,13 +329,13 @@ export default function CapaCreatePage() {
                     slotProps={{
                         input: {
                             startAdornment: (
-                                <PriorityHighIcon sx={{ color: "#8C9398", mr: 1, fontSize: 20 }} />
+                                <PriorityHighIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 20 }} />
                             ),
                         }
                     }}
                     sx={{
                       "& .MuiOutlinedInput-root": {
-                        bgcolor: "#141617",
+                        bgcolor: "var(--q-surface)",
                         transition: transitions.fast,
                         "&.Mui-focused": {
                           boxShadow: shadows.subtle,
@@ -344,16 +344,16 @@ export default function CapaCreatePage() {
                     }}
                   >
                     <MenuItem value="Critical">
-                      <Chip label="Critical" size="small" sx={{ bgcolor: "#F0614F", color: "white", fontSize: 12 }} />
+                      <Chip label="Critical" size="small" sx={{ bgcolor: "var(--q-red)", color: "white", fontSize: 12 }} />
                     </MenuItem>
                     <MenuItem value="High">
-                      <Chip label="High" size="small" sx={{ bgcolor: "#E0A93B", color: "white", fontSize: 12 }} />
+                      <Chip label="High" size="small" sx={{ bgcolor: "var(--q-amber)", color: "white", fontSize: 12 }} />
                     </MenuItem>
                     <MenuItem value="Medium">
-                      <Chip label="Medium" size="small" sx={{ bgcolor: "#7FB5D6", color: "white", fontSize: 12 }} />
+                      <Chip label="Medium" size="small" sx={{ bgcolor: "var(--q-info)", color: "white", fontSize: 12 }} />
                     </MenuItem>
                     <MenuItem value="Low">
-                      <Chip label="Low" size="small" sx={{ bgcolor: "#12B886", color: "white", fontSize: 12 }} />
+                      <Chip label="Low" size="small" sx={{ bgcolor: "var(--q-em)", color: "white", fontSize: 12 }} />
                     </MenuItem>
                   </TextField>
                 )}
@@ -365,10 +365,10 @@ export default function CapaCreatePage() {
 
           {/* Problem Details */}
           <Box sx={{ mb: 3, mt: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: "#ECE9E1", mb: 0.5 }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "var(--q-ink)", mb: 0.5 }}>
               Problem Definition
             </Typography>
-            <Typography variant="caption" sx={{ color: "#9EA5A9" }}>
+            <Typography variant="caption" sx={{ color: "var(--q-mute)" }}>
               Describe the issue requiring corrective/preventive action
             </Typography>
           </Box>
@@ -386,7 +386,7 @@ export default function CapaCreatePage() {
                 helperText={errors.problemStatement?.message || "Clearly state the problem and its business impact"}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#141617",
+                    bgcolor: "var(--q-surface)",
                     transition: transitions.fast,
                     "&.Mui-focused": {
                       boxShadow: shadows.subtle,
@@ -407,13 +407,13 @@ export default function CapaCreatePage() {
                 slotProps={{
                     input: {
                         startAdornment: (
-                            <PersonOutlinedIcon sx={{ color: "#8C9398", mr: 1, fontSize: 20 }} />
+                            <PersonOutlinedIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 20 }} />
                         ),
                     }
                 }}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#141617",
+                    bgcolor: "var(--q-surface)",
                     transition: transitions.fast,
                     "&.Mui-focused": {
                       boxShadow: shadows.subtle,
@@ -434,12 +434,12 @@ export default function CapaCreatePage() {
                 helperText={errors.targetDate?.message || "Expected completion"}
                 InputProps={{
                   startAdornment: (
-                    <CalendarTodayOutlinedIcon sx={{ color: "#8C9398", mr: 1, fontSize: 20 }} />
+                    <CalendarTodayOutlinedIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 20 }} />
                   ),
                 }}
                 sx={{
                   "& .MuiOutlinedInput-root": {
-                    bgcolor: "#141617",
+                    bgcolor: "var(--q-surface)",
                     transition: transitions.fast,
                     "&.Mui-focused": {
                       boxShadow: shadows.subtle,
@@ -457,12 +457,12 @@ export default function CapaCreatePage() {
             icon={<InfoOutlinedIcon />}
             sx={{ 
               borderRadius: 3, 
-              bgcolor: "rgba(224, 169, 59, 0.16)",
-              border: "1px solid rgba(224, 169, 59, 0.16)",
-              "& .MuiAlert-icon": { color: "#E0A93B" },
+              bgcolor: "var(--q-amber-soft)",
+              border: "1px solid var(--q-amber-soft)",
+              "& .MuiAlert-icon": { color: "var(--q-amber)" },
             }}
           >
-            <Typography variant="body2" sx={{ color: "#E0A93B", fontWeight: 600 }}>
+            <Typography variant="body2" sx={{ color: "var(--q-amber)", fontWeight: 600 }}>
               Root Cause Analysis (RCA) and Action Plan definition will occur in the Investigation phase.
             </Typography>
           </Alert>

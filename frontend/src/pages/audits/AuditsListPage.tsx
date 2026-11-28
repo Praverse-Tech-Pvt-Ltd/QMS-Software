@@ -39,7 +39,7 @@ export default function AuditsListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Audits</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate("/audits/new")}
-          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           New Audit
         </Button>
       </Box>

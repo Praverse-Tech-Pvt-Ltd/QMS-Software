@@ -50,14 +50,14 @@ export default function UsersAndRoles() {
 
   const getRoleColor = (role: string) => {
     const colors: Record<string, string> = {
-      Admin: "#F0614F",
-      QA: "#7FB5D6",
-      QC: "#12B886",
-      Production: "#E0A93B",
-      Warehouse: "#12B886",
-      Viewer: "#8C9398",
+      Admin: "var(--q-red)",
+      QA: "var(--q-info)",
+      QC: "var(--q-em)",
+      Production: "var(--q-amber)",
+      Warehouse: "var(--q-em)",
+      Viewer: "var(--q-steel)",
     };
-    return colors[role] || "#8C9398";
+    return colors[role] || "var(--q-steel)";
   };
 
   if (!canView) {
@@ -72,7 +72,7 @@ export default function UsersAndRoles() {
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 3 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <GroupIcon sx={{ fontSize: 32, color: "#12B886" }} />
+          <GroupIcon sx={{ fontSize: 32, color: "var(--q-em)" }} />
           <Box>
             <Typography variant="h5" sx={{ fontWeight: 800 }}>
               Users & Roles
@@ -86,7 +86,7 @@ export default function UsersAndRoles() {
           <Button
             variant="contained"
             startIcon={<PersonAddIcon />}
-            sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#12B886" } }}
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em)" } }}
           >
             Add User
           </Button>
@@ -102,7 +102,7 @@ export default function UsersAndRoles() {
       <TableContainer>
         <Table>
           <TableHead>
-            <TableRow sx={{ bgcolor: "#1C1F21" }}>
+            <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
               <TableCell sx={{ fontWeight: 700 }}>User ID</TableCell>
               <TableCell sx={{ fontWeight: 700 }}>Name</TableCell>
               <TableCell sx={{ fontWeight: 700 }}>Email</TableCell>
@@ -119,7 +119,7 @@ export default function UsersAndRoles() {
                   {user.id}
                 </TableCell>
                 <TableCell>{user.name}</TableCell>
-                <TableCell sx={{ color: "#9EA5A9" }}>{user.email}</TableCell>
+                <TableCell sx={{ color: "var(--q-mute)" }}>{user.email}</TableCell>
                 <TableCell>
                   <Chip
                     label={user.role}
@@ -140,7 +140,7 @@ export default function UsersAndRoles() {
                     icon={user.status === "Active" ? <CheckCircleIcon /> : <BlockIcon />}
                   />
                 </TableCell>
-                <TableCell sx={{ fontSize: "0.875rem", color: "#9EA5A9" }}>
+                <TableCell sx={{ fontSize: "0.875rem", color: "var(--q-mute)" }}>
                   {user.lastLogin}
                 </TableCell>
                 {canEdit && (

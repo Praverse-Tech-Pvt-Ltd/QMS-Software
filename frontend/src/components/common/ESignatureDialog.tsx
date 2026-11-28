@@ -61,23 +61,23 @@ export default function ESignatureDialog({
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-      <DialogTitle sx={{ bgcolor: "#1C1F21", borderBottom: "1px solid #33383B", px: 3, py: 2.5 }}>
+      <DialogTitle sx={{ bgcolor: "var(--q-slab)", borderBottom: "1px solid var(--q-edge)", px: 3, py: 2.5 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
           <Box
             sx={{
               width: 40,
               height: 40,
               borderRadius: 2,
-              bgcolor: "rgba(18, 184, 134, 0.16)",
+              bgcolor: "var(--q-em-soft)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <FingerprintIcon sx={{ color: "#12B886", fontSize: 22 }} />
+            <FingerprintIcon sx={{ color: "var(--q-em)", fontSize: 22 }} />
           </Box>
           <Box>
-            <Typography variant="subtitle1" fontWeight={700} color="#ECE9E1">
+            <Typography variant="subtitle1" fontWeight={700} color="var(--q-ink)">
               {title}
             </Typography>
             <Typography variant="caption" color="text.secondary">
@@ -105,13 +105,13 @@ export default function ESignatureDialog({
           helperText={error}
           autoFocus
           InputProps={{
-            startAdornment: <LockIcon sx={{ color: "#8C9398", mr: 1, fontSize: 18 }} />,
+            startAdornment: <LockIcon sx={{ color: "var(--q-steel)", mr: 1, fontSize: 18 }} />,
           }}
           sx={{ mt: 1 }}
         />
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid #33383B", gap: 1 }}>
+      <DialogActions sx={{ px: 3, py: 2, borderTop: "1px solid var(--q-edge)", gap: 1 }}>
         <Button variant="text" onClick={handleClose} disabled={submitting}>
           Cancel
         </Button>
@@ -119,7 +119,7 @@ export default function ESignatureDialog({
           variant="contained"
           onClick={handleConfirm}
           disabled={!password || submitting || loading}
-          sx={{ bgcolor: "#12B886", "&:hover": { bgcolor: "#7FF0C8" }, minWidth: 120 }}
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" }, minWidth: 120 }}
         >
           {submitting ? <CircularProgress size={18} color="inherit" /> : "Sign & Confirm"}
         </Button>

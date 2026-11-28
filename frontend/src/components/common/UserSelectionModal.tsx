@@ -65,7 +65,7 @@ export default function UserSelectionModal({
           }}
         />
         
-        <List sx={{ maxHeight: 300, overflow: 'auto', border: '1px solid #33383B', borderRadius: 2 }}>
+        <List sx={{ maxHeight: 300, overflow: 'auto', border: '1px solid var(--q-edge)', borderRadius: 2 }}>
           {filteredUsers.map((user) => (
             <ListItem 
               component="button"
@@ -74,7 +74,7 @@ export default function UserSelectionModal({
               sx={{ cursor: 'pointer', textAlign: 'left' }}
             >
               <ListItemAvatar>
-                <Avatar sx={{ width: 32, height: 32, bgcolor: 'rgba(127, 181, 214, 0.16)', color: '#7FB5D6' }}>
+                <Avatar sx={{ width: 32, height: 32, bgcolor: 'var(--q-info-soft)', color: 'var(--q-info)' }}>
                   <PersonIcon fontSize="small" />
                 </Avatar>
               </ListItemAvatar>

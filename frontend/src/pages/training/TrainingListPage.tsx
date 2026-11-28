@@ -123,7 +123,7 @@ export default function TrainingListPage() {
         <Typography
           variant="body2"
           sx={{
-            color: "#12B886",
+            color: "var(--q-em)",
             fontWeight: 700,
             cursor: "pointer",
             fontSize: "0.875rem",
@@ -149,16 +149,16 @@ export default function TrainingListPage() {
           sx={{
             bgcolor:
               (row as any).status === "ACTIVE"
-                ? "rgba(18, 184, 134, 0.16)"
+                ? "var(--q-em-soft)"
                 : (row as any).status === "DRAFT"
-                  ? "#24282A"
-                  : "rgba(240, 97, 79, 0.16)",
+                  ? "var(--q-slab2)"
+                  : "var(--q-red-soft)",
             color:
               (row as any).status === "ACTIVE"
-                ? "#12B886"
+                ? "var(--q-em)"
                 : (row as any).status === "DRAFT"
-                  ? "#24282A"
-                  : "#F0614F",
+                  ? "var(--q-slab2)"
+                  : "var(--q-red)",
             fontWeight: 700,
             fontSize: "0.75rem",
             borderRadius: 1,
@@ -185,7 +185,7 @@ export default function TrainingListPage() {
                 style={{
                   height: 8,
                   width: "100%",
-                  backgroundColor: "#33383B",
+                  backgroundColor: "var(--q-edge)",
                   borderRadius: 4,
                 }}
               >
@@ -195,10 +195,10 @@ export default function TrainingListPage() {
                     width: `${rate}%`,
                     backgroundColor:
                       rate === 100
-                        ? "#12B886"
+                        ? "var(--q-em)"
                         : rate === 0
-                          ? "#33383B"
-                          : "#12B886",
+                          ? "var(--q-edge)"
+                          : "var(--q-em)",
                     borderRadius: 4,
                   }}
                 />
@@ -207,7 +207,7 @@ export default function TrainingListPage() {
             <Box sx={{ minWidth: 35 }}>
               <Typography
                 variant="caption"
-                sx={{ fontWeight: 600, color: "#9EA5A9" }}
+                sx={{ fontWeight: 600, color: "var(--q-mute)" }}
               >
                 {`${Math.round(rate)}%`}
               </Typography>
@@ -219,7 +219,7 @@ export default function TrainingListPage() {
   ];
 
   return (
-    <Box sx={{ p: 3, bgcolor: "#1C1F21", minHeight: "100vh" }}>
+    <Box sx={{ p: 3, bgcolor: "var(--q-slab)", minHeight: "100vh" }}>
       {/* Header */}
       <Box
         sx={{
@@ -230,10 +230,10 @@ export default function TrainingListPage() {
         }}
       >
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: "#ECE9E1" }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: "var(--q-ink)" }}>
             Training / Learning Management System
           </Typography>
-          <Typography variant="body2" sx={{ mt: 0.5, color: "#9EA5A9" }}>
+          <Typography variant="body2" sx={{ mt: 0.5, color: "var(--q-mute)" }}>
             Manage training assignments, track completion, and maintain
             qualification records
           </Typography>
@@ -243,7 +243,7 @@ export default function TrainingListPage() {
           startIcon={<AddIcon />}
           onClick={handleCreateNew}
           sx={{
-            bgcolor: "#12B886",
+            bgcolor: "var(--q-em)",
             textTransform: "none",
             fontWeight: 600,
             borderRadius: 2,
@@ -254,7 +254,7 @@ export default function TrainingListPage() {
         </Button>
       </Box>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: "1px solid #33383B" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 3, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Plans" />
         <Tab label="Calendar" />
       </Tabs>
@@ -274,12 +274,12 @@ export default function TrainingListPage() {
       {/* Filters */}
       <Box
         sx={{
-          bgcolor: "#141617",
+          bgcolor: "var(--q-surface)",
           p: 2,
           borderRadius: 3,
           boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
           mb: 3,
-          border: "1px solid #33383B",
+          border: "1px solid var(--q-edge)",
         }}
       >
         <TextField
@@ -292,7 +292,7 @@ export default function TrainingListPage() {
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: "#8C9398" }} />
+                  <SearchIcon sx={{ color: "var(--q-steel)" }} />
                 </InputAdornment>
               ),
               endAdornment: (
@@ -300,7 +300,7 @@ export default function TrainingListPage() {
                   startIcon={<FilterListIcon />}
                   sx={{
                     textTransform: "none",
-                    color: "#9EA5A9",
+                    color: "var(--q-mute)",
                     fontWeight: 600,
                   }}
                 >
@@ -312,9 +312,9 @@ export default function TrainingListPage() {
           sx={{
             mb: 2,
             "& .MuiOutlinedInput-root": {
-              bgcolor: "#1C1F21",
+              bgcolor: "var(--q-slab)",
               borderRadius: 2,
-              "& fieldset": { borderColor: "#33383B" },
+              "& fieldset": { borderColor: "var(--q-edge)" },
             },
           }}
         />
@@ -324,7 +324,7 @@ export default function TrainingListPage() {
             variant="body2"
             sx={{
               fontWeight: 600,
-              color: "#9EA5A9",
+              color: "var(--q-mute)",
               mr: 1,
               fontSize: "0.85rem",
             }}
@@ -339,16 +339,16 @@ export default function TrainingListPage() {
               sx={{
                 borderRadius: 2,
                 height: 28,
-                bgcolor: statusFilter === status ? "#1C1F21" : "#24282A",
-                color: statusFilter === status ? "#141617" : "#8C9398",
+                bgcolor: statusFilter === status ? "var(--q-slab)" : "var(--q-slab2)",
+                color: statusFilter === status ? "var(--q-surface)" : "var(--q-steel)",
                 fontWeight: 600,
                 fontSize: "0.8rem",
                 cursor: "pointer",
                 border: "1px solid",
                 borderColor:
-                  statusFilter === status ? "#1C1F21" : "transparent",
+                  statusFilter === status ? "var(--q-slab)" : "transparent",
                 "&:hover": {
-                  bgcolor: statusFilter === status ? "#1C1F21" : "#33383B",
+                  bgcolor: statusFilter === status ? "var(--q-slab)" : "var(--q-edge)",
                 },
               }}
             />

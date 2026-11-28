@@ -79,13 +79,13 @@ export default function UIShowcase() {
 
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3 }}>
           <Box>
-            {showSkeletons ? <CardSkeleton /> : <Box sx={{ p: 3, border: "1px solid #33383B", borderRadius: 2 }}>
+            {showSkeletons ? <CardSkeleton /> : <Box sx={{ p: 3, border: "1px solid var(--q-edge)", borderRadius: 2 }}>
               <Typography variant="h6">Card Content</Typography>
               <Typography variant="body2" color="text.secondary">This is loaded content</Typography>
             </Box>}
           </Box>
           <Box>
-            {showSkeletons ? <KpiCardSkeleton /> : <Box sx={{ p: 3, border: "1px solid #33383B", borderRadius: 2 }}>
+            {showSkeletons ? <KpiCardSkeleton /> : <Box sx={{ p: 3, border: "1px solid var(--q-edge)", borderRadius: 2 }}>
               <Typography variant="caption" color="text.secondary">METRIC</Typography>
               <Typography variant="h4" sx={{ fontWeight: 700 }}>1,234</Typography>
             </Box>}
@@ -114,7 +114,7 @@ export default function UIShowcase() {
           />
           <EmptyState
             variant="illustrated"
-            icon={<DescriptionIcon sx={{ fontSize: 40, color: "#06261C" }} />}
+            icon={<DescriptionIcon sx={{ fontSize: 40, color: "var(--q-on-accent)" }} />}
             title="Illustrated"
             description="With gradient styling"
             actionLabel="Get Started"

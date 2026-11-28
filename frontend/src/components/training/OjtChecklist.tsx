@@ -63,7 +63,7 @@ export default function OjtChecklist({ assignmentId, onSuccess }: OjtChecklistPr
   };
 
   return (
-    <Paper variant="outlined" sx={{ p: 3, mt: 3, bgcolor: '#141617', borderRadius: 3 }}>
+    <Paper variant="outlined" sx={{ p: 3, mt: 3, bgcolor: 'var(--q-surface)', borderRadius: 3 }}>
       <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 2 }}>
         <VerifiedUserIcon color={signed ? "success" : "primary"} fontSize="large" />
         <Box>
@@ -114,7 +114,7 @@ export default function OjtChecklist({ assignmentId, onSuccess }: OjtChecklistPr
                     onChange={(e) => setSupervisorPassword(e.target.value)}
                     fullWidth
                     disabled={loading}
-                    sx={{ bgcolor: '#1C1F21' }}
+                    sx={{ bgcolor: 'var(--q-slab)' }}
                 />
                 <Button 
                     variant="contained" 
@@ -132,7 +132,7 @@ export default function OjtChecklist({ assignmentId, onSuccess }: OjtChecklistPr
             severity="success" 
             variant="outlined"
             icon={<VerifiedUserIcon />}
-            sx={{ borderRadius: 2, bgcolor: 'rgba(18, 184, 134, 0.16)', border: '1px solid rgba(18, 184, 134, 0.16)' }}
+            sx={{ borderRadius: 2, bgcolor: 'var(--q-em-soft)', border: '1px solid var(--q-em-soft)' }}
           >
               <Typography variant="subtitle2" fontWeight={800}>Practical Assessment Complete</Typography>
               Certified via electronic signature on {new Date().toLocaleDateString()}. 

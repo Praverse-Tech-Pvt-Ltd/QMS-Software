@@ -45,7 +45,7 @@ export default function CapaEffectivenessPanel({ readOnly = false }: CapaEffecti
         p: 2.5,
         borderRadius: 3,
         border: "1px solid rgba(0,0,0,0.06)",
-        bgcolor: readOnly ? "#1C1F21" : "white" // Visual cue
+        bgcolor: readOnly ? "var(--q-slab)" : "white" // Visual cue
       }}
     >
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
