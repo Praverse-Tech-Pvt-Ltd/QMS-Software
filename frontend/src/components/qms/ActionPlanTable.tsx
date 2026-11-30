@@ -15,7 +15,7 @@ const INITIAL_ROWS = [
 export default function ActionPlanTable({ readOnly = false, title = "Action Plan" }: { readOnly?: boolean, title?: string }) {
   return (
     <Paper variant="outlined" sx={{ p: 0, overflow: 'hidden', mb: 3 }}>
-      <Box sx={{ p: 2, bgcolor: '#f5f5f5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ p: 2, bgcolor: 'var(--q-slab)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="subtitle2" fontWeight={700}>{title}</Typography>
         {!readOnly && <Button startIcon={<AddIcon />} size="small">Add Action</Button>}
       </Box>

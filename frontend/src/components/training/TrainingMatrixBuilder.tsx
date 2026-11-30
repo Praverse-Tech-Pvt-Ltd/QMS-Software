@@ -1,8 +1,5 @@
-import { 
-  Paper, Typography, Box,  Grid, TextField, MenuItem, 
-  List, ListItem, ListItemIcon, ListItemText, Checkbox, 
-  Button, Divider, Chip, Stack, CircularProgress, alpha
-} from "@mui/material";
+import { Paper, Typography, Box, Grid, TextField, MenuItem, List, ListItem, ListItemIcon, ListItemText, Checkbox, Button, Divider, Chip, Stack, CircularProgress } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 import SaveIcon from '@mui/icons-material/Save';
 import FactCheckIcon from '@mui/icons-material/FactCheck';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
@@ -86,10 +83,10 @@ export default function TrainingMatrixBuilder({ onSelectPlan }: TrainingMatrixBu
   );
 
   return (
-    <Paper elevation={0} sx={{ p: 4, borderRadius: 4, border: "1px solid #e2e8f0" }}>
+    <Paper elevation={0} sx={{ p: 4, borderRadius: 4, border: "1px solid var(--q-edge)" }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 4 }}>
         <Stack direction="row" spacing={2} alignItems="center">
-          <Box sx={{ bgcolor: alpha('#4F46E5', 0.1), p: 1, borderRadius: 2, display: 'flex' }}>
+          <Box sx={{ bgcolor: alpha('var(--q-em)', 0.1), p: 1, borderRadius: 2, display: 'flex' }}>
             <FactCheckIcon color="primary" />
           </Box>
           <Box>
@@ -118,12 +115,12 @@ export default function TrainingMatrixBuilder({ onSelectPlan }: TrainingMatrixBu
             fullWidth
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
-            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#f8fafc' } }}
+            sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: 'var(--q-slab)' } }}
           >
             {ROLES.map(role => <MenuItem key={role} value={role}>{role}</MenuItem>)}
           </TextField>
 
-          <Box sx={{ mt: 4, p: 3, bgcolor: alpha('#4F46E5', 0.05), borderRadius: 4, border: `1px solid ${alpha('#4F46E5', 0.1)}` }}>
+          <Box sx={{ mt: 4, p: 3, bgcolor: alpha('var(--q-em)', 0.05), borderRadius: 4, border: `1px solid ${alpha('var(--q-em)', 0.1)}` }}>
             <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
               <InfoOutlinedIcon fontSize="small" color="primary" />
               <Typography variant="caption" color="primary" fontWeight={800} sx={{ textTransform: 'uppercase' }}>
@@ -141,7 +138,7 @@ export default function TrainingMatrixBuilder({ onSelectPlan }: TrainingMatrixBu
           <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 800, textTransform: 'uppercase', fontSize: '0.75rem', color: 'text.secondary' }}>
             Curriculum Requirements
           </Typography>
-          <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', borderColor: '#e2e8f0' }}>
+          <Paper variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden', borderColor: 'var(--q-edge)' }}>
             <List sx={{ py: 0 }}>
               {availablePlans.map((plan, index) => {
                 const isChecked = assignedSopIds.indexOf(plan.id.toString()) !== -1;
@@ -151,8 +148,8 @@ export default function TrainingMatrixBuilder({ onSelectPlan }: TrainingMatrixBu
                       sx={{ 
                         py: 2, 
                         px: 3, 
-                        bgcolor: isChecked ? alpha('#4F46E5', 0.02) : 'transparent',
-                        '&:hover': { bgcolor: '#f8fafc', cursor: 'pointer' } 
+                        bgcolor: isChecked ? alpha('var(--q-em)', 0.02) : 'transparent',
+                        '&:hover': { bgcolor: 'var(--q-slab)', cursor: 'pointer' } 
                       }}
                       onClick={() => handleToggle(plan)}
                       secondaryAction={
@@ -176,7 +173,7 @@ export default function TrainingMatrixBuilder({ onSelectPlan }: TrainingMatrixBu
                           edge="start" 
                           checked={isChecked} 
                           disableRipple
-                          sx={{ color: '#cbd5e1', '&.Mui-checked': { color: 'primary.main' } }}
+                          sx={{ color: 'var(--q-steel)', '&.Mui-checked': { color: 'primary.main' } }}
                         />
                       </ListItemIcon>
                       <ListItemText 

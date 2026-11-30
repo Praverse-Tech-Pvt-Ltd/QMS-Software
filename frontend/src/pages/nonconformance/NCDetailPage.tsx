@@ -68,7 +68,7 @@ function DispositionDialog({ open, ncId, onClose, onDone }: DispositionDialogPro
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="contained" onClick={handleSubmit}
           disabled={loading || !justification || !password || justification.length < 30}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           {loading ? <CircularProgress size={18} /> : "Sign & Dispose"}
         </Button>
       </DialogActions>
@@ -128,8 +128,8 @@ export default function NCDetailPage() {
         <Box sx={{ flex: 1 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Typography variant="h5" fontWeight={700}>{record.nc_number}</Typography>
-            {record.is_repeat && <Chip label="REPEAT" size="small" sx={{ bgcolor: "#FEE2E2", color: "#991B1B", fontWeight: 700 }} />}
-            {record.on_hold && <Chip label="ON HOLD" size="small" sx={{ bgcolor: "#FEF3C7", color: "#92400E", fontWeight: 700 }} />}
+            {record.is_repeat && <Chip label="REPEAT" size="small" sx={{ bgcolor: "var(--q-red-soft)", color: "var(--q-red)", fontWeight: 700 }} />}
+            {record.on_hold && <Chip label="ON HOLD" size="small" sx={{ bgcolor: "var(--q-amber-soft)", color: "var(--q-amber)", fontWeight: 700 }} />}
           </Box>
           <Typography variant="body2" color="text.secondary">{record.description?.substring(0, 120)}</Typography>
         </Box>
@@ -142,13 +142,13 @@ export default function NCDetailPage() {
         )}
         {record.status === "dispositioned" && (
           <Button variant="contained" onClick={() => setEsigOpen(true)} disabled={transitioning}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             Close NC
           </Button>
         )}
       </Box>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #e2e8f0" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Summary" />
         <Tab label="Workflow" />
       </Tabs>

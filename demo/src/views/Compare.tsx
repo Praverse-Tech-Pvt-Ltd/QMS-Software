@@ -39,7 +39,7 @@ export default function Compare() {
 
       <section className="panel flush">
         <table className="table compare">
-          <thead><tr><th>Capability</th><th>Caliber</th><th>TrackWise</th><th className="us">iPharma AI</th><th /></tr></thead>
+          <thead><tr><th>Capability</th><th>Caliber</th><th>TrackWise</th><th className="us">NexGen QMS</th><th /></tr></thead>
           <tbody>
             {ROWS.map(r => (
               <tr key={r.cap}>

@@ -37,7 +37,7 @@ export default function ComplianceSettings() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <GavelIcon sx={{ fontSize: 32, color: "#6366f1" }} />
+        <GavelIcon sx={{ fontSize: 32, color: "var(--q-em)" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Compliance & Audit Settings
@@ -60,9 +60,9 @@ export default function ComplianceSettings() {
             <Paper
               sx={{
                 p: 3,
-                border: "1px solid #e2e8f0",
+                border: "1px solid var(--q-edge)",
                 borderRadius: 3,
-                bgcolor: "#fafbfc",
+                bgcolor: "var(--q-slab)",
                 boxShadow: "none",
                 height: "100%",
               }}
@@ -70,12 +70,12 @@ export default function ComplianceSettings() {
               <Box
                 sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}
               >
-                <LockIcon sx={{ fontSize: 18, color: "#64748b" }} />
+                <LockIcon sx={{ fontSize: 18, color: "var(--q-mute)" }} />
                 <Typography
                   variant="subtitle2"
                   sx={{
                     fontWeight: 700,
-                    color: "#64748b",
+                    color: "var(--q-mute)",
                     textTransform: "uppercase",
                     letterSpacing: "0.5px",
                   }}
@@ -85,7 +85,7 @@ export default function ComplianceSettings() {
               </Box>
               <Typography
                 variant="body1"
-                sx={{ fontWeight: 600, color: "#1e293b" }}
+                sx={{ fontWeight: 600, color: "var(--q-ink)" }}
               >
                 {setting.value}
               </Typography>
@@ -97,8 +97,8 @@ export default function ComplianceSettings() {
                     mt: 1.5,
                     fontSize: "0.65rem",
                     fontWeight: 700,
-                    bgcolor: "#e2e8f0",
-                    color: "#475569",
+                    bgcolor: "var(--q-edge)",
+                    color: "var(--q-mute)",
                   }}
                 />
               )}

@@ -247,7 +247,7 @@ export const motionStyles = {
   tableRowHover: {
     transition: transitions.tableRow.hover,
     "&:hover": {
-      backgroundColor: "#F7F8FA",
+      backgroundColor: "var(--q-slab)",
       cursor: "pointer",
     },
   },
@@ -266,7 +266,7 @@ export const motionStyles = {
 
   // Skeleton shimmer
   skeleton: {
-    background: "linear-gradient(90deg, #F7F8FA 0px, #E9ECEF 40px, #F7F8FA 80px)",
+    background: "linear-gradient(90deg, var(--q-slab) 0px, var(--q-slab2) 40px, var(--q-slab) 80px)",
     backgroundSize: "1000px 100%",
     animation: "shimmer 2s infinite linear",
     ...keyframes.shimmer,

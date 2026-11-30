@@ -34,13 +34,13 @@ interface AuditTrailDrawerProps {
 }
 
 const ACTION_COLORS: Record<string, string> = {
-  CREATE: "#10B981",
-  UPDATE: "#667eea",
-  APPROVE: "#10B981",
-  REJECT: "#EF4444",
-  DELETE: "#EF4444",
-  LOGIN: "#9CA3AF",
-  LOGOUT: "#9CA3AF",
+  CREATE: "var(--q-em)",
+  UPDATE: "var(--q-em)",
+  APPROVE: "var(--q-em)",
+  REJECT: "var(--q-red)",
+  DELETE: "var(--q-red)",
+  LOGIN: "var(--q-steel)",
+  LOGOUT: "var(--q-steel)",
 };
 
 export default function AuditTrailDrawer({
@@ -59,7 +59,7 @@ export default function AuditTrailDrawer({
       const params: Record<string, string> = { format };
       if (module) params.module = module;
       if (recordId) params.record_id = recordId;
-      const response = await api.get("/audit-trail/", { params, responseType: "blob" });
+      const response = await api.get("/v1/audit-trail/", { params, responseType: "blob" });
       const blob = new Blob([response.data], {
         type: format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
@@ -89,15 +89,15 @@ export default function AuditTrailDrawer({
           sx={{
             px: 3,
             py: 2,
-            bgcolor: "#FAFBFC",
-            borderBottom: "1px solid #E9ECEF",
+            bgcolor: "var(--q-slab)",
+            borderBottom: "1px solid var(--q-edge)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <HistoryIcon sx={{ color: "#667eea" }} />
+            <HistoryIcon sx={{ color: "var(--q-em)" }} />
             <Typography variant="h6" fontWeight={700} fontSize="1rem">
               {title}
             </Typography>
@@ -108,7 +108,7 @@ export default function AuditTrailDrawer({
           </IconButton>
         </Box>
 
-        <Stack direction="row" spacing={1} sx={{ px: 3, py: 1.5, borderBottom: "1px solid #E9ECEF" }}>
+        <Stack direction="row" spacing={1} sx={{ px: 3, py: 1.5, borderBottom: "1px solid var(--q-edge)" }}>
           <Button size="small" variant="outlined" startIcon={<PictureAsPdfIcon fontSize="small" />}
             disabled={exporting !== null} onClick={() => handleExport("pdf")}>
             {exporting === "pdf" ? "Exporting..." : "Export PDF"}
@@ -135,7 +135,7 @@ export default function AuditTrailDrawer({
                         width: 8,
                         height: 8,
                         borderRadius: "50%",
-                        bgcolor: ACTION_COLORS[entry.action] || "#667eea",
+                        bgcolor: ACTION_COLORS[entry.action] || "var(--q-em)",
                         mt: 0.8,
                         flexShrink: 0,
                       }}
@@ -148,8 +148,8 @@ export default function AuditTrailDrawer({
                           sx={{
                             height: 18,
                             fontSize: "0.65rem",
-                            bgcolor: `${ACTION_COLORS[entry.action]}20` || "#EEF2FF",
-                            color: ACTION_COLORS[entry.action] || "#667eea",
+                            bgcolor: `${ACTION_COLORS[entry.action]}20` || "var(--q-em-soft)",
+                            color: ACTION_COLORS[entry.action] || "var(--q-em)",
                             fontWeight: 700,
                           }}
                         />
@@ -181,8 +181,8 @@ export default function AuditTrailDrawer({
                                 variant="caption"
                                 sx={{
                                   textDecoration: "line-through",
-                                  color: "#9CA3AF",
-                                  bgcolor: "#FEE2E2",
+                                  color: "var(--q-steel)",
+                                  bgcolor: "var(--q-red-soft)",
                                   px: 0.5,
                                   borderRadius: 0.5,
                                 }}
@@ -193,8 +193,8 @@ export default function AuditTrailDrawer({
                               <Typography
                                 variant="caption"
                                 sx={{
-                                  color: "#065F46",
-                                  bgcolor: "#D1FAE5",
+                                  color: "var(--q-em-l)",
+                                  bgcolor: "var(--q-em-soft)",
                                   px: 0.5,
                                   borderRadius: 0.5,
                                 }}
@@ -208,7 +208,7 @@ export default function AuditTrailDrawer({
                     </Box>
                   </Box>
                   {index < entries.length - 1 && (
-                    <Box sx={{ ml: 2.5, borderLeft: "1px dashed #E9ECEF", height: 12 }} />
+                    <Box sx={{ ml: 2.5, borderLeft: "1px dashed var(--q-edge)", height: 12 }} />
                   )}
                 </Box>
               ))}

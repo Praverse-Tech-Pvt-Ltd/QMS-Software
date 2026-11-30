@@ -16,9 +16,9 @@ const STUDY_TYPES = [
 ];
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  draft: { bg: "#F3F4F6", color: "#374151" },
-  approved: { bg: "#D1FAE5", color: "#065F46" },
-  closed: { bg: "#EEF2FF", color: "#667eea" },
+  draft: { bg: "var(--q-slab2)", color: "var(--q-ink)" },
+  approved: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  closed: { bg: "var(--q-em-soft)", color: "var(--q-em)" },
 };
 
 const COLUMNS: ColumnDef<StabilityProtocol>[] = [
@@ -97,7 +97,7 @@ export default function StabilityListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Stability Studies</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialogOpen(true)}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           New Protocol
         </Button>
       </Box>
@@ -131,7 +131,7 @@ export default function StabilityListPage() {
           <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleCreate}
             disabled={saving || !form.product.trim() || !form.batch_lot.trim() || !form.planned_end_date}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             Create
           </Button>
         </DialogActions>

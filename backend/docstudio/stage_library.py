@@ -32,6 +32,20 @@ _DISPENSING = dict(
              'Dispensed by', 'Verified by'],
     critical=True, ipqc=[])
 
+# Dispensing for API and sterile templates. The record fields are exactly those listed in the approved
+# development decisions (#3); the instruction only restates them. Wording and applicability per product
+# are for the NexGen expert to review - the whole library stays expert_reviewed=False until then.
+_DISPENSING_DETAILED = dict(
+    key='dispensing', title='Dispensing of raw materials and solvents',
+    instruction='Dispense each material against the approved bill of materials. Record material and lot, '
+                'release/expiry/retest status, target and actual quantity against tolerance, equipment and '
+                'balance status, line clearance and personnel; obtain independent verification and reconcile '
+                'the quantities dispensed.',
+    records=['Material name / code', 'Material lot / AR number', 'Release / expiry / retest status',
+             'Target quantity', 'Actual quantity', 'Tolerance', 'Equipment / balance ID and status',
+             'Line clearance confirmed', 'Dispensed by', 'Independently verified by', 'Reconciliation'],
+    critical=True, ipqc=[])
+
 _COMMON_END = [
     dict(key='yield_reconciliation', title='Yield and reconciliation',
          instruction='Calculate actual yield against theoretical yield using the approved formula and record '
@@ -83,7 +97,7 @@ LIBRARY = {
     },
     'api_synthesis': {
         'label': 'API - chemical synthesis',
-        'stages': [_LINE_CLEARANCE] + [
+        'stages': [_LINE_CLEARANCE, _DISPENSING_DETAILED] + [
             dict(key='charging', title='Raw material and solvent charging',
                  instruction='Charge materials in the specified order and quantity to the cleaned, leak-tested reactor.',
                  records=['Reactor ID', 'Material / AR / qty', 'Order of addition', 'Charged by / verified by'],
@@ -116,7 +130,7 @@ LIBRARY = {
     },
     'sterile_injectable_aseptic': {
         'label': 'Sterile injectable - aseptic fill',
-        'stages': [_LINE_CLEARANCE] + [
+        'stages': [_LINE_CLEARANCE, _DISPENSING_DETAILED] + [
             dict(key='gowning_ems', title='Aseptic area readiness and environmental status',
                  instruction='Confirm the aseptic area EM results for the shift are within limits and gowning qualification of personnel is current.',
                  records=['Area classification', 'EM status', 'Personnel gowning qualification current Y/N'],

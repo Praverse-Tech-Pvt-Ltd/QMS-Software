@@ -7,20 +7,21 @@ import {
   Paper,
 } from "@mui/material";
 import { useState } from "react";
+import { useThemeMode } from "../../theme/themeModeContext";
 import PaletteIcon from "@mui/icons-material/Palette";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import DensityMediumIcon from "@mui/icons-material/DensityMedium";
 
 export default function AppearancePreferences() {
+  const { mode, setMode } = useThemeMode();
   const [preferences, setPreferences] = useState({
-    darkMode: false,
     denseView: false,
   });
 
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <PaletteIcon sx={{ fontSize: 32, color: "#ec4899" }} />
+        <PaletteIcon sx={{ fontSize: 32, color: "var(--q-em)" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Appearance Preferences
@@ -39,27 +40,25 @@ export default function AppearancePreferences() {
 
       <Paper sx={{ p: 3, mb: 3 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-          <DarkModeIcon sx={{ color: "#6366f1" }} />
+          <DarkModeIcon sx={{ color: "var(--q-em)" }} />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               Dark Mode
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Switch between light and dark color themes
+              Obsidian dark or cream light. Applies immediately and is remembered on this device.
             </Typography>
           </Box>
           <Switch
-            checked={preferences.darkMode}
-            onChange={(e) =>
-              setPreferences({ ...preferences, darkMode: e.target.checked })
-            }
+            checked={mode === "dark"}
+            onChange={(e) => setMode(e.target.checked ? "dark" : "light")}
           />
         </Box>
       </Paper>
 
       <Paper sx={{ p: 3 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
-          <DensityMediumIcon sx={{ color: "#10b981" }} />
+          <DensityMediumIcon sx={{ color: "var(--q-em)" }} />
           <Box sx={{ flex: 1 }}>
             <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               Dense View

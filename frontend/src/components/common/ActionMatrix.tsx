@@ -34,12 +34,12 @@ export interface ActionItem {
 }
 
 const CATEGORY_COLORS: Record<string, { bg: string; text: string }> = {
-  training: { bg: "#EEF2FF", text: "#4F46E5" },
-  validation: { bg: "#F0FDF4", text: "#166534" },
-  documentation: { bg: "#FEF3C7", text: "#92400E" },
-  investigation: { bg: "#FEE2E2", text: "#991B1B" },
-  regulatory_filing: { bg: "#FDF4FF", text: "#6B21A8" },
-  implementation: { bg: "#F0F9FF", text: "#075985" },
+  training: { bg: "var(--q-em-soft)", text: "var(--q-em)" },
+  validation: { bg: "var(--q-em-soft)", text: "var(--q-em)" },
+  documentation: { bg: "var(--q-amber-soft)", text: "var(--q-amber)" },
+  investigation: { bg: "var(--q-red-soft)", text: "var(--q-red)" },
+  regulatory_filing: { bg: "var(--q-em-soft)", text: "var(--q-em)" },
+  implementation: { bg: "var(--q-info-soft)", text: "var(--q-info)" },
 };
 
 const ROLES = ["qa_head", "qa_manager", "qa_executive", "qa", "qc", "production", "warehouse"];
@@ -179,20 +179,20 @@ export default function ActionMatrix({ actions, onChange, readonly = false, reco
     <Box sx={{ overflowX: "auto" }}>
       <Table size="small">
         <TableHead>
-          <TableRow sx={{ bgcolor: "#F9FAFB" }}>
-            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "#374151" }}>Action</TableCell>
-            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "#374151", width: 130 }}>Category</TableCell>
-            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "#374151", width: 160 }}>Owner</TableCell>
-            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "#374151", width: 130 }}>Due Date</TableCell>
-            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "#374151", width: 100 }}>Status</TableCell>
+          <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
+            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--q-ink)" }}>Action</TableCell>
+            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--q-ink)", width: 130 }}>Category</TableCell>
+            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--q-ink)", width: 160 }}>Owner</TableCell>
+            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--q-ink)", width: 130 }}>Due Date</TableCell>
+            <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--q-ink)", width: 100 }}>Status</TableCell>
             {persistenceEnabled && !readonly && (
-              <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "#374151", width: 150 }}>Actions</TableCell>
+              <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", color: "var(--q-ink)", width: 150 }}>Actions</TableCell>
             )}
           </TableRow>
         </TableHead>
         <TableBody>
           {actions.map((action, index) => {
-            const catStyle = CATEGORY_COLORS[action.category] || { bg: "#F3F4F6", text: "#374151" };
+            const catStyle = CATEGORY_COLORS[action.category] || { bg: "var(--q-slab2)", text: "var(--q-slab2)" };
             const isClosed = action.status === "closed";
             return (
               <TableRow key={action.id || index} hover>

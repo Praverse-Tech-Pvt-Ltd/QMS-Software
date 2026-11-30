@@ -125,7 +125,7 @@ export default function CapaListPage() {
         <Typography
           variant="body2"
           sx={{
-            color: "#6366F1",
+            color: "var(--q-em)",
             fontWeight: 700,
             cursor: "pointer",
             fontSize: "0.875rem",
@@ -147,8 +147,8 @@ export default function CapaListPage() {
           label={row.action_type}
           size="small"
           sx={{
-            bgcolor: row.action_type === "CORRECTIVE" ? "#fee2e2" : "#dcfce7",
-            color: row.action_type === "CORRECTIVE" ? "#991b1b" : "#166534",
+            bgcolor: row.action_type === "CORRECTIVE" ? "var(--q-red-soft)" : "var(--q-em-soft)",
+            color: row.action_type === "CORRECTIVE" ? "var(--q-red)" : "var(--q-em)",
             fontWeight: 600,
             fontSize: "0.7rem",
           }}
@@ -173,7 +173,7 @@ export default function CapaListPage() {
     );
 
   return (
-    <Box sx={{ p: 3, bgcolor: "#f8fafc", minHeight: "100vh" }}>
+    <Box sx={{ p: 3, bgcolor: "var(--q-slab)", minHeight: "100vh" }}>
       {/* Header */}
       <Box
         sx={{
@@ -184,10 +184,10 @@ export default function CapaListPage() {
         }}
       >
         <Box>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: "#0f172a" }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: "var(--q-ink)" }}>
             Corrective and Preventive Actions (CAPA)
           </Typography>
-          <Typography variant="body2" sx={{ mt: 0.5, color: "#64748b" }}>
+          <Typography variant="body2" sx={{ mt: 0.5, color: "var(--q-mute)" }}>
             Manage corrective actions and preventive measures to ensure
             continuous improvement
           </Typography>
@@ -197,7 +197,7 @@ export default function CapaListPage() {
           startIcon={<AddIcon />}
           onClick={handleCreateNew}
           sx={{
-            bgcolor: "#4F46E5",
+            bgcolor: "var(--q-em)",
             textTransform: "none",
             fontWeight: 600,
             borderRadius: 2,
@@ -211,12 +211,12 @@ export default function CapaListPage() {
       {/* Search & Filter Bar */}
       <Box
         sx={{
-          bgcolor: "#fff",
+          bgcolor: "var(--q-surface)",
           p: 2,
           borderRadius: 3,
           boxShadow: "0px 1px 3px rgba(0,0,0,0.05)",
           mb: 3,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--q-edge)",
         }}
       >
         <TextField
@@ -229,7 +229,7 @@ export default function CapaListPage() {
             input: {
               startAdornment: (
                 <InputAdornment position="start">
-                  <SearchIcon sx={{ color: "#94a3b8" }} />
+                  <SearchIcon sx={{ color: "var(--q-steel)" }} />
                 </InputAdornment>
               ),
               endAdornment: (
@@ -237,7 +237,7 @@ export default function CapaListPage() {
                   startIcon={<FilterListIcon />}
                   sx={{
                     textTransform: "none",
-                    color: "#475569",
+                    color: "var(--q-mute)",
                     fontWeight: 600,
                   }}
                 >
@@ -249,9 +249,9 @@ export default function CapaListPage() {
           sx={{
             mb: 2,
             "& .MuiOutlinedInput-root": {
-              bgcolor: "#f8fafc",
+              bgcolor: "var(--q-slab)",
               borderRadius: 2,
-              "& fieldset": { borderColor: "#e2e8f0" },
+              "& fieldset": { borderColor: "var(--q-edge)" },
             },
           }}
         />
@@ -262,7 +262,7 @@ export default function CapaListPage() {
             variant="body2"
             sx={{
               fontWeight: 600,
-              color: "#475569",
+              color: "var(--q-mute)",
               mr: 1,
               fontSize: "0.85rem",
             }}
@@ -277,16 +277,16 @@ export default function CapaListPage() {
               sx={{
                 borderRadius: 2,
                 height: 28,
-                bgcolor: statusFilter === status ? "#0f172a" : "#f1f5f9",
-                color: statusFilter === status ? "#fff" : "#64748b",
+                bgcolor: statusFilter === status ? "var(--q-slab)" : "var(--q-slab2)",
+                color: statusFilter === status ? "var(--q-surface)" : "var(--q-steel)",
                 fontWeight: 600,
                 fontSize: "0.8rem",
                 cursor: "pointer",
                 border: "1px solid",
                 borderColor:
-                  statusFilter === status ? "#0f172a" : "transparent",
+                  statusFilter === status ? "var(--q-slab)" : "transparent",
                 "&:hover": {
-                  bgcolor: statusFilter === status ? "#1e293b" : "#e2e8f0",
+                  bgcolor: statusFilter === status ? "var(--q-slab)" : "var(--q-edge)",
                 },
               }}
             />

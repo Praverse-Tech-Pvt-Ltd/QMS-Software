@@ -1,7 +1,5 @@
-import { 
-  Dialog, DialogTitle, DialogContent, DialogActions, 
-  Button, TextField, Box, MenuItem, Typography, Stack, alpha 
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Box, MenuItem, Typography, Stack } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 import PlaylistAddCheckIcon from '@mui/icons-material/PlaylistAddCheck';
 import { useState } from "react";
 import type { CapaAction } from "../../services/capa.service";
@@ -47,7 +45,7 @@ export default function AddCapaActionModal({ open, onClose, onAdd }: AddCapaActi
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pb: 1, pt: 3 }}>
         <Box sx={{ 
-          bgcolor: alpha("#4f46e5", 0.1), 
+          bgcolor: alpha("var(--q-em)", 0.1), 
           color: 'primary.main', 
           p: 1, 
           borderRadius: 2, 
@@ -80,7 +78,7 @@ export default function AddCapaActionModal({ open, onClose, onAdd }: AddCapaActi
             placeholder="Describe the specific steps to be taken..."
             value={form.description}
             onChange={(e) => setForm({...form, description: e.target.value})}
-            sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#f8fafc", borderRadius: 3 } }}
+            sx={{ "& .MuiOutlinedInput-root": { bgcolor: "var(--q-slab)", borderRadius: 3 } }}
           />
 
           <TextField 
@@ -90,7 +88,7 @@ export default function AddCapaActionModal({ open, onClose, onAdd }: AddCapaActi
             placeholder="Name or Department (e.g. John Doe / QA)"
             value={form.owner}
             onChange={(e) => setForm({...form, owner: e.target.value})}
-            sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#f8fafc", borderRadius: 3 } }}
+            sx={{ "& .MuiOutlinedInput-root": { bgcolor: "var(--q-slab)", borderRadius: 3 } }}
           />
 
           <Box sx={{ display: 'flex', gap: 2 }}>
@@ -102,7 +100,7 @@ export default function AddCapaActionModal({ open, onClose, onAdd }: AddCapaActi
               InputLabelProps={{ shrink: true }}
               value={form.due_date}
               onChange={(e) => setForm({...form, due_date: e.target.value})}
-              sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#f8fafc", borderRadius: 3 } }}
+              sx={{ "& .MuiOutlinedInput-root": { bgcolor: "var(--q-slab)", borderRadius: 3 } }}
             />
             <TextField 
               select 
@@ -110,7 +108,7 @@ export default function AddCapaActionModal({ open, onClose, onAdd }: AddCapaActi
               fullWidth 
               value={form.status}
               onChange={(e) => setForm({...form, status: e.target.value as any})}
-              sx={{ "& .MuiOutlinedInput-root": { bgcolor: "#f8fafc", borderRadius: 3 } }}
+              sx={{ "& .MuiOutlinedInput-root": { bgcolor: "var(--q-slab)", borderRadius: 3 } }}
             >
               <MenuItem value="PENDING" sx={{ fontWeight: 600 }}>Pending</MenuItem>
               <MenuItem value="IN_PROGRESS" sx={{ fontWeight: 600 }}>In Progress</MenuItem>

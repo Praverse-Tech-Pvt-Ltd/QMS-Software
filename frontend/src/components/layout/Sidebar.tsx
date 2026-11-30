@@ -32,7 +32,8 @@ import { useState, useEffect } from "react";
 import { useRole } from "../../app/providers/RoleProvider";
 import { permissionService, type ModuleKey } from "../../services/permission.service";
 import { dmsService } from "../../services/dms.service";
-import { color, transition } from "../../theme/tokens";
+import BrandMark from "../common/BrandMark";
+import { color, fontDisplay, labelSx, transition } from "../../theme/tokens";
 
 export const SIDEBAR_WIDTH = 248;
 
@@ -100,6 +101,7 @@ const NAV: NavGroup[] = [
       { label: "Risk Register", path: "/risks", icon: <WarningAmberOutlinedIcon />, module: "risks" },
       { label: "Suppliers", path: "/suppliers", icon: <LocalShippingOutlinedIcon />, module: "suppliers" },
       { label: "Management Review", path: "/management-review", icon: <InsightsOutlinedIcon />, module: "reports" },
+      { label: "APQR", path: "/reports/apqr", icon: <AssessmentOutlinedIcon />, module: "reports" },
       { label: "Reports", path: "/reports", icon: <AssessmentOutlinedIcon />, module: "reports" },
     ],
   },
@@ -120,8 +122,23 @@ const itemSx = {
   color: color.textSecondary,
   transition: transition(),
   "& .MuiListItemIcon-root": { minWidth: 28, color: color.textMuted, "& svg": { fontSize: 18 } },
-  "&:hover": { backgroundColor: "rgba(24, 26, 32, 0.05)", color: color.ink },
-  "&.Mui-selected, &.Mui-selected:hover": { backgroundColor: color.accentSoft, color: color.accent },
+  position: "relative",
+  "&:hover": { backgroundColor: "var(--q-wash)", color: color.ink },
+  // Active item: lit emerald edge on the left, like the Design 3 active tab.
+  "&.Mui-selected, &.Mui-selected:hover": {
+    backgroundColor: "var(--q-em-soft)",
+    color: color.ink,
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      left: 0,
+      top: 0,
+      bottom: 0,
+      width: 2,
+      backgroundColor: color.accent,
+      boxShadow: `0 0 10px ${color.accent}`,
+    },
+  },
   "&.Mui-selected .MuiListItemIcon-root": { color: color.accent },
 } as const;
 
@@ -156,25 +173,12 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <Box sx={{ width: SIDEBAR_WIDTH, height: "100%", display: "flex", flexDirection: "column", bgcolor: color.sidebar }}>
       <Box sx={{ px: 2, height: 56, display: "flex", alignItems: "center", gap: 1.25, borderBottom: `1px solid ${color.border}` }}>
-        <Box
-          aria-hidden
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: "6px",
-            bgcolor: color.accent,
-            color: "#FFFFFF",
-            display: "grid",
-            placeItems: "center",
-            fontWeight: 700,
-            fontSize: 14,
-          }}
-        >
-          N
-        </Box>
+        <BrandMark size={28} />
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: color.ink, lineHeight: 1.2 }}>NexGen Pharma</Typography>
-          <Typography sx={{ fontSize: "0.6875rem", color: color.textMuted, lineHeight: 1.2 }}>Quality Management</Typography>
+          <Typography sx={{ fontFamily: fontDisplay, fontSize: "0.8125rem", letterSpacing: "0.14em", color: color.ink, lineHeight: 1.2 }}>
+            NEXGEN
+          </Typography>
+          <Typography sx={{ ...labelSx, fontSize: "0.5625rem", letterSpacing: "0.28em", lineHeight: 1.4 }}>Pharma · QMS</Typography>
         </Box>
       </Box>
 

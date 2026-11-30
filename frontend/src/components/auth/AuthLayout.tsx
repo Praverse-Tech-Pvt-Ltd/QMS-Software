@@ -1,6 +1,7 @@
 import { Box, Typography } from "@mui/material";
 import type { ReactNode } from "react";
-import { color } from "../../theme/tokens";
+import { color, fontDisplay, labelSx } from "../../theme/tokens";
+import BrandMark from "../common/BrandMark";
 
 const POINTS = [
   "Deviations, CAPA and change control in one traceable record",
@@ -20,16 +21,18 @@ export default function AuthLayout({ title, subtitle, children, footer }: { titl
           justifyContent: "space-between",
           p: 5,
           bgcolor: color.sidebar,
+          // Hero: emerald light pooling from the upper right, as in the Design 3 hero.
+          backgroundImage: "radial-gradient(420px 320px at 80% 30%, var(--q-em-soft), transparent 70%), radial-gradient(360px 300px at 10% 100%, var(--q-glow-2), transparent 70%), linear-gradient(180deg, var(--q-hdr-from) 0%, var(--q-void) 100%)",
           borderRight: `1px solid ${color.border}`,
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-          <Box aria-hidden sx={{ width: 32, height: 32, borderRadius: "6px", bgcolor: color.accent, color: "#FFFFFF", display: "grid", placeItems: "center", fontWeight: 700 }}>
-            N
-          </Box>
+          <BrandMark size={34} />
           <Box>
-            <Typography sx={{ fontSize: "0.9375rem", fontWeight: 600, color: color.ink, lineHeight: 1.2 }}>NexGen Pharma</Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: color.textMuted, lineHeight: 1.2 }}>Quality Management System</Typography>
+            <Typography sx={{ fontFamily: fontDisplay, fontSize: "0.9375rem", letterSpacing: "0.14em", color: color.ink, lineHeight: 1.2 }}>
+              NEXGEN
+            </Typography>
+            <Typography sx={{ ...labelSx, letterSpacing: "0.28em", lineHeight: 1.5 }}>Pharma · QMS</Typography>
           </Box>
         </Box>
 
@@ -57,10 +60,8 @@ export default function AuthLayout({ title, subtitle, children, footer }: { titl
       <Box component="main" sx={{ display: "flex", alignItems: "center", justifyContent: "center", px: { xs: 2.5, sm: 4 }, py: 6 }}>
         <Box sx={{ width: "100%", maxWidth: 380 }}>
           <Box sx={{ display: { xs: "flex", md: "none" }, alignItems: "center", gap: 1, mb: 4 }}>
-            <Box aria-hidden sx={{ width: 28, height: 28, borderRadius: "6px", bgcolor: color.accent, color: "#FFFFFF", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 14 }}>
-              N
-            </Box>
-            <Typography sx={{ fontSize: "0.875rem", fontWeight: 600, color: color.ink }}>NexGen Pharma QMS</Typography>
+            <BrandMark size={28} />
+            <Typography sx={{ fontFamily: fontDisplay, fontSize: "0.8125rem", letterSpacing: "0.14em", color: color.ink }}>NEXGEN QMS</Typography>
           </Box>
           <Typography component="h1" variant="h4" sx={{ mb: 0.5 }}>
             {title}

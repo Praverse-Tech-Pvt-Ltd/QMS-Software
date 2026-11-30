@@ -75,7 +75,7 @@ export default function Breadcrumb() {
       }}
     >
       <Breadcrumbs
-        separator={<NavigateNextIcon fontSize="small" sx={{ color: "#CBD5E0" }} />}
+        separator={<NavigateNextIcon fontSize="small" sx={{ color: "var(--q-steel)" }} />}
         aria-label="breadcrumb"
       >
         {breadcrumbItems.map((item, index) => {

@@ -1,18 +1,5 @@
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  MenuItem,
-  Box,
-  CircularProgress,
-  Alert,
-  Typography,
-  Stack,
-  alpha
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem, Box, CircularProgress, Alert, Typography, Stack } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
 import { useEffect, useState } from "react";
 import { trainingService, type TrainingPlan } from "../../services/training.service";
@@ -121,7 +108,7 @@ export default function AssignTrainingDialog({
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: 4, p: 1 } }}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 2, pt: 3 }}>
-        <Box sx={{ bgcolor: alpha("#4F46E5", 0.1), color: "#4F46E5", p: 1, borderRadius: 2, display: 'flex' }}>
+        <Box sx={{ bgcolor: alpha("var(--q-em)", 0.1), color: "var(--q-em)", p: 1, borderRadius: 2, display: 'flex' }}>
             <PersonAddAlt1Icon />
         </Box>
         <Box>
@@ -149,7 +136,7 @@ export default function AssignTrainingDialog({
               value={selectedPlanId}
               onChange={(e) => setSelectedPlanId(Number(e.target.value))}
               disabled={!!planId}
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#f8fafc' } }}
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: 'var(--q-slab)' } }}
             >
               {plans.map((plan) => (
                 <MenuItem key={plan.id} value={plan.id}>
@@ -168,7 +155,7 @@ export default function AssignTrainingDialog({
               required
               value={selectedUserId}
               onChange={(e) => setSelectedUserId(Number(e.target.value))}
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#f8fafc' } }}
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: 'var(--q-slab)' } }}
             >
               {users.map((user) => (
                 <MenuItem key={user.id} value={user.id}>
@@ -191,7 +178,7 @@ export default function AssignTrainingDialog({
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
               helperText="Trainee must certify completion before this date to remain compliant."
-              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: '#f8fafc' } }}
+              sx={{ "& .MuiOutlinedInput-root": { borderRadius: 3, bgcolor: 'var(--q-slab)' } }}
             />
           </Stack>
         )}
@@ -206,7 +193,7 @@ export default function AssignTrainingDialog({
           onClick={handleAssign} 
           disabled={loading || !selectedPlanId || !selectedUserId || !dueDate}
           sx={{ 
-            bgcolor: "#4F46E5", 
+            bgcolor: "var(--q-em)", 
             fontWeight: 800, 
             px: 4,
             borderRadius: 2.5,

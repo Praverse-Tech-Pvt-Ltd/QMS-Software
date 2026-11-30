@@ -14,17 +14,17 @@ import AuditTrailDrawer from "../../components/common/AuditTrailDrawer";
 
 const STATUS_ORDER = ["pending", "qualified", "conditional", "suspended", "disqualified"];
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  pending: { bg: "#FEF3C7", color: "#92400E" },
-  qualified: { bg: "#D1FAE5", color: "#065F46" },
-  conditional: { bg: "#EEF2FF", color: "#667eea" },
-  suspended: { bg: "#FFEDD5", color: "#9A3412" },
-  disqualified: { bg: "#FEE2E2", color: "#991B1B" },
+  pending: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  qualified: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  conditional: { bg: "var(--q-em-soft)", color: "var(--q-em)" },
+  suspended: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  disqualified: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
 };
 const EXPIRY_COLORS: Record<string, { bg: string; color: string }> = {
-  valid: { bg: "#D1FAE5", color: "#065F46" },
-  expiring_soon: { bg: "#FEF3C7", color: "#92400E" },
-  expired: { bg: "#FEE2E2", color: "#991B1B" },
-  not_qualified: { bg: "#F3F4F6", color: "#374151" },
+  valid: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  expiring_soon: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  expired: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
+  not_qualified: { bg: "var(--q-slab2)", color: "var(--q-ink)" },
 };
 
 function buildSteps(record: SupplierRecord): WorkflowStep[] {
@@ -81,7 +81,7 @@ export default function SupplierDetailPage() {
   if (error) return <Alert severity="error" sx={{ m: 3 }}>{error}</Alert>;
   if (!record) return null;
 
-  const statusStyle = STATUS_COLORS[record.status] || { bg: "#F3F4F6", color: "#374151" };
+  const statusStyle = STATUS_COLORS[record.status] || { bg: "var(--q-slab2)", color: "var(--q-ink)" };
   const expiryStyle = EXPIRY_COLORS[record.expiry_status || "not_qualified"];
   const nextActions: Record<string, string[]> = {
     pending: ["qualified", "disqualified"],
@@ -108,14 +108,14 @@ export default function SupplierDetailPage() {
         {available.map((action) => (
           <Button key={action} variant={action === "qualified" ? "contained" : "outlined"}
             onClick={() => handleTransition(action)} disabled={transitioning}
-            sx={action === "qualified" ? { bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }
-              : action === "disqualified" ? { color: "#EF4444", borderColor: "#EF4444" } : {}}>
+            sx={action === "qualified" ? { bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }
+              : action === "disqualified" ? { color: "var(--q-red)", borderColor: "var(--q-red)" } : {}}>
             {action.charAt(0).toUpperCase() + action.slice(1)}
           </Button>
         ))}
       </Box>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #e2e8f0" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Summary" />
         <Tab label={`Scorecards (${scorecards.length})`} />
         <Tab label="Workflow" />
@@ -165,7 +165,7 @@ export default function SupplierDetailPage() {
           ) : (
             <Table>
               <TableHead>
-                <TableRow sx={{ bgcolor: "#f8fafc" }}>
+                <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
                   <TableCell sx={{ fontWeight: 700 }}>Period</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Quality</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Delivery</TableCell>
@@ -182,7 +182,7 @@ export default function SupplierDetailPage() {
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                           <LinearProgress variant="determinate" value={score}
                             sx={{ width: 60, height: 6, borderRadius: 3,
-                              "& .MuiLinearProgress-bar": { bgcolor: score >= 80 ? "#10B981" : score >= 60 ? "#F59E0B" : "#EF4444" } }} />
+                              "& .MuiLinearProgress-bar": { bgcolor: score >= 80 ? "var(--q-em)" : score >= 60 ? "var(--q-amber)" : "var(--q-red)" } }} />
                           <Typography variant="caption">{score}%</Typography>
                         </Box>
                       </TableCell>

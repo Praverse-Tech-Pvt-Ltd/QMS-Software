@@ -89,12 +89,12 @@ export default function AIRemarkField({
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <AutoAwesomeIcon sx={{ color: "#667eea", fontSize: 18 }} />
-          <Typography variant="body2" fontWeight={600} color="#667eea">
+          <AutoAwesomeIcon sx={{ color: "var(--q-em)", fontSize: 18 }} />
+          <Typography variant="body2" fontWeight={600} color="var(--q-em)">
             AI-Drafted Remark
           </Typography>
           {aiLoaded && (
-            <Chip label="AI Generated" size="small" sx={{ height: 18, bgcolor: "#EEF2FF", color: "#667eea", fontSize: "0.65rem" }} />
+            <Chip label="AI Generated" size="small" sx={{ height: 18, bgcolor: "var(--q-em-soft)", color: "var(--q-em)", fontSize: "0.65rem" }} />
           )}
         </Box>
         <Button
@@ -102,7 +102,7 @@ export default function AIRemarkField({
           startIcon={<RefreshIcon />}
           onClick={fetchRemark}
           disabled={loading}
-          sx={{ color: "#667eea", fontSize: "0.75rem" }}
+          sx={{ color: "var(--q-em)", fontSize: "0.75rem" }}
         >
           Regenerate
         </Button>
@@ -125,7 +125,7 @@ export default function AIRemarkField({
           onChange={(e) => handleRemarkChange(e.target.value)}
           placeholder="Your review remark will appear here. Edit as needed."
           sx={{
-            bgcolor: aiLoaded ? "#F5F3FF" : undefined,
+            bgcolor: aiLoaded ? "var(--q-em-soft)" : undefined,
             "& .MuiOutlinedInput-root": {
               fontFamily: "inherit",
               fontSize: "0.875rem",
@@ -136,13 +136,13 @@ export default function AIRemarkField({
 
       {citations.length > 0 && (
         <Box sx={{ mt: 1, display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-          <InfoOutlinedIcon sx={{ color: "#9CA3AF", fontSize: 14, mt: 0.3 }} />
+          <InfoOutlinedIcon sx={{ color: "var(--q-steel)", fontSize: 14, mt: 0.3 }} />
           {citations.map((c, i) => (
             <Chip
               key={i}
               label={c}
               size="small"
-              sx={{ height: 20, bgcolor: "#F0FDF4", color: "#065F46", fontSize: "0.65rem", border: "1px solid #6EE7B7" }}
+              sx={{ height: 20, bgcolor: "var(--q-em-soft)", color: "var(--q-em-l)", fontSize: "0.65rem", border: "1px solid var(--q-em)" }}
             />
           ))}
         </Box>
@@ -165,7 +165,7 @@ export default function AIRemarkField({
             checked={confirmed}
             onChange={(e) => handleConfirmChange(e.target.checked)}
             size="small"
-            sx={{ color: "#667eea", "&.Mui-checked": { color: "#667eea" } }}
+            sx={{ color: "var(--q-em)", "&.Mui-checked": { color: "var(--q-em)" } }}
           />
         }
         label={

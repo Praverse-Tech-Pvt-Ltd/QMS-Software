@@ -90,17 +90,17 @@ export default function TrainingCalendarView() {
                       sx={{
                         minHeight: 64,
                         borderRadius: 2,
-                        border: "1px solid #E9ECEF",
+                        border: "1px solid var(--q-edge)",
                         p: 0.75,
                         cursor: assignments.length ? "pointer" : "default",
-                        bgcolor: assignments.length ? "#EEF2FF" : "transparent",
-                        "&:hover": assignments.length ? { bgcolor: "#E0E7FF" } : {},
+                        bgcolor: assignments.length ? "var(--q-em-soft)" : "transparent",
+                        "&:hover": assignments.length ? { bgcolor: "var(--q-em-soft)" } : {},
                       }}
                     >
                       <Typography variant="caption" fontWeight={600}>{day}</Typography>
                       {assignments.length > 0 && (
                         <Chip label={assignments.length} size="small"
-                          sx={{ height: 18, fontSize: "0.65rem", bgcolor: "#667eea", color: "white", mt: 0.5 }} />
+                          sx={{ height: 18, fontSize: "0.65rem", bgcolor: "var(--q-em)", color: "white", mt: 0.5 }} />
                       )}
                     </Box>
                   );

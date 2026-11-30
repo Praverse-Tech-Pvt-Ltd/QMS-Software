@@ -1,16 +1,6 @@
 import React, { useCallback, useMemo } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  Box,
-  Typography,
-  IconButton,
-  Grid,
-  Card,
-  CardContent,
-  alpha,
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, Box, Typography, IconButton, Grid, Card, CardContent } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 import CloseIcon from "@mui/icons-material/Close";
 import { useNavigate } from "react-router-dom";
 
@@ -122,7 +112,7 @@ const DocumentCard = React.memo(({
           variant="h6"
           sx={{
             fontWeight: 700,
-            color: "#1a1d21",
+            color: "var(--q-ink)",
             mb: 0.75,
             fontSize: "16px",
           }}
@@ -132,7 +122,7 @@ const DocumentCard = React.memo(({
         <Typography
           variant="body2"
           sx={{
-            color: "#64748b",
+            color: "var(--q-mute)",
             lineHeight: 1.5,
             fontSize: "13px",
           }}
@@ -159,35 +149,35 @@ function CreateDocumentModal({
       subtitle: "Create comprehensive SOP documentation",
       icon: <DescriptionOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/dms/new",
-      accentColor: "#667eea",
+      accentColor: "var(--q-em)",
     },
     {
       title: "Deviation Report",
       subtitle: "Document quality deviations and incidents",
       icon: <ReportProblemOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/deviations/new",
-      accentColor: "#ef4444",
+      accentColor: "var(--q-red)",
     },
     {
       title: "Training Record",
       subtitle: "Register employee training and certification",
       icon: <SchoolOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/training/new",
-      accentColor: "#10b981",
+      accentColor: "var(--q-em)",
     },
     {
       title: "CAPA",
       subtitle: "Initiate corrective and preventive action",
       icon: <FactCheckOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/capa/new",
-      accentColor: "#f59e0b",
+      accentColor: "var(--q-amber)",
     },
     {
       title: "Change Control",
       subtitle: "Request and manage process changes",
       icon: <ChangeCircleOutlinedIcon sx={{ fontSize: 26 }} />,
       route: "/change-control/new",
-      accentColor: "#8b5cf6",
+      accentColor: "var(--q-em)",
     },
   ], []);
 
@@ -242,7 +232,7 @@ function CreateDocumentModal({
             variant="h5"
             sx={{
               fontWeight: 700,
-              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+              background: "linear-gradient(135deg, var(--q-em) 0%, var(--q-em-d) 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               mb: 0.5,
@@ -250,7 +240,7 @@ function CreateDocumentModal({
           >
             Create New Record
           </Typography>
-          <Typography variant="body2" sx={{ color: "#64748b" }}>
+          <Typography variant="body2" sx={{ color: "var(--q-mute)" }}>
             Select a document type to begin
           </Typography>
         </Box>
@@ -258,11 +248,11 @@ function CreateDocumentModal({
           onClick={onClose}
           size="small"
           sx={{
-            color: "#64748b",
+            color: "var(--q-mute)",
             transition: "all 0.2s ease",
             "&:hover": {
               bgcolor: "rgba(102, 126, 234, 0.1)",
-              color: "#667eea",
+              color: "var(--q-em)",
               transform: "rotate(90deg)",
             },
           }}

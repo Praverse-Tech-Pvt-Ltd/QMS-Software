@@ -38,30 +38,30 @@ export default function SPCChart() {
       {
         label: METRICS.find((m) => m.value === metric)?.label,
         data: data.values,
-        borderColor: "#667eea",
-        backgroundColor: data.values.map((v) => (v > data.ucl || v < data.lcl ? "#EF4444" : "#667eea")),
-        pointBackgroundColor: data.values.map((v) => (v > data.ucl || v < data.lcl ? "#EF4444" : "#667eea")),
+        borderColor: "var(--q-em)",
+        backgroundColor: data.values.map((v) => (v > data.ucl || v < data.lcl ? "var(--q-red)" : "var(--q-em)")),
+        pointBackgroundColor: data.values.map((v) => (v > data.ucl || v < data.lcl ? "var(--q-red)" : "var(--q-em)")),
         pointRadius: 4,
         tension: 0.2,
       },
       {
         label: "Mean",
         data: data.dates.map(() => data.mean),
-        borderColor: "#10B981",
+        borderColor: "var(--q-em)",
         borderDash: [6, 4],
         pointRadius: 0,
       },
       {
         label: "UCL",
         data: data.dates.map(() => data.ucl),
-        borderColor: "#EF4444",
+        borderColor: "var(--q-red)",
         borderDash: [6, 4],
         pointRadius: 0,
       },
       {
         label: "LCL",
         data: data.dates.map(() => data.lcl),
-        borderColor: "#EF4444",
+        borderColor: "var(--q-red)",
         borderDash: [6, 4],
         pointRadius: 0,
       },
@@ -86,10 +86,10 @@ export default function SPCChart() {
         <>
           <Grid container spacing={2} sx={{ mb: 3 }}>
             {[
-              { label: "Mean", value: data.mean, color: "#10B981" },
-              { label: "UCL", value: data.ucl, color: "#EF4444" },
-              { label: "LCL", value: data.lcl, color: "#EF4444" },
-              { label: "Out-of-Control Points", value: outOfControlCount, color: outOfControlCount > 0 ? "#EF4444" : "#667eea" },
+              { label: "Mean", value: data.mean, color: "var(--q-em)" },
+              { label: "UCL", value: data.ucl, color: "var(--q-red)" },
+              { label: "LCL", value: data.lcl, color: "var(--q-red)" },
+              { label: "Out-of-Control Points", value: outOfControlCount, color: outOfControlCount > 0 ? "var(--q-red)" : "var(--q-em)" },
             ].map((k) => (
               <Grid size={{ xs: 6, sm: 3 }} key={k.label}>
                 <Card sx={{ borderRadius: 2, border: `1px solid ${k.color}20`, textAlign: "center" }}>

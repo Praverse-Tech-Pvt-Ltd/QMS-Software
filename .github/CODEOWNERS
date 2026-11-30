@@ -1,0 +1,16 @@
+# Part 2 ownership (see docs/BACKEND_BUILD_GUIDE_PART2.pdf, section 3).
+# GitHub asks the listed owner to approve any PR that touches these paths.
+# The last matching pattern wins, so the broad rule comes first.
+
+# Hetal: everything else
+*                                      @Patilhetal
+
+# Pratham: AI implementation, evaluation, prompts, pharma content packs, the data pipeline
+/backend/shared/ai/                    @coutprat
+/backend/knowledge/content/            @coutprat
+/tools/corpus/                         @coutprat
+/docs/AI_*.md                          @coutprat
+
+# Joint: the three contracts. Both must approve (put both owners on the same line).
+/backend/shared/ai/seams.py            @coutprat @Patilhetal
+/docs/contracts/                       @coutprat @Patilhetal

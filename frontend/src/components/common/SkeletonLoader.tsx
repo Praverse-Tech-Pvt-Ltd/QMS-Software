@@ -37,7 +37,7 @@ export function CardSkeleton() {
       sx={{
         p: 3,
         borderRadius: 3,
-        border: "1px solid #E9ECEF",
+        border: "1px solid var(--q-edge)",
       }}
     >
       <Skeleton variant="text" width="60%" height={24} sx={{ mb: 2 }} />
@@ -55,7 +55,7 @@ export function KpiCardSkeleton() {
       sx={{
         p: 3,
         borderRadius: 3,
-        border: "1px solid #E9ECEF",
+        border: "1px solid var(--q-edge)",
       }}
     >
       <Skeleton variant="text" width="50%" height={16} sx={{ mb: 2 }} />

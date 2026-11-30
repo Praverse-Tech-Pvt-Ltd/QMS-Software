@@ -1,4 +1,5 @@
-import { Box, Button, Stack, alpha } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 import PageHeader from "../../components/common/PageHeader";
 import TrainingMatrixBuilder from "../../components/training/TrainingMatrixBuilder";
 import RetrainingImpactModal from "../../components/training/RetrainingImpactModal";
@@ -61,7 +62,7 @@ export default function TrainingMatrixPage() {
             sx={{
               borderRadius: 2,
               fontWeight: 700,
-              bgcolor: alpha("#ed6c02", 0.05),
+              bgcolor: alpha("var(--q-amber)", 0.05),
             }}
           >
             Retraining Impact Analysis

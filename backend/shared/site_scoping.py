@@ -22,3 +22,16 @@ class SiteScopedQuerysetMixin:
             return qs.filter(site_id=site_param)
 
         return qs
+
+
+def require_site(user):
+    """
+    The site a new regulated record will belong to: always the logged-in user's own (golden rule 6).
+    A user with no site would create records no site user can ever see, so creating is refused.
+    """
+    from rest_framework.exceptions import ValidationError
+    site = getattr(user, 'site', None)
+    if site is None:
+        raise ValidationError({'site': ['Your account has no site assigned, so you cannot create site records. '
+                                        'Ask an administrator to assign your site.']})
+    return site

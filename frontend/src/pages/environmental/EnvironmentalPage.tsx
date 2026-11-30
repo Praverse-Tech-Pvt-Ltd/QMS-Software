@@ -27,9 +27,9 @@ const MONITORING_TYPES = [
 ];
 
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  normal: { bg: "#D1FAE5", color: "#065F46" },
-  alert: { bg: "#FEF3C7", color: "#92400E" },
-  action: { bg: "#FEE2E2", color: "#991B1B" },
+  normal: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  alert: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  action: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
 };
 
 const PLAN_COLUMNS: ColumnDef<EMSamplingPlan>[] = [
@@ -128,21 +128,21 @@ export default function EnvironmentalPage() {
       {
         label: "Result",
         data: trend.values,
-        borderColor: "#667eea",
-        backgroundColor: "#667eea",
+        borderColor: "var(--q-em)",
+        backgroundColor: "var(--q-em)",
         tension: 0.2,
       },
       {
         label: "Alert Limit",
         data: trend.dates.map(() => trend.alert_limit),
-        borderColor: "#F59E0B",
+        borderColor: "var(--q-amber)",
         borderDash: [6, 4],
         pointRadius: 0,
       },
       {
         label: "Action Limit",
         data: trend.dates.map(() => trend.action_limit),
-        borderColor: "#EF4444",
+        borderColor: "var(--q-red)",
         borderDash: [6, 4],
         pointRadius: 0,
       },
@@ -155,19 +155,19 @@ export default function EnvironmentalPage() {
         <Typography variant="h5" fontWeight={700}>Environmental Monitoring</Typography>
         {tab === 0 && (
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setPlanDialogOpen(true)}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             New Sampling Plan
           </Button>
         )}
         {tab === 1 && (
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setResultDialogOpen(true)}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             Record Result
           </Button>
         )}
       </Box>
 
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #E9ECEF" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Sampling Plans" />
         <Tab label="Results" />
         <Tab label="Trend Charts" />
@@ -226,7 +226,7 @@ export default function EnvironmentalPage() {
           <Button onClick={() => setPlanDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleCreatePlan}
             disabled={!planForm.area.trim() || !planForm.action_limit || !planForm.alert_limit}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             Create
           </Button>
         </DialogActions>
@@ -248,7 +248,7 @@ export default function EnvironmentalPage() {
           <Button onClick={() => setResultDialogOpen(false)}>Cancel</Button>
           <Button variant="contained" onClick={handleCreateResult}
             disabled={!resultForm.sampling_plan || !resultForm.result_value}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             Record
           </Button>
         </DialogActions>

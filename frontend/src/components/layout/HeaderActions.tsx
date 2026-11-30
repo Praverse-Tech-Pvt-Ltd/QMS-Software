@@ -14,7 +14,8 @@ import { permissionService, type UserRole } from "../../services/permission.serv
 import { authService } from "../../services/auth.service";
 import CreateDocumentModal from "../common/CreateDocumentModal";
 import UserProfileCard from "../common/UserProfileCard";
-import { color, transition } from "../../theme/tokens";
+import DarkModeToggle from "../common/DarkModeToggle";
+import { chamfer, color, transition } from "../../theme/tokens";
 
 const ROLES = ["Admin", "QA", "QC", "Production", "Warehouse", "Viewer"] as const;
 
@@ -63,6 +64,7 @@ function HeaderActions({ menuButton }: { menuButton?: ReactNode }) {
         gap: 1,
         borderBottom: `1px solid ${color.border}`,
         bgcolor: color.surface,
+        backgroundImage: "linear-gradient(180deg, var(--q-hdr-from), var(--q-hdr-to))",
         position: "sticky",
         top: 0,
         zIndex: 1100,
@@ -162,6 +164,8 @@ function HeaderActions({ menuButton }: { menuButton?: ReactNode }) {
           </Select>
         </Box>
 
+        <DarkModeToggle />
+
         <Tooltip title="Notifications">
           <IconButton aria-label="Notifications" onClick={(e) => setNotifyAnchorEl(e.currentTarget)} sx={notifyOpen ? { bgcolor: color.accentSoft, color: color.accent } : undefined}>
             <Badge variant="dot" color="error" overlap="circular">
@@ -200,7 +204,19 @@ function HeaderActions({ menuButton }: { menuButton?: ReactNode }) {
             "&:hover": { bgcolor: color.canvas, borderColor: color.border },
           }}
         >
-          <Avatar sx={{ width: 28, height: 28, bgcolor: color.accentSoft, color: color.accent, fontSize: "0.75rem", fontWeight: 600 }}>
+          <Avatar
+            variant="square"
+            sx={{
+              width: 28,
+              height: 28,
+              bgcolor: "var(--q-slab2)",
+              color: color.ink,
+              fontSize: "0.6875rem",
+              fontWeight: 600,
+              clipPath: chamfer(6),
+              borderRadius: 0,
+            }}
+          >
             {initialsOf(displayName)}
           </Avatar>
           <Box sx={{ display: { xs: "none", lg: "block" }, textAlign: "left", minWidth: 0 }}>

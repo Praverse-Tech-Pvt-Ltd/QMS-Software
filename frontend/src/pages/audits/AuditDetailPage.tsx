@@ -27,10 +27,10 @@ const STATUS_LABELS: Record<string, string> = {
   closed: "Closed",
 };
 const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  planned: { bg: "#EEF2FF", color: "#667eea" },
-  in_progress: { bg: "#FEF3C7", color: "#92400E" },
-  completed: { bg: "#D1FAE5", color: "#065F46" },
-  closed: { bg: "#F3F4F6", color: "#374151" },
+  planned: { bg: "var(--q-em-soft)", color: "var(--q-em)" },
+  in_progress: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  completed: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  closed: { bg: "var(--q-slab2)", color: "var(--q-ink)" },
 };
 function buildSteps(record: AuditRecord): WorkflowStep[] {
   const currentIdx = STATUS_ORDER.indexOf(record.status);
@@ -102,7 +102,7 @@ function AddFindingDialog({ open, auditId, onClose, onAdded }: AddFindingDialogP
       <DialogActions>
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="contained" onClick={handleSubmit} disabled={loading || !form.description}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           {loading ? <CircularProgress size={18} /> : "Add Finding"}
         </Button>
       </DialogActions>
@@ -183,7 +183,7 @@ export default function AuditDetailPage() {
   if (error) return <Alert severity="error" sx={{ m: 3 }}>{error}</Alert>;
   if (!record) return null;
 
-  const statusStyle = STATUS_COLORS[record.status] || { bg: "#F3F4F6", color: "#374151" };
+  const statusStyle = STATUS_COLORS[record.status] || { bg: "var(--q-slab2)", color: "var(--q-ink)" };
 
   const nextActions: Record<string, string> = {
     planned: "in_progress",
@@ -229,7 +229,7 @@ export default function AuditDetailPage() {
             variant="contained"
             onClick={() => handleTransition(nextAction)}
             disabled={transitioning}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}
           >
             {transitioning ? <CircularProgress size={18} /> : nextLabel[nextAction] || nextAction}
           </Button>
@@ -239,10 +239,10 @@ export default function AuditDetailPage() {
       {/* KPI strip */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {[
-          { label: "Total Findings", value: findings.length, color: "#667eea" },
-          { label: "Critical", value: criticalCount, color: "#EF4444" },
-          { label: "Open", value: openCount, color: "#F59E0B" },
-          { label: "Type", value: record.audit_type, color: "#10B981" },
+          { label: "Total Findings", value: findings.length, color: "var(--q-em)" },
+          { label: "Critical", value: criticalCount, color: "var(--q-red)" },
+          { label: "Open", value: openCount, color: "var(--q-amber)" },
+          { label: "Type", value: record.audit_type, color: "var(--q-em)" },
         ].map((k) => (
           <Grid size={{ xs: 6, sm: 3 }} key={k.label}>
             <Card sx={{ borderRadius: 2, border: `1px solid ${k.color}20` }}>
@@ -256,7 +256,7 @@ export default function AuditDetailPage() {
       </Grid>
 
       {/* Tabs */}
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid #e2e8f0" }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid var(--q-edge)" }}>
         <Tab label="Summary" />
         <Tab label={`Findings (${findings.length})`} />
         <Tab label="Workflow" />
@@ -305,7 +305,7 @@ export default function AuditDetailPage() {
           <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 2 }}>
             <Button variant="contained" startIcon={<AddIcon />}
               onClick={() => setAddFindingOpen(true)}
-              sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+              sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
               Add Finding
             </Button>
           </Box>
@@ -315,7 +315,7 @@ export default function AuditDetailPage() {
             <Card sx={{ borderRadius: 3 }}>
               <Table>
                 <TableHead>
-                  <TableRow sx={{ bgcolor: "#f8fafc" }}>
+                  <TableRow sx={{ bgcolor: "var(--q-slab)" }}>
                     <TableCell sx={{ fontWeight: 700 }}>#</TableCell>
                     <TableCell sx={{ fontWeight: 700 }}>Severity</TableCell>
                     <TableCell sx={{ fontWeight: 700 }}>Description</TableCell>
@@ -347,7 +347,7 @@ export default function AuditDetailPage() {
                           {f.linked_capa ? (
                             <Chip label={`CAPA #${f.linked_capa}`} size="small"
                               icon={<AssignmentIcon sx={{ fontSize: 14 }} />}
-                              sx={{ bgcolor: "#D1FAE5", color: "#065F46" }} />
+                              sx={{ bgcolor: "var(--q-em-soft)", color: "var(--q-em-l)" }} />
                           ) : (
                             <Typography variant="caption" color="text.secondary">—</Typography>
                           )}

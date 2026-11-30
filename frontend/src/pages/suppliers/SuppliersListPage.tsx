@@ -6,10 +6,10 @@ import ModuleTable, { type ColumnDef } from "../../components/common/ModuleTable
 import { suppliersService, type SupplierRecord } from "../../services/suppliers.service";
 
 const EXPIRY_COLORS: Record<string, { bg: string; color: string }> = {
-  valid: { bg: "#D1FAE5", color: "#065F46" },
-  expiring_soon: { bg: "#FEF3C7", color: "#92400E" },
-  expired: { bg: "#FEE2E2", color: "#991B1B" },
-  not_qualified: { bg: "#F3F4F6", color: "#374151" },
+  valid: { bg: "var(--q-em-soft)", color: "var(--q-em-l)" },
+  expiring_soon: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  expired: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
+  not_qualified: { bg: "var(--q-slab2)", color: "var(--q-ink)" },
 };
 
 const COLUMNS: ColumnDef<SupplierRecord>[] = [
@@ -50,7 +50,7 @@ export default function SuppliersListPage() {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h5" fontWeight={700}>Supplier Management</Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => navigate("/suppliers/new")}
-          sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+          sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
           Add Supplier
         </Button>
       </Box>

@@ -27,27 +27,27 @@ export interface OOSStats {
 
 export const oosService = {
   async list(params?: Record<string, string>): Promise<OOSRecord[]> {
-    const response = await api.get<OOSRecord[]>("/oos/", { params });
+    const response = await api.get<OOSRecord[]>("/v1/oos/", { params });
     return response.data;
   },
 
   async getById(id: string): Promise<OOSRecord> {
-    const response = await api.get<OOSRecord>(`/oos/${id}/`);
+    const response = await api.get<OOSRecord>(`/v1/oos/${id}/`);
     return response.data;
   },
 
   async create(data: Partial<OOSRecord>): Promise<OOSRecord> {
-    const response = await api.post<OOSRecord>("/oos/", data);
+    const response = await api.post<OOSRecord>("/v1/oos/", data);
     return response.data;
   },
 
   async transition(id: string, action: string, data?: Record<string, unknown>) {
-    const response = await api.post(`/oos/${id}/transition/`, { action, ...data });
+    const response = await api.post(`/v1/oos/${id}/transition/`, { action, ...data });
     return response.data;
   },
 
   async getStats(): Promise<OOSStats> {
-    const response = await api.get<OOSStats>("/oos/stats/");
+    const response = await api.get<OOSStats>("/v1/oos/stats/");
     return response.data;
   },
 };

@@ -38,8 +38,8 @@ export default function FiltersBar({
         p: 2.5,
         mb: 3,
         borderRadius: 3,
-        border: "1px solid #E9ECEF",
-        bgcolor: "#FFFFFF",
+        border: "1px solid var(--q-edge)",
+        bgcolor: "var(--q-surface)",
       }}
     >
       <Box
@@ -60,19 +60,19 @@ export default function FiltersBar({
             minWidth: 280,
             flex: 1,
             "& .MuiOutlinedInput-root": {
-              bgcolor: "#FAFBFC",
+              bgcolor: "var(--q-slab)",
               "&:hover": {
-                bgcolor: "#F7F8FA",
+                bgcolor: "var(--q-slab)",
               },
               "&.Mui-focused": {
-                bgcolor: "#FFFFFF",
+                bgcolor: "var(--q-surface)",
               },
             },
           }}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchOutlinedIcon sx={{ color: "#858D96", fontSize: 20 }} />
+                <SearchOutlinedIcon sx={{ color: "var(--q-steel)", fontSize: 20 }} />
               </InputAdornment>
             ),
           }}
@@ -88,9 +88,9 @@ export default function FiltersBar({
               onChange({ ...filters, status: e.target.value as any })
             }
             sx={{
-              bgcolor: "#FAFBFC",
+              bgcolor: "var(--q-slab)",
               "&:hover": {
-                bgcolor: "#F7F8FA",
+                bgcolor: "var(--q-slab)",
               },
             }}
           >
@@ -113,9 +113,9 @@ export default function FiltersBar({
               onChange({ ...filters, department: e.target.value as any })
             }
             sx={{
-              bgcolor: "#FAFBFC",
+              bgcolor: "var(--q-slab)",
               "&:hover": {
-                bgcolor: "#F7F8FA",
+                bgcolor: "var(--q-slab)",
               },
             }}
           >
@@ -136,10 +136,10 @@ export default function FiltersBar({
             startIcon={<FilterListOutlinedIcon />}
             onClick={onClear}
             sx={{
-              color: "#858D96",
+              color: "var(--q-steel)",
               "&:hover": {
-                color: "#6366F1",
-                bgcolor: "#F3F4F6",
+                color: "var(--q-em)",
+                bgcolor: "var(--q-slab2)",
               },
             }}
           >

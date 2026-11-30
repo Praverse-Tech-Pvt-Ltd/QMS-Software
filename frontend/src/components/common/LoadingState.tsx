@@ -28,12 +28,12 @@ export default function LoadingState({
         gap: 2,
       }}
     >
-      <CircularProgress size={48} thickness={3.5} sx={{ color: "#6366F1" }} />
+      <CircularProgress size={48} thickness={3.5} sx={{ color: "var(--q-em)" }} />
       <Typography
         variant="body1"
         sx={{
           fontWeight: 500,
-          color: "#5C6370",
+          color: "var(--q-mute)",
         }}
       >
         {message}

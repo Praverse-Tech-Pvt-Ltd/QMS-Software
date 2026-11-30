@@ -27,7 +27,7 @@ export default function SystemDefaults() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <SettingsIcon sx={{ fontSize: 32, color: "#6366f1" }} />
+        <SettingsIcon sx={{ fontSize: 32, color: "var(--q-em)" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             System Defaults & Rules
@@ -96,11 +96,11 @@ export default function SystemDefaults() {
       </Grid>
 
       {canEdit && (
-        <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 3, borderTop: "1px solid #e2e8f0", mt: 3 }}>
+        <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 3, borderTop: "1px solid var(--q-edge)", mt: 3 }}>
           <Button
             variant="contained"
             startIcon={<SaveIcon />}
-            sx={{ bgcolor: "#6366f1", "&:hover": { bgcolor: "#4f46e5" } }}
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em)" } }}
           >
             Save Defaults
           </Button>

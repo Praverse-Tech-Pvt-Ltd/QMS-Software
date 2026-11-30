@@ -1,0 +1,38 @@
+To:      hetal.patil@praversetech.com
+From:    pratham@praversetech.com
+Subject: NexGen QMS - Backend Build Guide Part 2 (work split: you + me) - please read before Monday
+Attach:  BACKEND_BUILD_GUIDE_PART2.pdf   (D:\qms\docs\BACKEND_BUILD_GUIDE_PART2.pdf)
+
+Hi Hetal,
+
+Attached is Part 2 of the Backend Build Guide (18 pages). It continues straight from Part 1 and splits the work between us, with a 6-week plan (Mon 30 Nov 2026 to Fri 8 Jan 2027). It is tight on purpose: one work package a week, each with its screens, and Claude writing much of the code on both sides.
+
+THE SPLIT IN ONE PARAGRAPH
+- I own: all the FDA data (the purchased corpus and my existing iPharma AI database stay on my machine; you only ever get a clean versioned bundle), every AI/ML component, and the pharma knowledge (CFR catalogue, readiness weights, question trees, trigger rules, checklists), which Ashwani sir reviews.
+- You own: everything else. That is all backend apps, the whole frontend, CI, docs, deployment and pilot hardening.
+- We meet at three written contracts: (1) the FDA data bundle, (2) the knowledge content packs, (3) seams.py (the AI function signatures). Neither of us edits the other's folders. A contract changes only by a PR that both of us approve.
+
+WHAT I NEED YOU TO DO, IN ORDER
+1. Read sections 1-4 first (about 15 minutes). They cover what changes from Part 1, who owns what, which folders are whose, and where the repo stands today.
+2. Read section 8 (your plan) and section 9 (timeline) closely. Then read section 10 (the three contracts), which is the part we must agree on.
+3. Week 1 (30 Nov - 4 Dec): do H0 hardening (about 2 days), then WP3, to be merged by Fri 4 Dec. Note that WP3 is NOT built yet. The repo has only FDA483Observation and SOPChunk, with no importer and no coverage tables. Please build the import_483_corpus command (it validates schema and checksums, is idempotent, and can roll back by version), plus the coverage tables and the API.
+4. I will send you a small sample bundle (about 200 documents) on Wed 2 Dec so you can test the importer against real data. Until then, build against the schema in section 10. Note that `cfr_refs` can be empty and `system` can be null ("unclassified") in the bundle; the importer must accept both and never invent a value.
+5. Please do not call any AI directly. Use only the five seams in seams.py. AI only suggests; the server decides who, and everything is soft-delete, history and e-sign, as in Part 1's golden rules.
+6. Anything that comes from knowledge packs must show as "draft - pending expert review" until the pack status is approved. Please build that label into the API (review_status) and the UI.
+7. Use the Part 1 working method: one branch and one PR per work package, with the "Done when" box in the document as the checklist.
+
+PLEASE FLAG TO ME BEFORE MONDAY
+- Capacity. Your lane is the critical path (one work package a week, no slack). My recommendation is to park WP9 and add no new scope. Please also review my PRs within 24 hours, as I will yours. We check the pace on Fri 11 Dec; if WP3 and WP5 have not merged by then we cut or slide scope. Weeks 4 and 5 contain Christmas and New Year, so tell me which days you will not be working.
+- Anything in the plan you think is unrealistic. All dates are proposals and I would rather change them now than miss them later.
+- Whether you need extra frontend help.
+
+DECISIONS WE TAKE ON MONDAY (section 13, eight items)
+WP9 in or parked; cloud vs on-prem and which model provider and budget; Ashwani sir's availability; US-only for v1; device 483s default off; licence terms for the corpus and the client-supplied tables; who may read the AI logs; extra frontend help.
+
+PR #9 (Obsidian dark + cream light UI) is open and I will merge it this week. Please rebase your frontend branches on it after that.
+
+Let's go through everything on Monday. Message me before then if anything is unclear.
+
+Thanks,
+Pratham
+Praverse Tech Pvt. Ltd.

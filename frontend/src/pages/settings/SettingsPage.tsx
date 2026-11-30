@@ -69,10 +69,10 @@ export default function SettingsPage() {
     <Box>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 900, color: "#0f172a" }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, color: "var(--q-ink)" }}>
             System Settings
           </Typography>
-          <Typography variant="body2" sx={{ color: "#64748b", mt: 0.5 }}>
+          <Typography variant="body2" sx={{ color: "var(--q-mute)", mt: 0.5 }}>
             Manage organization parameters and regulatory compliance
           </Typography>
         </Box>
@@ -88,11 +88,11 @@ export default function SettingsPage() {
         elevation={0}
         sx={{
           borderRadius: 4,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--q-edge)",
           overflow: "hidden",
         }}
       >
-        <Box sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "#f8fafc" }}>
+        <Box sx={{ borderBottom: 1, borderColor: "divider", bgcolor: "var(--q-slab)" }}>
           <Tabs
             value={activeTab}
             onChange={(_, newValue) => setActiveTab(newValue)}

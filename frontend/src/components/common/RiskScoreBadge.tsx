@@ -3,10 +3,10 @@ import { Chip } from "@mui/material";
 type RiskLevel = "Low" | "Medium" | "High" | "Critical";
 
 const STYLES: Record<RiskLevel, { bgcolor: string; color: string; border: string }> = {
-  Low: { bgcolor: "#D1FAE5", color: "#065F46", border: "#6EE7B7" },
-  Medium: { bgcolor: "#FEF3C7", color: "#B45309", border: "#FCD34D" },
-  High: { bgcolor: "#FFEDD5", color: "#9A3412", border: "#FCA5A5" },
-  Critical: { bgcolor: "#FEE2E2", color: "#991B1B", border: "#F87171" },
+  Low: { bgcolor: "var(--q-em-soft)", color: "var(--q-em-l)", border: "var(--q-em)" },
+  Medium: { bgcolor: "var(--q-amber-soft)", color: "var(--q-amber)", border: "var(--q-amber-soft)" },
+  High: { bgcolor: "var(--q-amber-soft)", color: "var(--q-amber)", border: "var(--q-red-soft)" },
+  Critical: { bgcolor: "var(--q-red-soft)", color: "var(--q-red)", border: "var(--q-red)" },
 };
 
 interface RiskScoreBadgeProps {

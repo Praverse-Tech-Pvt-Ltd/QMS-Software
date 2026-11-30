@@ -9,9 +9,9 @@ import { recallService, type RecallRecord } from "../../services/recall.service"
 import ESignatureDialog from "../../components/common/ESignatureDialog";
 
 const CLASS_COLORS: Record<string, { bg: string; color: string }> = {
-  I: { bg: "#FEE2E2", color: "#991B1B" },
-  II: { bg: "#FEF3C7", color: "#92400E" },
-  III: { bg: "#F3F4F6", color: "#374151" },
+  I: { bg: "var(--q-red-soft)", color: "var(--q-red)" },
+  II: { bg: "var(--q-amber-soft)", color: "var(--q-amber)" },
+  III: { bg: "var(--q-slab2)", color: "var(--q-ink)" },
 };
 
 const NEXT_ACTIONS: Record<string, string[]> = {
@@ -86,8 +86,8 @@ export default function RecallDetailPage() {
         {available.map((action) => (
           <Button key={action} variant="contained" onClick={() => handleTransition(action)}
             sx={action === "closed" || action === "active"
-              ? { bgcolor: "#EF4444", "&:hover": { bgcolor: "#DC2626" } }
-              : { bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}>
+              ? { bgcolor: "var(--q-red)", "&:hover": { bgcolor: "var(--q-red)" } }
+              : { bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}>
             {action.charAt(0).toUpperCase() + action.slice(1)}
           </Button>
         ))}
@@ -114,12 +114,12 @@ export default function RecallDetailPage() {
               {record.linked_complaint_number && (
                 <Chip label={`Complaint: ${record.linked_complaint_number}`} size="small"
                   onClick={() => navigate(`/complaints/${record.linked_complaint}`)}
-                  sx={{ bgcolor: "#EEF2FF", color: "#667eea", cursor: "pointer" }} />
+                  sx={{ bgcolor: "var(--q-em-soft)", color: "var(--q-em)", cursor: "pointer" }} />
               )}
               {record.linked_nc_number && (
                 <Chip label={`NC: ${record.linked_nc_number}`} size="small"
                   onClick={() => navigate(`/nonconformance/${record.linked_nc}`)}
-                  sx={{ bgcolor: "#EEF2FF", color: "#667eea", cursor: "pointer" }} />
+                  sx={{ bgcolor: "var(--q-em-soft)", color: "var(--q-em)", cursor: "pointer" }} />
               )}
               {!record.linked_complaint_number && !record.linked_nc_number && (
                 <Typography variant="body2" color="text.secondary">None</Typography>

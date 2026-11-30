@@ -139,10 +139,10 @@ export default function WorkflowActionsPanel({
   };
 
   return (
-    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: "1px solid #e2e8f0" }}>
+    <Paper elevation={0} sx={{ p: 2.5, borderRadius: 3, border: "1px solid var(--q-edge)" }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
         <Typography variant="h6" fontWeight={800}>Workflow Actions</Typography>
-        <Chip label={meta.status} size="small" sx={{ fontWeight: 700, bgcolor: '#f1f5f9' }} />
+        <Chip label={meta.status} size="small" sx={{ fontWeight: 700, bgcolor: 'var(--q-slab2)' }} />
       </Box>
 
       <Divider sx={{ mb: 2 }} />
@@ -185,7 +185,7 @@ export default function WorkflowActionsPanel({
       <Typography variant="subtitle2" fontWeight={800} color="text.secondary" mb={1}>History</Typography>
       <Stack spacing={1}>
         {meta.approvalsLog?.slice(0, 3).map((log: any, i: number) => (
-          <Box key={i} sx={{ p: 1.5, borderRadius: 2, bgcolor: "#f8fafc", border: '1px solid #e2e8f0' }}>
+          <Box key={i} sx={{ p: 1.5, borderRadius: 2, bgcolor: "var(--q-slab)", border: '1px solid var(--q-edge)' }}>
             <Typography variant="body2" fontWeight={700}>{log.action}</Typography>
             <Typography variant="caption" display="block">
               {log.user} ({log.role}) • {new Date(log.timestamp).toLocaleDateString()}

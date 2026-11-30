@@ -50,8 +50,8 @@ export default function ImpactAssessmentPanel({
       sx={{
         p: 3,
         borderRadius: 4,
-        border: "1px solid #e2e8f0",
-        bgcolor: readOnly ? "#f8fafc" : "white",
+        border: "1px solid var(--q-edge)",
+        bgcolor: readOnly ? "var(--q-slab)" : "white",
       }}
     >
       <Box
@@ -89,8 +89,8 @@ export default function ImpactAssessmentPanel({
                 py: 0.5,
                 borderRadius: 2,
                 transition: "0.2s",
-                bgcolor: impact[area.key] ? "#eff6ff" : "transparent",
-                borderColor: impact[area.key] ? "#3b82f6" : "#e2e8f0",
+                bgcolor: impact[area.key] ? "var(--q-info-soft)" : "transparent",
+                borderColor: impact[area.key] ? "var(--q-info)" : "var(--q-edge)",
               }}
             >
               <FormControlLabel

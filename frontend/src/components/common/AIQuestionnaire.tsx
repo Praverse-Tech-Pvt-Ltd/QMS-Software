@@ -87,9 +87,9 @@ export default function AIQuestionnaire({
 
   if (!started) {
     return (
-      <Card sx={{ border: "1px solid #E9ECEF", borderRadius: 3, bgcolor: "#FAFBFC" }}>
+      <Card sx={{ border: "1px solid var(--q-edge)", borderRadius: 3, bgcolor: "var(--q-slab)" }}>
         <CardContent sx={{ textAlign: "center", py: 3 }}>
-          <AutoAwesomeIcon sx={{ color: "#667eea", fontSize: 36, mb: 1 }} />
+          <AutoAwesomeIcon sx={{ color: "var(--q-em)", fontSize: 36, mb: 1 }} />
           <Typography variant="subtitle1" fontWeight={700} gutterBottom>
             AI-Guided Intake
           </Typography>
@@ -99,7 +99,7 @@ export default function AIQuestionnaire({
           <Button
             variant="contained"
             onClick={handleStart}
-            sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}
+            sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}
           >
             Start AI Questionnaire
           </Button>
@@ -114,8 +114,8 @@ export default function AIQuestionnaire({
   if (complete) {
     return (
       <Box sx={{ textAlign: "center", py: 2 }}>
-        <CheckIcon sx={{ color: "#10B981", fontSize: 36, mb: 1 }} />
-        <Typography variant="subtitle2" fontWeight={700} color="#10B981">
+        <CheckIcon sx={{ color: "var(--q-em)", fontSize: 36, mb: 1 }} />
+        <Typography variant="subtitle2" fontWeight={700} color="var(--q-em)">
           Questionnaire complete!
         </Typography>
         <Typography variant="body2" color="text.secondary">
@@ -126,11 +126,11 @@ export default function AIQuestionnaire({
   }
 
   return (
-    <Card sx={{ border: "1px solid #C7D2FE", borderRadius: 3, bgcolor: "#FAFBFC" }}>
+    <Card sx={{ border: "1px solid var(--q-em-soft)", borderRadius: 3, bgcolor: "var(--q-slab)" }}>
       <CardContent>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-          <AutoAwesomeIcon sx={{ color: "#667eea", fontSize: 18 }} />
-          <Typography variant="caption" fontWeight={700} color="#667eea">
+          <AutoAwesomeIcon sx={{ color: "var(--q-em)", fontSize: 18 }} />
+          <Typography variant="caption" fontWeight={700} color="var(--q-em)">
             AI Questionnaire — Question {questionCount + 1}
           </Typography>
         </Box>
@@ -149,7 +149,7 @@ export default function AIQuestionnaire({
                   <FormControlLabel
                     key={opt}
                     value={opt}
-                    control={<Radio size="small" sx={{ color: "#667eea", "&.Mui-checked": { color: "#667eea" } }} />}
+                    control={<Radio size="small" sx={{ color: "var(--q-em)", "&.Mui-checked": { color: "var(--q-em)" } }} />}
                     label={<Typography variant="body2">{opt}</Typography>}
                   />
                 ))}
@@ -178,7 +178,7 @@ export default function AIQuestionnaire({
                   step={1}
                   marks
                   valueLabelDisplay="on"
-                  sx={{ color: "#667eea" }}
+                  sx={{ color: "var(--q-em)" }}
                 />
                 <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                   <Typography variant="caption" color="text.secondary">Low ({currentQuestion.min})</Typography>
@@ -203,7 +203,7 @@ export default function AIQuestionnaire({
                 endIcon={<NavigateNextIcon />}
                 onClick={handleNext}
                 disabled={!currentAnswer}
-                sx={{ bgcolor: "#667eea", "&:hover": { bgcolor: "#5a6fd8" } }}
+                sx={{ bgcolor: "var(--q-em)", "&:hover": { bgcolor: "var(--q-em-l)" } }}
               >
                 Next
               </Button>

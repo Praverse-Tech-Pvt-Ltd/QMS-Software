@@ -50,10 +50,10 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, label, showPulse = true }: StatusBadgeProps) {
   const colors = {
-    online: "#10B981",
-    offline: "#858D96",
-    busy: "#DC2626",
-    away: "#F59E0B",
+    online: "var(--q-em)",
+    offline: "var(--q-steel)",
+    busy: "var(--q-red)",
+    away: "var(--q-amber)",
   };
 
   return (
@@ -143,7 +143,7 @@ export function CopyButton({ text, tooltip = "Copy to clipboard" }: CopyButtonPr
         }}
       >
         {copied ? (
-          <CheckIcon sx={{ fontSize: 18, color: "#10B981" }} />
+          <CheckIcon sx={{ fontSize: 18, color: "var(--q-em)" }} />
         ) : (
           <ContentCopyIcon sx={{ fontSize: 18 }} />
         )}

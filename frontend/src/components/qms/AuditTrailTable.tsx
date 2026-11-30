@@ -77,7 +77,7 @@ export default function AuditTrailTable({ rows }: { rows: AuditTrailEntry[] }) {
 
       <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
         <Table size="small">
-          <TableHead sx={{ bgcolor: "#f8fafc" }}>
+          <TableHead sx={{ bgcolor: "var(--q-slab)" }}>
             <TableRow>
               <TableCell sx={{ fontWeight: 700 }}>Timestamp</TableCell>
               <TableCell sx={{ fontWeight: 700 }}>User</TableCell>
@@ -110,8 +110,8 @@ export default function AuditTrailTable({ rows }: { rows: AuditTrailEntry[] }) {
                       size="small" 
                       sx={{ 
                         fontSize: '0.65rem', fontWeight: 800,
-                        bgcolor: r.actionType === 'STATUS_CHANGE' ? '#e0f2fe' : '#f1f5f9',
-                        color: r.actionType === 'STATUS_CHANGE' ? '#0369a1' : '#475569',
+                        bgcolor: r.actionType === 'STATUS_CHANGE' ? 'var(--q-info-soft)' : 'var(--q-slab2)',
+                        color: r.actionType === 'STATUS_CHANGE' ? 'var(--q-info)' : 'var(--q-slab2)',
                       }} 
                     />
                   </TableCell>

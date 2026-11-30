@@ -4,15 +4,19 @@ from .models import Sample, TestRequest, TestResult, Instrument, CalibrationReco
 
 class TestResultSerializer(serializers.ModelSerializer):
     pass_fail = serializers.CharField(read_only=True)
+    # Derived from the owning test request so a result row is self-describing.
+    parameter = serializers.CharField(source='test_request.test_name', read_only=True)
 
     class Meta:
         model = TestResult
         fields = [
-            'id', 'result_value', 'unit',
+            'id', 'test_request', 'parameter', 'result_value', 'unit',
             'specification_lower', 'specification_upper',
             'pass_fail', 'entered_by', 'entered_at',
         ]
-        read_only_fields = ['id', 'pass_fail', 'entered_at']
+        # entered_by is set server-side (request.user) by SampleViewSet.add_result;
+        # test_request comes from the URL/test_request_id, never the payload.
+        read_only_fields = ['id', 'test_request', 'pass_fail', 'entered_by', 'entered_at']
 
 
 class TestRequestSerializer(serializers.ModelSerializer):
@@ -42,6 +46,8 @@ class SampleSerializer(serializers.ModelSerializer):
             'created_at', 'updated_at', 'test_requests',
         ]
         read_only_fields = ['id', 'sample_number', 'created_at', 'updated_at']
+        # received_by defaults to the requesting user in SampleViewSet.perform_create.
+        extra_kwargs = {'received_by': {'required': False}}
 
 
 class CalibrationRecordSerializer(serializers.ModelSerializer):

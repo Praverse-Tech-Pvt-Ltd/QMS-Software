@@ -9,7 +9,7 @@ import { format, isBefore, parseISO, startOfDay } from "date-fns";
 import { useRole } from "../../app/providers/RoleProvider";
 import { permissionService, type ModuleKey } from "../../services/permission.service";
 import { fetchDashboardStats, fetchMyTasks } from "../../services/api";
-import { color } from "../../theme/tokens";
+import { color, fontDisplay, labelSx } from "../../theme/tokens";
 
 type Counts = { open: number; overdue: number };
 type Stats = {
@@ -73,11 +73,11 @@ function Metric({ label, value, overdue, onClick }: { label: string; value: numb
         "&:focus-visible": { outline: `2px solid ${color.accent}`, outlineOffset: -2 },
       }}
     >
-      <Typography variant="caption" component="span">
+      <Typography component="span" sx={labelSx}>
         {label}
       </Typography>
       <Box sx={{ display: "flex", alignItems: "baseline", gap: 1 }}>
-        <Typography component="span" sx={{ fontSize: "1.5rem", fontWeight: 600, color: color.ink, lineHeight: 1.2, fontVariantNumeric: "tabular-nums" }}>
+        <Typography component="span" sx={{ fontFamily: fontDisplay, fontSize: "1.5rem", fontWeight: 400, color: color.ink, lineHeight: 1.3, fontVariantNumeric: "tabular-nums" }}>
           {value}
         </Typography>
         {overdue !== undefined && (

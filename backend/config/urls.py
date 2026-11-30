@@ -18,10 +18,16 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from rest_framework.permissions import AllowAny
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from core.views import dashboard_stats, my_tasks
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # API docs (OpenAPI). Explicit paths go before the include() routes below.
+    path('api/schema/', SpectacularAPIView.as_view(permission_classes=[AllowAny]), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema', permission_classes=[AllowAny]), name='api-docs'),
 
     # Auth
     path('api/auth/', include('accounts.urls')),
@@ -64,6 +70,9 @@ urlpatterns = [
     path('api/v1/stability/', include('stability.urls')),
     path('api/v1/environmental/', include('environmental.urls')),
     path('api/v1/recall/', include('recall.urls')),
+
+    # WP2 AI governance
+    path('api/v1/aigov/', include('aigov.urls')),
 ]
 
 if settings.DEBUG:

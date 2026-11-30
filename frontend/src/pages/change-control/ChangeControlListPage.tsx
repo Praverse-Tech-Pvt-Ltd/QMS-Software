@@ -107,7 +107,7 @@ export default function ChangeControlListPage() {
         <Typography
           variant="body2"
           sx={{
-            color: "#4f46e5",
+            color: "var(--q-em)",
             fontWeight: 800,
             cursor: "pointer",
             fontSize: "0.85rem",
@@ -125,7 +125,7 @@ export default function ChangeControlListPage() {
         field: "department", 
         headerName: "DEPARTMENT",
         renderCell: (row) => (
-            <Typography variant="body2" sx={{ fontWeight: 500, color: "#475569" }}>
+            <Typography variant="body2" sx={{ fontWeight: 500, color: "var(--q-mute)" }}>
                 {row.department}
             </Typography>
         )
@@ -138,8 +138,8 @@ export default function ChangeControlListPage() {
           label={row.change_type}
           size="small"
           sx={{
-            bgcolor: row.change_type === 'EMERGENCY' ? '#fee2e2' : '#f1f5f9',
-            color: row.change_type === 'EMERGENCY' ? '#991b1b' : '#475569',
+            bgcolor: row.change_type === 'EMERGENCY' ? 'var(--q-red-soft)' : 'var(--q-slab2)',
+            color: row.change_type === 'EMERGENCY' ? 'var(--q-red)' : 'var(--q-slab2)',
             fontWeight: 700,
             fontSize: "0.7rem",
             borderRadius: 1,
@@ -170,14 +170,14 @@ export default function ChangeControlListPage() {
   if (error) return <Box sx={{ p: 5 }}><Alert severity="error">{error}</Alert></Box>;
 
   return (
-    <Box sx={{ p: 3, bgcolor: "#f8fafc", minHeight: "100vh" }}>
+    <Box sx={{ p: 3, bgcolor: "var(--q-slab)", minHeight: "100vh" }}>
       {/* Page Header */}
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" sx={{ mb: 4 }}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 900, color: "#0f172a", letterSpacing: "-0.02em" }}>
+          <Typography variant="h4" sx={{ fontWeight: 900, color: "var(--q-ink)", letterSpacing: "-0.02em" }}>
             Change Control Management
           </Typography>
-          <Typography variant="body2" sx={{ mt: 0.5, color: "#64748b", fontWeight: 500 }}>
+          <Typography variant="body2" sx={{ mt: 0.5, color: "var(--q-mute)", fontWeight: 500 }}>
             Formalized lifecycle management for GxP-critical modifications
           </Typography>
         </Box>
@@ -186,14 +186,14 @@ export default function ChangeControlListPage() {
           startIcon={<AddIcon />}
           onClick={handleCreateNew}
           sx={{
-            bgcolor: "#4f46e5",
+            bgcolor: "var(--q-em)",
             textTransform: "none",
             fontWeight: 700,
             borderRadius: 2.5,
             px: 3,
             py: 1,
             boxShadow: "0 10px 15px -3px rgba(79, 70, 229, 0.3)",
-            "&:hover": { bgcolor: "#4338ca" }
+            "&:hover": { bgcolor: "var(--q-em)" }
           }}
         >
           Initiate CC
@@ -207,7 +207,7 @@ export default function ChangeControlListPage() {
           p: 2.5,
           borderRadius: 4,
           mb: 4,
-          border: "1px solid #e2e8f0",
+          border: "1px solid var(--q-edge)",
           boxShadow: "0 1px 2px rgba(0,0,0,0.05)"
         }}
       >
@@ -222,22 +222,22 @@ export default function ChangeControlListPage() {
               input: {
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon sx={{ color: "#94a3b8" }} />
+                    <SearchIcon sx={{ color: "var(--q-steel)" }} />
                   </InputAdornment>
                 ),
               },
             }}
             sx={{
               "& .MuiOutlinedInput-root": {
-                bgcolor: "#fcfcfc",
+                bgcolor: "var(--q-slab)",
                 borderRadius: 3,
               },
             }}
           />
 
           <Stack direction="row" spacing={1.5} alignItems="center">
-            <FilterListIcon sx={{ color: "#94a3b8", fontSize: 20 }} />
-            <Typography variant="caption" sx={{ fontWeight: 800, color: "#475569", textTransform: 'uppercase' }}>
+            <FilterListIcon sx={{ color: "var(--q-steel)", fontSize: 20 }} />
+            <Typography variant="caption" sx={{ fontWeight: 800, color: "var(--q-mute)", textTransform: 'uppercase' }}>
               Filter Status:
             </Typography>
             <Stack direction="row" spacing={1} flexWrap="wrap">
@@ -249,13 +249,13 @@ export default function ChangeControlListPage() {
                   sx={{
                     borderRadius: 2,
                     height: 28,
-                    bgcolor: statusFilter === status ? "#0f172a" : "#fff",
-                    color: statusFilter === status ? "#fff" : "#64748b",
+                    bgcolor: statusFilter === status ? "var(--q-slab)" : "var(--q-surface)",
+                    color: statusFilter === status ? "var(--q-surface)" : "var(--q-steel)",
                     fontWeight: 700,
                     fontSize: "0.75rem",
                     border: "1px solid",
-                    borderColor: statusFilter === status ? "#0f172a" : "#e2e8f0",
-                    "&:hover": { bgcolor: statusFilter === status ? "#0f172a" : "#f1f5f9" }
+                    borderColor: statusFilter === status ? "var(--q-slab)" : "var(--q-edge)",
+                    "&:hover": { bgcolor: statusFilter === status ? "var(--q-slab)" : "var(--q-slab2)" }
                   }}
                 />
               ))}
@@ -265,7 +265,7 @@ export default function ChangeControlListPage() {
       </Paper>
 
       {/* Main Table */}
-      <Paper elevation={0} sx={{ borderRadius: 4, border: "1px solid #e2e8f0", overflow: 'hidden' }}>
+      <Paper elevation={0} sx={{ borderRadius: 4, border: "1px solid var(--q-edge)", overflow: 'hidden' }}>
         <ModuleTable
           columns={columns}
           rows={filteredRows}

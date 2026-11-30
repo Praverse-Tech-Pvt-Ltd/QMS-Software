@@ -39,7 +39,7 @@ export default function OrganizationSettings() {
   return (
     <Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 3 }}>
-        <BusinessIcon sx={{ fontSize: 32, color: "#6366f1" }} />
+        <BusinessIcon sx={{ fontSize: 32, color: "var(--q-em)" }} />
         <Box>
           <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Organization Settings
@@ -58,7 +58,7 @@ export default function OrganizationSettings() {
 
       <Divider sx={{ my: 3 }} />
 
-      <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: '#fafbfc' }}>
+      <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: 'var(--q-slab)' }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 3, color: 'primary.main' }}>
           Company Information
         </Typography>
@@ -88,7 +88,7 @@ export default function OrganizationSettings() {
         </Grid>
       </Paper>
 
-      <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: '#fafbfc' }}>
+      <Paper variant="outlined" sx={{ p: 3, mb: 4, borderRadius: 3, bgcolor: 'var(--q-slab)' }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 3, color: 'primary.main' }}>
           System Prefixes (ID Generation)
         </Typography>
@@ -143,10 +143,10 @@ export default function OrganizationSettings() {
             startIcon={<SaveIcon />}
             onClick={() => setSaveDialogOpen(true)}
             sx={{
-              bgcolor: "#6366f1",
+              bgcolor: "var(--q-em)",
               fontWeight: 700,
               px: 4,
-              "&:hover": { bgcolor: "#4f46e5" },
+              "&:hover": { bgcolor: "var(--q-em)" },
             }}
           >
             Save Configuration

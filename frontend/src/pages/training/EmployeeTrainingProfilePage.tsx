@@ -1,26 +1,5 @@
-import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-  List,
-  ListItem,
-  ListItemText,
-  Grid,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  FormControl,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  TextField,
-  CircularProgress,
-  IconButton,
-  Tooltip,
-  alpha,
-} from "@mui/material";
+import { Box, Paper, Typography, Button, List, ListItem, ListItemText, Grid, Dialog, DialogTitle, DialogContent, DialogActions, FormControl, RadioGroup, FormControlLabel, Radio, TextField, CircularProgress, IconButton, Tooltip } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -209,10 +188,10 @@ function QuizModal({ open, onClose, title, assignmentId, onPass, isSubmitting }:
           <Box sx={{ textAlign: "center", py: 1 }}>
             <Box
               sx={{
-                bgcolor: alpha("#ed6c02", 0.1),
+                bgcolor: alpha("var(--q-amber)", 0.1),
                 p: 2,
                 borderRadius: 2,
-                border: `1px solid ${alpha("#ed6c02", 0.2)}`,
+                border: `1px solid ${alpha("var(--q-amber)", 0.2)}`,
                 mb: 3,
               }}
             >
@@ -406,15 +385,15 @@ export default function EmployeeTrainingProfilePage() {
           <Paper
             sx={{
               borderRadius: 4,
-              border: "1px solid #e2e8f0",
+              border: "1px solid var(--q-edge)",
               overflow: "hidden",
             }}
           >
             <Box
               sx={{
                 p: 2,
-                bgcolor: "#f8fafc",
-                borderBottom: "1px solid #e2e8f0",
+                bgcolor: "var(--q-slab)",
+                borderBottom: "1px solid var(--q-edge)",
               }}
             >
               <Typography variant="h6" sx={{ fontWeight: 800 }}>
@@ -478,15 +457,15 @@ export default function EmployeeTrainingProfilePage() {
           <Paper
             sx={{
               borderRadius: 4,
-              border: "1px solid #e2e8f0",
+              border: "1px solid var(--q-edge)",
               overflow: "hidden",
             }}
           >
             <Box
               sx={{
                 p: 2,
-                bgcolor: "#f8fafc",
-                borderBottom: "1px solid #e2e8f0",
+                bgcolor: "var(--q-slab)",
+                borderBottom: "1px solid var(--q-edge)",
                 display: "flex",
                 alignItems: "center",
                 gap: 1,

@@ -1,4 +1,5 @@
-import { Box, Card, Grid, Typography, alpha } from "@mui/material";
+import { Box, Card, Grid, Typography } from "@mui/material";
+import { alpha } from "../../theme/colorUtils";
 import { useNavigate } from "react-router-dom";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ReportProblemOutlinedIcon from "@mui/icons-material/ReportProblemOutlined";
@@ -13,9 +14,9 @@ const quickActions = [
     description: "Draft a new SOP or policy",
     icon: <DescriptionOutlinedIcon />,
     path: "/dms/new",
-    gradient: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-    color: "#667eea",
-    bgColor: "#EEF2FF",
+    gradient: "linear-gradient(135deg, var(--q-em) 0%, var(--q-em-d) 100%)",
+    color: "var(--q-em)",
+    bgColor: "var(--q-em-soft)",
   },
   {
     id: "deviation",
@@ -23,9 +24,9 @@ const quickActions = [
     description: "Log quality incident",
     icon: <ReportProblemOutlinedIcon />,
     path: "/deviations/new",
-    gradient: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
-    color: "#f5576c",
-    bgColor: "#FFF5F7",
+    gradient: "linear-gradient(135deg, var(--q-em) 0%, var(--q-em) 100%)",
+    color: "var(--q-em)",
+    bgColor: "var(--q-red-soft)",
   },
   {
     id: "capa",
@@ -33,9 +34,9 @@ const quickActions = [
     description: "Initiate corrective action",
     icon: <FactCheckOutlinedIcon />,
     path: "/capa/new",
-    gradient: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
-    color: "#4facfe",
-    bgColor: "#EFF9FF",
+    gradient: "linear-gradient(135deg, var(--q-em) 0%, var(--q-em) 100%)",
+    color: "var(--q-em)",
+    bgColor: "var(--q-info-soft)",
   },
   {
     id: "change",
@@ -43,9 +44,9 @@ const quickActions = [
     description: "Start change control",
     icon: <ChangeCircleOutlinedIcon />,
     path: "/change-control/new",
-    gradient: "linear-gradient(135deg, #fa709a 0%, #fee140 100%)",
-    color: "#fa709a",
-    bgColor: "#FFF8F0",
+    gradient: "linear-gradient(135deg, var(--q-em) 0%, var(--q-em-d) 100%)",
+    color: "var(--q-em)",
+    bgColor: "var(--q-amber-soft)",
   },
 ];
 
@@ -66,7 +67,7 @@ export default function QuickActions() {
           variant="h6"
           sx={{
             fontWeight: 700,
-            color: "#1a1d1f",
+            color: "var(--q-ink)",
             fontSize: "1.25rem",
             letterSpacing: "-0.02em",
           }}
@@ -76,7 +77,7 @@ export default function QuickActions() {
         <Typography
           variant="caption"
           sx={{
-            color: "#858D96",
+            color: "var(--q-steel)",
             fontWeight: 500,
           }}
         >
@@ -98,7 +99,7 @@ export default function QuickActions() {
                 cursor: "pointer",
                 position: "relative",
                 overflow: "hidden",
-                background: "#ffffff",
+                background: "var(--q-surface)",
                 transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                 "&::before": {
                   content: '""',
@@ -123,7 +124,7 @@ export default function QuickActions() {
                     background: action.gradient,
                     transform: "scale(1.1) rotate(5deg)",
                     "& svg": {
-                      color: "#ffffff",
+                      color: "var(--q-on-accent)",
                     },
                   },
                   "& .arrow-icon": {
@@ -185,7 +186,7 @@ export default function QuickActions() {
                   <Typography
                     variant="subtitle1"
                     sx={{
-                      color: "#1a1d1f",
+                      color: "var(--q-ink)",
                       fontWeight: 700,
                       fontSize: "1rem",
                       letterSpacing: "-0.01em",
@@ -208,7 +209,7 @@ export default function QuickActions() {
                 <Typography
                   variant="body2"
                   sx={{
-                    color: "#6C737F",
+                    color: "var(--q-mute)",
                     fontSize: "0.875rem",
                     lineHeight: 1.5,
                   }}

@@ -63,6 +63,8 @@ import BatchRecordsListPage from "../pages/batch-records/BatchRecordsListPage";
 import BPRDetailPage from "../pages/batch-records/BPRDetailPage";
 import ManagementReviewPage from "../pages/management-reports/ManagementReviewPage";
 import APQRDetailPage from "../pages/management-reports/APQRDetailPage";
+import APQRListPage from "../pages/management-reports/APQRListPage";
+import SampleCreatePage from "../pages/laboratory/SampleCreatePage";
 import KnowledgePage from "../pages/knowledge/KnowledgePage";
 import LogbooksListPage from "../pages/logbooks/LogbooksListPage";
 import LogbookDetailPage from "../pages/logbooks/LogbookDetailPage";
@@ -172,7 +174,7 @@ export default function AppRouter() {
           {/* Laboratory */}
           <Route path="laboratory">
             <Route index element={<RequirePermission moduleKey="laboratory"><LaboratoryListPage /></RequirePermission>} />
-            <Route path="samples/new" element={<RequirePermission moduleKey="laboratory"><LaboratoryListPage /></RequirePermission>} />
+            <Route path="samples/new" element={<RequirePermission moduleKey="laboratory"><SampleCreatePage /></RequirePermission>} />
             <Route path="samples/:id" element={<RequirePermission moduleKey="laboratory"><SampleDetailPage /></RequirePermission>} />
             <Route path="tests/:id" element={<RequirePermission moduleKey="laboratory"><LaboratoryListPage /></RequirePermission>} />
           </Route>
@@ -184,6 +186,12 @@ export default function AppRouter() {
             <Route path="mbr/:id" element={<RequirePermission moduleKey="batch_records"><BatchRecordsListPage /></RequirePermission>} />
             <Route path="bpr/new" element={<RequirePermission moduleKey="batch_records"><BatchRecordsListPage /></RequirePermission>} />
             <Route path="bpr/:id" element={<RequirePermission moduleKey="batch_records"><BPRDetailPage /></RequirePermission>} />
+          </Route>
+
+          {/* Annual Product Quality Review */}
+          <Route path="reports/apqr">
+            <Route index element={<RequirePermission moduleKey="reports"><APQRListPage /></RequirePermission>} />
+            <Route path=":id" element={<RequirePermission moduleKey="reports"><APQRDetailPage /></RequirePermission>} />
           </Route>
 
           {/* Management Reports */}

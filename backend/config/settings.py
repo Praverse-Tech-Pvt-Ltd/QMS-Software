@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     # Third-Party Apps
     'rest_framework',
     'rest_framework_simplejwt', # Explicitly adding this is good practice
+    'drf_spectacular',
     'corsheaders', 
 
     # Third-party apps
@@ -66,6 +67,8 @@ INSTALLED_APPS = [
     'recall',
     # Phase 7 modules
     'docstudio',
+    # Phase 8 / WP2
+    'aigov',
 ]
 
 MIDDLEWARE = [
@@ -90,6 +93,8 @@ CORS_ALLOWED_ORIGINS = [
 # Frontend axios uses withCredentials (HttpOnly refresh-token cookie), so the
 # browser rejects every API call unless this header is sent.
 CORS_ALLOW_CREDENTIALS = True
+# Lets the browser frontend read the AI output id header (WP2).
+CORS_EXPOSE_HEADERS = ['X-AI-Output-Id']
 
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -134,6 +139,12 @@ if DEBUG:
 ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 
+# WP2 AI governance: model names recorded in AiOutputRecord / returned by seams.
+AI_ANTHROPIC_MODEL = os.environ.get('AI_ANTHROPIC_MODEL', 'claude-sonnet-4-6')
+AI_LOCAL_LLM_MODEL = os.environ.get('LOCAL_LLM_MODEL', 'local-model')
+AI_STUB_MODEL = os.environ.get('AI_STUB_MODEL', 'template-stub')
+AI_RULE_BASED_MODEL = 'rule-based'
+
 # django-simple-history
 SIMPLE_HISTORY_REVERT_DISABLED = True
 
@@ -155,6 +166,14 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'NexGen QMS API',
+    'DESCRIPTION': 'REST API for the NexGen QMS platform.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }
 
 SIMPLE_JWT = {
