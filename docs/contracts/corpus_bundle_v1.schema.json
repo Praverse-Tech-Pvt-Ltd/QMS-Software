@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://praversetech.com/contracts/corpus_bundle_v1.schema.json",
+  "title": "Corpus bundle v1.x",
+  "description": "Row shapes for the files in a corpus bundle. Validate each JSONL line against the matching $defs entry; validate manifest.json and coverage.json as whole documents.",
+  "$defs": {
+    "form_type": { "enum": ["483", "483_response", "eir", "warning_letter", "guidance"] },
+    "product_area": { "enum": ["drug", "device", "other", "unknown"] },
+    "text_status": { "enum": ["ok", "ocr", "poor_scan", "failed"] },
+    "system": {
+      "enum": ["Quality", "Production", "Laboratory", "Materials", "Facilities & Equipment", "Packaging & Labeling"]
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "date_or_null": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+
+    "manifest": {
+      "type": "object",
+      "required": ["bundle_version", "schema_version", "built_at", "counts", "files"],
+      "additionalProperties": false,
+      "properties": {
+        "bundle_version": { "type": "string", "pattern": "^corpus-v\\d+\\.\\d+\\.\\d+$" },
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+        "built_at": { "type": "string", "format": "date-time" },
+        "counts": {
+          "type": "object",
+          "required": ["documents", "observations", "firms"],
+          "properties": {
+            "documents": { "type": "integer", "minimum": 0 },
+            "observations": { "type": "integer", "minimum": 0 },
+            "firms": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "files": {
+          "type": "object",
+          "description": "relative file name -> SHA-256 of that file",
+          "additionalProperties": { "$ref": "#/$defs/sha256" }
+        },
+        "gold_sample": {
+          "type": "object",
+          "properties": {
+            "n_observations": { "type": "integer" },
+            "system_accuracy": { "type": ["number", "null"] },
+            "cfr_accuracy": { "type": ["number", "null"] }
+          }
+        },
+        "status": { "enum": ["sample", "unaudited", "audited"] }
+      }
+    },
+
+    "document": {
+      "type": "object",
+      "required": ["doc_id", "form_type", "product_area", "firm_name", "text_status", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": { "type": "string", "pattern": "^d_[0-9a-f]{6,}$" },
+        "form_type": { "$ref": "#/$defs/form_type" },
+        "product_area": { "$ref": "#/$defs/product_area" },
+        "fei": { "type": ["string", "null"] },
+        "firm_name": { "type": "string", "minLength": 1 },
+        "firm_id": { "type": ["string", "null"] },
+        "issue_date": { "$ref": "#/$defs/date_or_null" },
+        "inspection_start": { "$ref": "#/$defs/date_or_null" },
+        "inspection_end": { "$ref": "#/$defs/date_or_null" },
+        "fiscal_year": { "type": ["integer", "null"] },
+        "pages": { "type": ["integer", "null"], "minimum": 0 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "text_status": { "$ref": "#/$defs/text_status" },
+        "source_status": { "enum": ["held", "duplicate_of", "unreadable"] },
+        "duplicate_of": { "type": ["string", "null"] },
+        "source_ref": { "type": "string", "description": "opaque reference, never a local path" }
+      }
+    },
+
+    "observation": {
+      "type": "object",
+      "required": ["obs_id", "doc_id", "text", "cfr_refs", "system"],
+      "additionalProperties": false,
+      "properties": {
+        "obs_id": { "type": "string", "pattern": "^o_[0-9a-f]{6,}$" },
+        "doc_id": { "type": "string" },
+        "obs_number": { "type": ["integer", "null"] },
+        "obs_number_status": { "enum": ["verified", "pdf_only", "unverified", "missing"] },
+        "text": { "type": "string", "minLength": 1 },
+        "cfr_refs": {
+          "type": "array",
+          "description": "May be empty. Normalised, for example '21 CFR 211.68(a)'.",
+          "items": { "type": "string", "pattern": "^21 CFR \\d+\\.\\d+(\\([A-Za-z0-9]+\\))*$" }
+        },
+        "system": { "oneOf": [{ "$ref": "#/$defs/system" }, { "type": "null" }] },
+        "classifier_version": { "type": ["string", "null"] },
+        "page_span": {
+          "type": ["array", "null"],
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+
+    "firm": {
+      "type": "object",
+      "required": ["firm_id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "firm_id": { "type": "string" },
+        "name": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "fei_list": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "quality_flag": {
+      "type": "object",
+      "required": ["doc_id"],
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": { "type": "string" },
+        "poor_scan": { "type": "boolean" },
+        "ocr_used": { "type": "boolean" },
+        "parse_warning": { "type": ["string", "null"] },
+        "failed_download": { "type": ["string", "null"] }
+      }
+    },
+
+    "coverage": {
+      "type": "object",
+      "required": ["cells"],
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["form_type", "product_area", "year", "status", "n_docs"],
+            "properties": {
+              "form_type": { "$ref": "#/$defs/form_type" },
+              "product_area": { "$ref": "#/$defs/product_area" },
+              "year": { "type": "integer" },
+              "status": { "enum": ["held", "partial", "not_held"] },
+              "n_docs": { "type": ["integer", "null"], "description": "null when status is not_held: no count exists" },
+              "note": { "type": ["string", "null"] }
+            },
+            "if": { "properties": { "status": { "const": "not_held" } } },
+            "then": { "properties": { "n_docs": { "type": "null" } } }
+          }
+        }
+      }
+    }
+  }
+}
