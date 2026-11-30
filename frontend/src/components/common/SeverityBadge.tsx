@@ -21,8 +21,9 @@ export default function SeverityBadge({ severity, size = "small" }: SeverityBadg
       label={severity.toUpperCase()}
       size={size}
       sx={{
-        backgroundColor: bg,
-        color: text,
+        // `&&&` outranks the theme's neutral-chip fill (`.MuiChip-filled.MuiChip-colorDefault`), which would
+        // otherwise paint every severity badge the same dark slab colour with unreadable text.
+        "&&&": { backgroundColor: bg, color: text },
         fontWeight: 600,
         fontSize: size === "small" ? "0.65rem" : "0.75rem",
         letterSpacing: "0.03em",
