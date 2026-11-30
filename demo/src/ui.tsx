@@ -1,12 +1,22 @@
 import { useState, type ReactNode } from 'react'
 import { PRECEDENTS, type Precedent } from './data/knowledge'
 import type { Gap, Severity } from './data/seed'
-import { USERS } from './data/users'
-import { setState } from './lib/store'
+import { STATUS_LABEL, type Status } from './data/plan'
+import { USERS, type ViewKey } from './data/users'
+import { logAudit, setState } from './lib/store'
 
 export const userName = (id: string) => USERS.find(u => u.id === id)?.name ?? id
 
 export function Sev({ s }: { s: Severity }) { return <span className={`sev sev-${s}`}>{s}</span> }
+
+export function StatusTag({ s }: { s: Status }) { return <span className={`st st-${s}`}>{STATUS_LABEL[s]}</span> }
+
+/** Sign in as a demo user and open a screen — used by the guided tour and the "see the demo" buttons. */
+export function goAs(userId: string, view: ViewKey) {
+  const u = USERS.find(x => x.id === userId)
+  setState({ userId, view })
+  logAudit('Signed in', 'session', u?.title ?? userId)
+}
 
 export function Stamp({ children, tone = 'ink' }: { children: ReactNode; tone?: 'ink' | 'green' | 'red' | 'amber' }) {
   return <span className={`stamp stamp-${tone}`}>{children}</span>

@@ -30,18 +30,26 @@ export const USERS: DemoUser[] = [
 
 export const COMPANY = { name: 'Demo Pharma Ltd.', site: 'Vadodara — OSD & API site' }
 
-export type ViewKey = 'home' | 'ask' | 'knowledge' | 'readiness' | 'records' | 'studio' | 'filings' | 'governance' | 'compare'
+export type ViewKey =
+  | 'vision' | 'platform' | 'roadmap' | 'compare'
+  | 'home' | 'ask' | 'knowledge' | 'readiness' | 'records' | 'studio' | 'filings' | 'governance'
 
-export const NAV: { key: ViewKey; label: string; hint: string; roles: RoleKey[] | 'all' }[] = [
-  { key: 'home', label: 'Briefing', hint: 'Your day, read by the AI', roles: 'all' },
-  { key: 'ask', label: 'Ask the company AI', hint: 'Answers cited to your SOPs', roles: 'all' },
-  { key: 'knowledge', label: 'Knowledge base', hint: 'Add files, see what is indexed', roles: 'all' },
-  { key: 'readiness', label: 'Inspection readiness', hint: 'What an inspector would find today', roles: ['qa_exec', 'qc', 'hod', 'qa_head', 'ra', 'ceo'] },
-  { key: 'records', label: 'Quality events', hint: 'Raise, review, approve', roles: ['qa_exec', 'qc', 'hod', 'qa_head'] },
-  { key: 'studio', label: 'Document studio', hint: 'BMR, triggers, 483 responses', roles: ['qa_exec', 'hod', 'qa_head', 'ra'] },
-  { key: 'filings', label: 'Filings', hint: 'DMF, CEP, dossier status', roles: ['ra', 'qa_head', 'ceo'] },
-  { key: 'governance', label: 'AI governance', hint: 'Logs, audit trail, access', roles: ['cto', 'qa_head'] },
-  { key: 'compare', label: 'How we compare', hint: 'Against Caliber and TrackWise', roles: 'all' },
+export type NavGroup = 'The vision' | 'Try the experience'
+export const NAV_GROUPS: NavGroup[] = ['The vision', 'Try the experience']
+
+export const NAV: { key: ViewKey; group: NavGroup; label: string; hint: string; roles: RoleKey[] | 'all' }[] = [
+  { key: 'vision', group: 'The vision', label: 'Vision', hint: 'What we are building and why', roles: 'all' },
+  { key: 'platform', group: 'The vision', label: 'Built so far', hint: 'What exists today', roles: 'all' },
+  { key: 'roadmap', group: 'The vision', label: 'Roadmap', hint: 'Six weeks to a pilot', roles: 'all' },
+  { key: 'compare', group: 'The vision', label: 'How we compare', hint: 'Against Caliber and TrackWise', roles: 'all' },
+  { key: 'home', group: 'Try the experience', label: 'Briefing', hint: 'Your day, read by the AI', roles: 'all' },
+  { key: 'ask', group: 'Try the experience', label: 'Ask the company AI', hint: 'Answers cited to your SOPs', roles: 'all' },
+  { key: 'knowledge', group: 'Try the experience', label: 'Knowledge base', hint: 'Add files, see what is indexed', roles: 'all' },
+  { key: 'readiness', group: 'Try the experience', label: 'Inspection readiness', hint: 'What an inspector would find today', roles: ['qa_exec', 'qc', 'hod', 'qa_head', 'ra', 'ceo'] },
+  { key: 'records', group: 'Try the experience', label: 'Quality events', hint: 'Raise, review, approve', roles: ['qa_exec', 'qc', 'hod', 'qa_head'] },
+  { key: 'studio', group: 'Try the experience', label: 'Document studio', hint: 'BMR, triggers, 483 responses', roles: ['qa_exec', 'hod', 'qa_head', 'ra'] },
+  { key: 'filings', group: 'Try the experience', label: 'Filings', hint: 'DMF, CEP, dossier status', roles: ['ra', 'qa_head', 'ceo'] },
+  { key: 'governance', group: 'Try the experience', label: 'AI governance', hint: 'Logs, audit trail, access', roles: ['cto', 'qa_head'] },
 ]
 
 export const CAN_UPLOAD: RoleKey[] = ['qa_exec', 'qa_head', 'cto']
